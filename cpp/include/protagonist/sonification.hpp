@@ -28,7 +28,7 @@ public:
  FmOscillator(double sample_rate,const AudioControl& c,double carrier_phase=0.0,double mod_phase=0.0):sample_rate_(sample_rate),control_(c),carrier_phase_(carrier_phase),mod_phase_(mod_phase){ validate(); }
  double next_sample(){ validate(); const double sample=control_.amplitude*std::sin(carrier_phase_+control_.modulation_index*std::sin(mod_phase_)); carrier_phase_=wrap(carrier_phase_+two_pi*control_.carrier_hz/sample_rate_); mod_phase_=wrap(mod_phase_+two_pi*control_.mod_hz/sample_rate_); if(!std::isfinite(sample)) throw std::runtime_error("non-finite oscillator sample"); return sample; }
  double carrier_phase() const noexcept{return carrier_phase_;} double mod_phase() const noexcept{return mod_phase_;}
- void set_control(const AudioControl& c){control_=c;validate();}
+ void set_control(const AudioControl& c){const AudioControl previous=control_;control_=c;try{validate();}catch(...){control_=previous;throw;}}
 private:
  static constexpr double two_pi=6.283185307179586476925286766559;
  static double wrap(double p){return std::fmod(p,two_pi);}
