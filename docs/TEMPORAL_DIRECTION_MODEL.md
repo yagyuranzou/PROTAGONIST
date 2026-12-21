@@ -58,7 +58,7 @@ fork 會以值複製父分支時間線。修改子分支不會修改父分支或
 
 ## 7. 跨語言一致性向量
 
-reference/rcs01_conformance_v1.tsv 是固定版本的共用資料，包含初始狀態、參數、預期正向輸出與逆向還原結果。以下三個測試端讀取同一份 TSV：
+visual-lab/rcs01_conformance_v1.tsv 是固定版本的共用資料，包含初始狀態、參數、預期正向輸出與逆向還原結果。以下三個測試端讀取同一份 TSV：
 - C++：cpp/tests/test_shared_conformance.cpp
 - Python：reference/test_shared_conformance.py
 - Browser Visual Lab：visual-lab/conformance.html
