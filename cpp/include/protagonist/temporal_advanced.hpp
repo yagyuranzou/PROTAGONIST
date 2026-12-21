@@ -148,9 +148,11 @@ public:
 
     State set_parameter_and_recompute(const std::string& id, std::int64_t boundary,
                                       const Params& params, std::int64_t target_time) {
-        auto& branch=at(id);
-        branch.parameters.set(boundary,params);
-        return state_at(id,target_time);
+        TemporalBranchGraph trial=*this;
+        trial.at(id).parameters.set(boundary,params);
+        const State result=trial.state_at(id,target_time);
+        at(id).parameters.set(boundary,params);
+        return result;
     }
 
     std::string serialize() const {
