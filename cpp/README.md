@@ -12,7 +12,8 @@ This directory contains a dependency-free C++17 implementation of the original P
 - State and parameters use `double` and are checked for finite values.
 - No state clamping, normalization, audio processing, GUI, JUCE, DAW, or Reaktor dependency.
 - `History` stores a full parameter snapshot plus before/after states for every transition.
-- History supports apply, undo, redo, fork-at-current-cursor, reset, and truncation of the abandoned future when applying after undo.
+- History supports apply, cursor-based undo/redo using recorded state snapshots, fork-at-current-cursor, reset, and truncation of the abandoned future when applying after undo.
+- Mathematical inverse calculations remain separate from history cursor navigation and are tested in the core test suite.
 - Versioned checkpoint import/export preserves the full timeline, cursor, redo future, and parameter snapshots; import validates the complete transition chain before returning a restored history.
 - Forks are independent copies. A fork copies the prefix through its current cursor and does not consume or mutate the parent's redo future.
 - The independent history tests cover seeded randomized sequences, 400-step undo/redo, and mid-cursor fork behavior.
