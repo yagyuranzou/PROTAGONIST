@@ -50,7 +50,7 @@ The existing temporal advanced target verifies ParameterTimeline/TemporalBranchG
 
 ## Phase 03 / Phase 05 test additions
 
-- Phase 03 numerical research runner: fixed-seed round-trip profiles for RCS-01/RCS-02, finite-difference RCS-01 determinant and RCS-02 canonical symplectic diagnostics, parameter perturbation finiteness, 2,048-step changing-parameter RCS-01 reverse reconstruction, and state-scale profiles.
+- Phase 03 numerical research runner: fixed-seed round-trip profiles for RCS-01/RCS-02, finite-difference RCS-01 determinant and RCS-02 canonical symplectic diagnostics, analytic one-step parameter sensitivity comparisons against central finite differences for RCS-01/RCS-02, 2,048-step changing-parameter reverse reconstruction for both maps, and state-scale profiles for both maps.
 - Phase 05 post-production contract tests: valid sample-clock document, source-region bounds, finite/ordered automation, MIDI channel/data/order validation, generated-artifact provenance, and source automation immutability.
 - The declared test profiles and their limitations are documented in cpp/docs/PHASE03_NUMERICAL_VALIDATION.md and cpp/docs/PHASE05_POST_PRODUCTION_ARCHITECTURE.md.
 
