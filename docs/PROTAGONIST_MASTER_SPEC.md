@@ -1,8 +1,6 @@
 # PROTAGONIST — MASTER MATHEMATICAL & SYSTEM SPECIFICATION
 
-**EPISODE 01–05｜繁體中文版｜Technical Review Release**  
-**版本：Draft v2.1 — Reference Implementation Tested**  
-**日期：2026-12-21**
+**Technical Review Release**  
 
 > 本文件是 PROTAGONIST 的數學與系統規格母文件。RCS-01 是原始基準模型；RCS-02 是獨立的辛映射變體，不得取代或混寫 RCS-01。RCS-03–05 定義歷史、模組組合與聲音映射架構。
 
