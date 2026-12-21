@@ -13,7 +13,8 @@ This directory contains a dependency-free C++17 implementation of the original P
 - No state clamping, normalization, audio processing, GUI, JUCE, DAW, or Reaktor dependency.
 - `History` stores a full parameter snapshot plus before/after states for every transition.
 - History supports apply, undo, redo, fork-at-current-cursor, reset, and truncation of the abandoned future when applying after undo.
-- Forks are independent in-memory copies. This is not yet a persistent branch graph or crash-recovery/checkpoint system.
+- Forks are independent in-memory copies. A fork copies the prefix through its current cursor and does not consume or mutate the parent's redo future.
+- The independent history tests cover seeded randomized sequences, 400-step undo/redo, and mid-cursor fork behavior.
 
 ## Build and test
 
