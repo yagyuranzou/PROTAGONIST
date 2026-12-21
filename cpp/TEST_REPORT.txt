@@ -15,7 +15,7 @@ Scope: RCS-01 and RCS-02 maps; History/checkpoint; bidirectional temporal engine
 
 ## CTest inventory
 
-Fifteen CTest targets:
+Sixteen CTest targets:
 1. rcs01_core_tests
 2. rcs02_core_tests
 3. module_contract_tests
@@ -31,6 +31,7 @@ Fifteen CTest targets:
 13. rcs01_shared_conformance_tests
 14. phase03_numerical_validation_tests
 15. phase05_post_production_tests
+16. phase06_modulation_routing_tests
 
 The new tests verify:
 - RCS-02 forward/inverse in both directions and finite-input rejection.
@@ -48,11 +49,12 @@ The existing temporal advanced target verifies ParameterTimeline/TemporalBranchG
 - Browser Visual Lab runner: reads the same canonical TSV served from the Visual Lab directory.
 - Shared vectors establish fixed-case RCS-01 agreement; they do not prove full behavioral identity for arbitrary trajectories or other models.
 
-## Phase 03 / Phase 05 test additions
+## Phase 03 / Phase 05 / Phase 06 test additions
 
 - Phase 03 numerical research runner: fixed-seed round-trip profiles for RCS-01/RCS-02, finite-difference RCS-01 determinant and RCS-02 canonical symplectic diagnostics, analytic one-step parameter sensitivity comparisons against central finite differences for RCS-01/RCS-02, 2,048-step changing-parameter reverse reconstruction for both maps, and state-scale profiles for both maps.
 - Phase 05 post-production contract tests: valid sample-clock document, source-region bounds, finite/ordered automation, MIDI channel/data/order validation, generated-artifact provenance, and source automation immutability.
-- The declared test profiles and their limitations are documented in cpp/docs/PHASE03_NUMERICAL_VALIDATION.md and cpp/docs/PHASE05_POST_PRODUCTION_ARCHITECTURE.md.
+- Phase 06 routing tests cover serial composition, parallel fan-out, hybrid explicit merge, cycle rejection, implicit-merge rejection and timeline mismatch rejection.
+- The declared test profiles and their limitations are documented in cpp/docs/PHASE03_NUMERICAL_VALIDATION.md, cpp/docs/PHASE05_POST_PRODUCTION_ARCHITECTURE.md and cpp/docs/PHASE06_OFFLINE_MODULATION_ROUTING.md.
 
 ## Integrated CI result
 
@@ -116,3 +118,11 @@ Result:
 - C++ configure/build/CTest on Windows: PASS (15/15)
 
 The Phase 03 runner now checks analytic one-step parameter sensitivities for RCS-01 and RCS-02 against central finite differences over 128 deterministic states, and applies the 2,048-step changing-parameter reverse reconstruction and scale profiles to both maps. This remains a finite declared profile; multi-step tangent-growth and broader parameter-domain studies remain research work.
+
+
+## Phase 06 offline modulation routing
+
+New C++ source: include/protagonist/modulation_routing.hpp  
+New CTest target: phase06_modulation_routing_tests
+
+The routing runtime is offline/post-production. It accepts immutable source automation lanes, evaluates a deterministic DAG of version-labelled processors, and emits new output lanes. Serial composition, parallel fan-out and hybrid explicit Add/Multiply/Average merging are supported. Merging requires exact timeline alignment and matching target/interpolation metadata. It does not perform implicit resampling, and it is not a real-time modulation bus or external DAW adapter. CI validation is pending for this branch.
