@@ -302,12 +302,10 @@ V_A(q)=K\cos(u)
 因為：
 
 \[
-
-abla V_A=(-K\sin u,-\alpha K\sin u)^T
+\nabla V_A=(-K\sin u,-\alpha K\sin u)^T
 \]
 
-採用 \(p'=p-
-abla V_A\)，得到：
+採用 \(p'=p-\nabla V_A\)，得到：
 
 \[
 \begin{aligned}
@@ -354,8 +352,7 @@ V_C(q)=L\cos(v)
 其梯度：
 
 \[
-
-abla V_C=(-\beta L\sin v,-L\sin v)^T
+\nabla V_C=(-\beta L\sin v,-L\sin v)^T
 \]
 
 正向：
@@ -534,8 +531,7 @@ F^{-1}=F_1^{-1}\circ F_2^{-1}
 
 ## 4.4 維度規則
 
-有限維實向量空間 \(\mathbb R^m\) 與 \(\mathbb R^n\) 在 \(m
-e n\) 時不存在雙射。因此不能把一個任意的可逆 \(\mathbb R^6\to\mathbb R^4\) 壓縮映射當作無損可逆轉換。
+有限維實向量空間 \(\mathbb R^m\) 與 \(\mathbb R^n\) 在 \(m\ne n\) 時不存在雙射。因此不能把一個任意的可逆 \(\mathbb R^6\to\mathbb R^4\) 壓縮映射當作無損可逆轉換。
 
 若模組需要不同維度，必須採取以下其中一種架構：
 
