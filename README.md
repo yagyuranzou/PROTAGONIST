@@ -9,7 +9,11 @@
 - [完整數學與系統規格（EPISODE 01–05）](docs/PROTAGONIST_MASTER_SPEC.md)
 - [核心邏輯審查與架構路線圖](docs/CORE_LOGIC_AUDIT_AND_ROADMAP.md)
 - [時間方向與參數時間線模型](docs/TEMPORAL_DIRECTION_MODEL.md)
-- [測試報告](cpp/TEST_REPORT.txt)\n- [RCS-02 辛映射解析證明](cpp/docs/RCS02_CANONICAL_PROOF.md)\n- [RCS-03 Event Store](cpp/docs/RCS03_EVENT_STORE.md)\n- [RCS-04 Module Contract](cpp/docs/RCS04_MODULE_CONTRACT.md)\n- [RCS-05 Sonification](cpp/docs/RCS05_SONIFICATION.md)
+- [測試報告](cpp/TEST_REPORT.txt)
+- [RCS-02 辛映射解析證明](cpp/docs/RCS02_CANONICAL_PROOF.md)
+- [RCS-03 Event Store](cpp/docs/RCS03_EVENT_STORE.md)
+- [RCS-04 Module Contract](cpp/docs/RCS04_MODULE_CONTRACT.md)
+- [RCS-05 Sonification](cpp/docs/RCS05_SONIFICATION.md)
 
 ## Reference implementation
 進入 reference 資料夾後執行：python -m unittest -v
@@ -22,7 +26,7 @@
 RCS-01 是原始可逆核心；RCS-02 是獨立的 canonical symplectic 變體，不得與 RCS-01 混為同一公式。
 
 
-## C++17 Mathematical Core (Phase 1–3)
+## C++17 Mathematical Research Core
 
 The first dependency-free C++17 implementation of the original RCS-01 core and its independent test suite is available in [`cpp/`](cpp/README.md).
 
