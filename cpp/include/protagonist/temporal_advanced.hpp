@@ -49,7 +49,7 @@ inline std::string serialize_parameter_timeline(const ParameterTimeline& timelin
         << timeline.size() << '\n' << std::setprecision(std::numeric_limits<double>::max_digits10);
     for (const auto& entry : timeline.entries()) {
         const auto& p = entry.second;
-        out << entry.first << ' ' << p.K << ' ' << p.L << ' ' << p.alpha << ' ' << p.beta << '\\n';
+        out << entry.first << ' ' << p.K << ' ' << p.L << ' ' << p.alpha << ' ' << p.beta << '\n';
     }
     return out.str();
 }
