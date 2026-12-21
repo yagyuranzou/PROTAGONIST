@@ -2,6 +2,10 @@
 
 **Reversible Hybrid Mathematics — Master Specification & Reference Test Suite**
 
+![PROTAGONIST compact interface preview](assets/protagonist-interface.png)
+
+The concept interface is intentionally compact: approximately 100 × 100 mm (square), with only one rotary control and one direction toggle. [Open the standalone interface prototype](visual-lab/protagonist-ui.html).
+
 本 repository 保存 PROTAGONIST 的數學規格、Python 參考程式、Visual Lab，以及 C++17 研究核心：RCS-01／RCS-02、雙向時間與歷史系統、RCS-03 EventStore、RCS-04 通用可逆模組組合、RCS-05 控制映射與多聲部聲音研究引擎。產品化之前的數值驗證、後製資料模型及離線調變路由已有第一版實作與測試。
 
 ## 文件
@@ -19,6 +23,9 @@
 - [Phase 03 Numerical Validation](cpp/docs/PHASE03_NUMERICAL_VALIDATION.md)
 - [Phase 05 Post-Production Architecture](cpp/docs/PHASE05_POST_PRODUCTION_ARCHITECTURE.md)
 - [Phase 06 Offline Modulation Routing](cpp/docs/PHASE06_OFFLINE_MODULATION_ROUTING.md)
+- [Phase 07 Dual / Multi-Domain Time Model](docs/PHASE07_MULTI_DOMAIN_TIME_MODEL.md)
+- [Phase 07 Time Model Implementation](cpp/docs/PHASE07_TIME_IMPLEMENTATION.md)
+- [MIDI SMF PPQ reader / writer](cpp/include/protagonist/midi_smf.hpp)
 
 ## Reference implementation
 進入 reference 資料夾後執行：python -m unittest -v
