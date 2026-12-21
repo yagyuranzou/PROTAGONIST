@@ -148,6 +148,10 @@ private:
             if (node.merge!=MergeMode::None && node.merge!=MergeMode::Add &&
                 node.merge!=MergeMode::Multiply && node.merge!=MergeMode::Average)
                 throw std::invalid_argument("unknown routing merge mode");
+            if (node.inputs.size()>1 && node.merge==MergeMode::None)
+                throw std::invalid_argument("multiple routing inputs require an explicit merge mode");
+            if (node.inputs.size()==1 && node.merge!=MergeMode::None)
+                throw std::invalid_argument("merge mode requires multiple routing inputs");
         }
         for (const auto& node:nodes_)
             for (const auto& input:node.inputs)
