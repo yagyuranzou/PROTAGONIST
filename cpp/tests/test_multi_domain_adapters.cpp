@@ -6,6 +6,7 @@
 
 using namespace protagonist::time;
 using namespace protagonist::time::adapters;
+namespace post = protagonist::post;
 
 template<class F> bool throws(F&& f) {
     try { f(); } catch (const std::exception&) { return true; }
