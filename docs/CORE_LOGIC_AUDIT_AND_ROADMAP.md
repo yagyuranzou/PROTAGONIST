@@ -1,0 +1,277 @@
+# PROTAGONIST — Core Logic Audit & Architecture Roadmap
+
+**Audit date:** 2026-12-21  
+**Scope:** Mathematical definitions, Python reference, C++17 RCS-01 core, History/checkpoint engine, and research-tool boundaries.
+
+## 1. Executive conclusion
+
+PROTAGONIST has a coherent mathematical baseline in RCS-01: a four-dimensional state, four reversible shear maps, a fixed forward order, a fixed inverse order, and an analytically established unit Jacobian determinant.
+
+The next task is not product feature development. It is to make the contracts explicit and close the gaps between the master specification, Python reference, C++ implementation, and research tools.
+
+Keep three kinds of claims separate:
+
+1. **Mathematical property:** follows from equations and proof.
+2. **Implementation property:** demonstrated by tests on a specific implementation and environment.
+3. **Product property:** demonstrated only after integration into a real host or runtime.
+
+A test in one layer must never silently become a claim about another layer.
+
+## 2. Canonical RCS-01 mathematical model
+
+### 2.1 State and parameters
+
+State:
+
+\[
+S=(x,y,z,w)\in\mathbb R^4
+\]
+
+Parameter snapshot:
+
+\[
+\Theta=(K,L,\alpha,\beta)\in\mathbb R^4
+\]
+
+The current specification requires finite real parameters but does not define global parameter bounds. Do not add arbitrary clamps or silently normalize state values.
+
+### 2.2 One complete forward step
+
+\[
+\begin{aligned}
+y_1 &= y+K\sin(x+\alpha z) && (A)\\
+x_1 &= x+y_1 && (B)\\
+w_1 &= w+L\sin(z+\beta x_1) && (C)\\
+z_1 &= z+w_1 && (D)
+\end{aligned}
+\]
+
+\[
+F_\Theta(x,y,z,w)=(x_1,y_1,z_1,w_1)
+\]
+
+The order is part of the definition. Reordering B and C changes the map because C reads the updated x coordinate.
+
+### 2.3 Exact inverse in real arithmetic
+
+\[
+\begin{aligned}
+z &= z_1-w_1 && (D^{-1})\\
+w &= w_1-L\sin(z+\beta x_1) && (C^{-1})\\
+x &= x_1-y_1 && (B^{-1})\\
+y &= y_1-K\sin(x+\alpha z) && (A^{-1})
+\end{aligned}
+\]
+
+Each inverse step must use coordinate values restored by the later inverse steps. The inverse order is D⁻¹ → C⁻¹ → B⁻¹ → A⁻¹.
+
+### 2.4 Why parameters can influence the whole state
+
+A parameter does not directly overwrite every coordinate. It changes one calculation, and that result becomes input to later calculations.
+
+Let \(u=x+\alpha z\), \(v=z+\beta x_1\). For one step:
+
+\[
+\frac{\partial y_1}{\partial K}=\sin u,\qquad
+\frac{\partial y_1}{\partial\alpha}=Kz\cos u
+\]
+
+Because \(x_1=x+y_1\), these sensitivities also affect \(x_1\).
+
+\[
+\frac{\partial w_1}{\partial K}
+=L\beta\cos v\,\sin u
+\]
+
+\[
+\frac{\partial w_1}{\partial\alpha}
+=L\beta Kz\cos v\cos u
+\]
+
+\[
+\frac{\partial w_1}{\partial L}=\sin v,\qquad
+\frac{\partial w_1}{\partial\beta}=Lx_1\cos v
+\]
+
+Since \(z_1=z+w_1\), these sensitivities also affect \(z_1\).
+
+Interpretation:
+
+- K and α enter A, affect y₁ and x₁, and can then affect C and D.
+- L and β enter C, directly affect w₁ and z₁, and affect later iterations through the new state.
+- On the next iteration, all four updated coordinates become inputs to the next A/B/C/D sequence.
+
+This is the mathematical reason a parameter can have system-wide consequences: changes propagate through the dependency chain and across iterations. The effect is state-dependent. Derivatives can be zero at particular states; no parameter is guaranteed to visibly change every coordinate on every step.
+
+**Important:** RCS-01 currently has four independent parameters. It does not define one master scalar that controls all four. A master control would be a new parameterization layer, not a description of the existing equations.
+
+### 2.5 Established properties and non-claims
+
+- Each elementary operation is a shear with an explicit inverse.
+- The composition is bijective for every finite real parameter snapshot, in exact real arithmetic.
+- Each elementary Jacobian has determinant 1; therefore the complete map has determinant 1.
+- The map preserves four-dimensional volume locally.
+- Unit determinant does not establish symplecticity, chaos, ergodicity, boundedness, or long-term numerical stability.
+- Floating-point forward/inverse round trips are approximate, not bitwise identities.
+
+## 3. System architecture and responsibility boundaries
+
+The intended dependency direction is:
+
+**Mathematical Core → Validation → History/Persistence → Research and Mapping → Future Product**
+
+| Layer | Responsibility | Must not own |
+|---|---|---|
+| Mathematical Core | State, parameters, forward/inverse maps, mathematical invariants | UI, DAW, audio device, file format |
+| Validation | Reference vectors, round trips, Jacobian/sensitivity checks, stress tests | Changing core equations to make tests pass |
+| History Engine | Parameter snapshots, timeline cursor, undo/redo, fork, replay | Redefining the mathematical inverse |
+| Persistence | Versioned serialization, load validation, compatibility rules | Mathematical interpretation of coordinates |
+| Research instruments | Plot trajectories, derivatives, determinants, errors, export experiments | Becoming the source of truth for equations |
+| Control mapping | Map core state to bounded/domain-specific controls | Clamping or changing core state |
+| Sound engine | Generate samples from mapped controls | Claiming audio output is automatically reversible |
+| Product integration | Host, GUI, presets, MIDI, lifecycle and real-time constraints | Changing the mathematical definition without a new model version |
+
+## 4. Current implementation inventory
+
+| Area | Current status | Boundary |
+|---|---|---|
+| RCS-01 equations | Analytically specified | Master spec is mathematical source of truth |
+| Python reference | Implemented and tested | Reference behavior, not product integration |
+| C++17 RCS-01 | Implemented | Independent core and tests |
+| C++ History | Implemented | Linear RCS-01 timeline with cursor and parameter snapshots |
+| C++ checkpoint v1 | Implemented | Validated linear timeline persistence |
+| Visual Lab | Separate JavaScript implementation | Research observer; not directly connected to C++ |
+| RCS-02 | Python reference/specification | Separate symplectic variant; not in C++ RCS-01 core |
+| RCS-03/04/05 | Partial reference architecture and examples | Not a completed general event/module/audio engine |
+| JUCE / AU / VST3 / DAW / Reaktor | Not implemented in this phase | Product integration deferred |
+
+## 5. Structural gaps to resolve
+
+### G1 — Mathematical inverse versus history undo
+
+These operations need different contracts:
+
+- **Mathematical inverse:** calculate the previous state using inverse equations and the matching parameter snapshot. This is approximate in floating-point arithmetic and directly tests RCS-01 reversibility.
+- **History undo:** move the timeline cursor to a previously recorded state. Each record already stores its before-state, so cursor undo can restore that snapshot exactly within the stored representation.
+- **Replay:** recompute from the root using recorded events and compare against saved snapshots within a declared tolerance.
+
+The current C++ History undo calls the numerical inverse even though each record stores a before-state. This mixes timeline navigation with numerical inversion. Before expanding History to other modules, separate these responsibilities and test them independently. The inverse equations remain independently tested in the mathematical core.
+
+### G2 — Linear history versus event graph
+
+The C++ implementation stores one linear vector of RCS-01 records. It supports a cursor and creates an independent prefix copy when forking. It is not yet a persistent graph with event IDs, parent IDs, shared ancestry, or cross-module event dispatch.
+
+Do not describe the current implementation as a complete immutable event-sourcing engine.
+
+### G3 — Module contract
+
+The Python composition example uses one shared Params object for every module. That is adequate for the current RCS-01/RCS-02 demonstration, but not a general module interface.
+
+A future module contract must declare:
+
+- module ID and semantic version;
+- input/output state dimension and coordinate ordering;
+- parameter schema and validation;
+- forward and inverse operations;
+- mathematical properties, each with its own proof/test status;
+- compatibility and migration rules.
+
+A composition must define how module-specific parameters are stored. A generic module must not assume that all modules share the same four parameters.
+
+### G4 — Cross-implementation conformance
+
+The C++ core, Python reference and browser Visual Lab are separate implementations. They need shared, versioned test vectors so all implementations can be compared on identical states and parameter snapshots.
+
+The browser page is not a substitute for C++ tests, and Python test results are not evidence that C++ or a product build has passed.
+
+### G5 — Numerical behavior and domain policy
+
+The current model has no declared global bounds on K, L, α, β or state coordinates. This is appropriate for the mathematical baseline, but the engineering contract still needs finite-input/output rules, overflow/NaN handling, test profiles distinguished from the mathematical domain, long-trajectory diagnostics, precision/tolerance policy, and no hidden clamping or normalization.
+
+A finite result over a selected test trajectory is not proof of boundedness for all initial states and parameters.
+
+### G6 — Persistence and reproducibility
+
+Checkpoint v1 stores a linear history, cursor, initial/current state and per-record parameters/states. It does not provide event identity, a branch graph, cryptographic integrity, crash-safe file replacement, or schema migration.
+
+A future reproducibility record should include core/model version, parameter snapshot, initial state, event order, numeric profile and test-vector version.
+
+### G7 — Control and audio are downstream layers
+
+Any future master control, macro parameter, state-to-control mapping, or audio mapping must sit above the mathematical core. It must not silently change RCS-01 equations or introduce irreversible clamping into the core.
+
+Audio synthesis is not automatically invertible. Promise reversibility of the mathematical state engine only unless a separate audio-level proof and complete input record are developed.
+
+## 6. Decisions to freeze
+
+1. RCS-01 remains the original baseline and is not silently modified.
+2. RCS-02 remains a separate canonical symplectic model.
+3. State coordinates and model parameters are distinct concepts.
+4. Parameter influence propagates through the dependency chain; no master scalar control currently belongs to RCS-01.
+5. Mathematical inverse, history undo, replay and checkpoint restoration are separate operations.
+6. Every module declares its own state and parameter contract before joining a generic composition engine.
+7. Research visualization is an observer, never the mathematical source of truth.
+8. No audio/plugin/Reaktor implementation starts until the core and architecture gates are met.
+
+## 7. Work sequence and acceptance gates
+
+### Gate A — RCS-01 mathematical contract
+
+- Freeze equation notation, coordinate order and step order.
+- Publish analytic inverse derivation.
+- Publish Jacobian and determinant derivation.
+- Publish parameter sensitivity derivations, including state-dependent zero-sensitivity cases.
+- Add shared reference vectors with expected forward and inverse results.
+
+**Pass condition:** an independent reviewer can implement the map from the specification alone and reproduce the reference vectors.
+
+### Gate B — Core conformance
+
+- Test forward/inverse in both directions.
+- Test analytic Jacobian against finite differences.
+- Test determinant over deterministic and randomized states.
+- Test finite inputs, overflow behavior and long trajectories.
+- Run the same versioned vectors against Python, C++ and Visual Lab.
+
+**Pass condition:** all implementations agree within declared tolerances, with no hidden clamping or formula drift.
+
+### Gate C — History semantics
+
+- Separate mathematical inverse from cursor undo.
+- Define apply, undo, redo, fork, replay and restore precisely.
+- Preserve original branch futures when forking.
+- Validate records and parameter snapshots.
+- Test exact snapshot navigation separately from numerical inverse reconstruction.
+
+**Pass condition:** history operations are deterministic and their guarantees are not confused with floating-point inverse accuracy.
+
+### Gate D — Module architecture
+
+- Define module descriptors and module-specific parameter schemas.
+- Define state-dimension and coordinate compatibility rules.
+- Define composition order and inverse order.
+- Keep RCS-01 and RCS-02 independently versioned.
+- Test compatible and deliberately incompatible module combinations.
+
+**Pass condition:** a new module can be specified and validated without editing RCS-01 equations.
+
+### Gate E — Research evidence
+
+- Expand parameter sensitivity experiments.
+- Measure finite-time trajectory separation without prematurely labeling it chaos.
+- Investigate boundedness and numerical stability over explicitly stated domains.
+- If symplecticity is a goal, verify the correct canonical structure separately.
+
+**Pass condition:** each mathematical claim is labeled analytically established, numerically tested, or still open.
+
+Only after Gates A–E should the project define a product-facing control architecture and begin sound-engine or plugin integration.
+
+## 8. Immediate next actions
+
+1. Fix source hygiene issues and add explicit mathematical contract tests.
+2. Separate History cursor navigation from numerical inverse operations.
+3. Add shared RCS-01 conformance vectors for Python, C++ and Visual Lab.
+4. Design a module contract that supports module-specific parameters without changing RCS-01.
+5. Update the master specification so every claim identifies its implementation layer and validation status.
+
+**Project principle:** preserve the mathematical object; make every surrounding system explainable; add complexity only after its contract can be tested.
