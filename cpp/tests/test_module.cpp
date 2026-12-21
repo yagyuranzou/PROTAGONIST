@@ -4,9 +4,9 @@
 #include <stdexcept>
 int main(){
  using namespace protagonist;
- ModuleContract c1{"shift","1.0",2,1,true,false,false,""};
+ ModuleContract c1{"shift","1.0",2,1,true,false,false,"",{}, {}};
  FunctionModule a(c1,[](const DynamicState&s,const DynamicParameters&p){return DynamicState{s[0]+p[0],s[1]};},[](const DynamicState&s,const DynamicParameters&p){return DynamicState{s[0]-p[0],s[1]};});
- ModuleContract c2{"swap","1.0",2,0,true,false,false,""};
+ ModuleContract c2{"swap","1.0",2,0,true,false,false,"",{}, {}};
  FunctionModule b(c2,[](const DynamicState&s,const DynamicParameters&){return DynamicState{s[1],s[0]};},[](const DynamicState&s,const DynamicParameters&){return DynamicState{s[1],s[0]};});
  ModuleChain chain({{&a,{2.0}},{&b,{}}});
  const DynamicState x{1.0,3.0}; const auto y=chain.forward(x); const auto z=chain.inverse(y);
