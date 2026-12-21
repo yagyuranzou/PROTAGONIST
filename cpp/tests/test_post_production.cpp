@@ -1,5 +1,6 @@
 #include "protagonist/post_production.hpp"
 #include <iostream>
+#include <limits>
 #include <stdexcept>
 using namespace protagonist::post;
 template<class F> void rejects(F f,const char* message){bool did=false;try{f();}catch(const std::invalid_argument&){did=true;}if(!did)throw std::runtime_error(message);}
