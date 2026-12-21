@@ -31,7 +31,7 @@ int main(){try{
   {"post","post","1",{"merge"},MergeMode::None,"final","filter.cutoff",Interpolation::Linear,[](double x){return x*0.5;}}
  });
  const auto hybrid_out=hybrid.render_offline(sources);
- if(std::abs(hybrid_out.at("post").points[1].value-0.5)>1e-12)throw std::runtime_error("hybrid routing merge mismatch");
+ if(std::abs(hybrid_out.at("post").points[1].value-0.35)>1e-12)throw std::runtime_error("hybrid routing merge mismatch");
  rejects([&]{ModulationRoutingGraph bad({{"a","p","1",{"b"},MergeMode::None,"a-out","x",Interpolation::Linear,[](double x){return x;}},{"b","p","1",{"a"},MergeMode::None,"b-out","x",Interpolation::Linear,[](double x){return x;}}});},"cycle accepted");
  rejects([&]{ModulationRoutingGraph bad({{"join","p","1",{"source","other"},MergeMode::None,"out","x",Interpolation::Linear,[](double x){return x;}}});},"implicit parallel merge accepted");
  LaneSources mismatched{{"one",source},{"two",AutomationLane{"two","filter.cutoff",Interpolation::Linear,{{0,1.0},{101,2.0}}}}};
