@@ -1,6 +1,6 @@
 # PROTAGONIST — C++17 Mathematical Research Core
 
-This directory contains the dependency-free C++17 research implementation of RCS-01 and the independent canonical symplectic RCS-02 map, temporal/history infrastructure, RCS-03 immutable event store, RCS-04 generic reversible module composition, and RCS-05 state-to-control mapping plus a deterministic FM reference oscillator.
+This directory contains the dependency-free C++17 research implementation of RCS-01 and the independent canonical symplectic RCS-02 map, temporal/history infrastructure, RCS-03 immutable event store, RCS-04 generic reversible module composition, and RCS-05 state-to-control mapping, deterministic FM reference oscillator, and event-driven polyphonic audio research engine.
 
 **Design invariant:** `Reversibility First. Complexity Follows.`
 
@@ -25,7 +25,7 @@ This directory contains the dependency-free C++17 research implementation of RCS
 - Shared RCS-01 conformance vectors are consumed by C++, Python and the browser runner. RCS-02 has its own C++ implementation and basic unit tests; the deferred numerical research package will expand multi-runtime and long-trajectory profiles.
 - RCS-03 EventStore provides immutable event records, event ancestry, RED/BLUE execution, branch forks, replay verification and versioned text serialization.
 - RCS-04 ModuleContract and ModuleChain provide dimension/coordinate/parameter schemas, forward/inverse composition and concrete RCS-01/RCS-02 adapters.
-- RCS-05 provides invertible interior sigmoid/tanh mappings and a deterministic reference FM oscillator. It is not band-limited, alias-free, or product-ready.
+- RCS-05 provides invertible interior sigmoid/tanh mappings, deterministic FM, sample-indexed input event logs, ADSR, polyphonic voice allocation, PolyBLEP saw/square, and 4x oversampling with FIR decimation. Residual aliasing is possible; this is not a real-time product engine.
 
 ## Build and test
 
@@ -46,6 +46,7 @@ Or run the test executables directly:
 ./build/test_module
 ./build/test_module_adapters
 ./build/test_sonification
+./build/test_audio_engine
 ./build/test_history
 ./build/test_checkpoint
 ./build/test_temporal
@@ -54,6 +55,6 @@ Or run the test executables directly:
 ./build/test_shared_conformance
 ```
 
-See `docs/CHECKPOINT_FORMAT.md`, `docs/TEMPORAL_ADVANCED_FORMAT.md`, `docs/RCS02_CANONICAL_PROOF.md`, `docs/RCS03_EVENT_STORE.md`, `docs/RCS04_MODULE_CONTRACT.md`, `docs/RCS05_SONIFICATION.md`, and `../docs/TEMPORAL_DIRECTION_MODEL.md` for the mathematical and persistence contracts. See `docs/SOURCE_AUDIT_2026-12-21.md` for the baseline source audit and `TEST_REPORT.txt` for the test record.
+See `docs/CHECKPOINT_FORMAT.md`, `docs/TEMPORAL_ADVANCED_FORMAT.md`, `docs/RCS02_CANONICAL_PROOF.md`, `docs/RCS03_EVENT_STORE.md`, `docs/RCS04_MODULE_CONTRACT.md`, `docs/RCS05_SONIFICATION.md`, `docs/RCS05_AUDIO_ENGINE.md`, and `../docs/TEMPORAL_DIRECTION_MODEL.md` for the mathematical and persistence contracts. See `docs/SOURCE_AUDIT_2026-12-21.md` for the baseline source audit and `TEST_REPORT.txt` for the test record.
 
-GitHub Actions publishes the Visual Lab from `visual-lab/` after the Pages site is enabled; C++ core, RCS-02, event store, module contract/adapters, sonification, history/checkpoint, temporal and shared-vector tests run in GitHub Actions alongside Python reference tests.
+GitHub Actions publishes the Visual Lab from `visual-lab/` after the Pages site is enabled; C++ core, RCS-02, event store, module contract/adapters, sonification/audio engine, history/checkpoint, temporal and shared-vector tests run in GitHub Actions alongside Python reference tests.

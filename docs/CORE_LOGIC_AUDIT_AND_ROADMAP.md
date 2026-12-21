@@ -148,7 +148,7 @@ The intended dependency direction is:
 | RCS-02 | Analytic derivation, Python reference and independent C++17 map | Separate canonical symplectic model with its own inverse and basic tests |
 | RCS-03 EventStore | C++ v1 implemented | Immutable event IDs/ancestry, RED/BLUE records, branch cursor, replay validation and serialization |
 | RCS-04 ModuleChain | C++ contract/composition implemented | Dynamic state/parameter vectors, coordinate schemas, inverse order and RCS adapters; no dynamic loader or schema migration |
-| RCS-05 Sonification | C++ reference mapping and FM oscillator implemented | Bidirectional interior control mapping and deterministic sample generator; not band-limited or product-ready |
+| RCS-05 Sonification | C++ mapping and polyphonic audio research engine implemented | Bidirectional mappings, sample-indexed event log, ADSR, polyphony, PolyBLEP and 4x oversampling/FIR; residual aliasing and real-time product integration remain open |
 | JUCE / AU / VST3 / DAW / Reaktor | Not implemented in this phase | Product integration deferred |
 
 ## 5. Structural gaps to resolve
@@ -195,7 +195,7 @@ The temporal parameter timeline and branch graph now have independent versioned 
 
 ### G7 — Control and audio are downstream layers
 
-RCS-05 now implements invertible interior sigmoid/tanh mappings and a deterministic reference FM oscillator above the mathematical core. It does not alter RCS-01 or RCS-02. The mapping is invertible only within open output ranges. The reference oscillator is not band-limited and does not claim alias-free output. Audio synthesis is not automatically invertible; the project's reversibility guarantee applies to the mathematical state engine unless a separate audio-level proof and complete input record are developed.
+RCS-05 now implements invertible interior sigmoid/tanh mappings, sample-indexed audio event capture, ADSR, polyphonic voice allocation, PolyBLEP waveforms, and a 4x oversampled FM reference engine with FIR decimation. It does not alter RCS-01 or RCS-02. Finite-precision mapping saturation is rejected. Oversampling reduces aliasing but does not guarantee zero FM sideband aliasing. Audio synthesis is not automatically invertible; the project's reversibility guarantee applies to the mathematical state engine unless a separate audio-level proof and complete input record are developed.
 
 ## 6. Decisions to freeze
 

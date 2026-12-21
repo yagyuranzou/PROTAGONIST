@@ -2,7 +2,7 @@
 
 **Reversible Hybrid Mathematics — Master Specification & Reference Test Suite**
 
-本 repository 保存 PROTAGONIST 的數學規格、Python 參考程式、Visual Lab，以及 C++17 研究核心：RCS-01／RCS-02、雙向時間與歷史系統、RCS-03 EventStore、RCS-04 通用可逆模組組合、RCS-05 控制映射與 FM reference oscillator。產品化之前的數值壓力研究仍獨立延後。
+本 repository 保存 PROTAGONIST 的數學規格、Python 參考程式、Visual Lab，以及 C++17 研究核心：RCS-01／RCS-02、雙向時間與歷史系統、RCS-03 EventStore、RCS-04 通用可逆模組組合、RCS-05 控制映射與多聲部聲音研究引擎。產品化之前的數值壓力研究仍獨立延後。
 
 ## 文件
 - [PROTAGONIST 專案簡介（股東與團隊閱讀版）](docs/PROTAGONIST_OVERVIEW_FOR_TEAM.md)
@@ -15,6 +15,7 @@
 - [RCS-03 Event Store](cpp/docs/RCS03_EVENT_STORE.md)
 - [RCS-04 Module Contract](cpp/docs/RCS04_MODULE_CONTRACT.md)
 - [RCS-05 Sonification](cpp/docs/RCS05_SONIFICATION.md)
+- [RCS-05 Polyphonic Audio Engine](cpp/docs/RCS05_AUDIO_ENGINE.md)
 
 ## Reference implementation
 進入 reference 資料夾後執行：python -m unittest -v
@@ -35,7 +36,7 @@ The first dependency-free C++17 implementation of the original RCS-01 core and i
 - [Source audit](cpp/docs/SOURCE_AUDIT_2026-12-21.md)
 - [C++ test report](cpp/TEST_REPORT.txt)
 
-The C++17 research core now includes independent RCS-01 and RCS-02 maps, temporal/history infrastructure, an immutable event store, generic reversible module contracts and composition, concrete RCS adapters, and a reversible state-to-control mapping with a deterministic FM reference oscillator. This is not product integration. The extensive numerical research package remains deliberately deferred. JUCE, DAW, AU/VST3, and Reaktor integration are intentionally postponed.
+The C++17 research core now includes independent RCS-01 and RCS-02 maps, temporal/history infrastructure, an immutable event store, generic reversible module contracts and composition, concrete RCS adapters, and a reversible state-to-control mapping with a deterministic event-driven polyphonic FM research engine. This is not product integration. The extensive numerical research package remains deliberately deferred. JUCE, DAW, AU/VST3, and Reaktor integration are intentionally postponed.
 
 
 ## C++17 engine
