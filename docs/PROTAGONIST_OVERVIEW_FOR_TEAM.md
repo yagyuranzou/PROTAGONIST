@@ -134,7 +134,7 @@ RCS-01 目前有四個參數 K、L、α、β，並不是已經定義成「只用
 - TemporalEngine：由當前狀態向未來／過去計算，並依轉移邊界取用參數快照。
 - ParameterTimeline：版本化持久化；DeterministicScheduler：依 seed 與邊界產生參數。
 - TemporalBranchGraph：具 parent/child、anchor 與獨立參數時間線的分支。
-- RCS-03 EventStore：immutable event ID／parent ID、RED／BLUE 事件、共享祖先、分支 cursor checkout、重播驗證及版本化序列化。
+- RCS-03 EventStore v2：immutable event ID／parent ID、RED／BLUE 事件、共享祖先、分支 cursor checkout、重播驗證、RCS-01／RCS-02 組合模組的正逆向事件派送，以及 v1 格式匯入相容性。
 
 ### 模組與聲音研究層
 
