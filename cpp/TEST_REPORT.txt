@@ -101,3 +101,18 @@ Result:
 - C++ configure/build/CTest on Windows: PASS (15/15)
 
 The first Windows attempt exposed a multi-configuration CTest invocation issue (tests were not run because no configuration was selected). The workflow was corrected to build and test the explicit Release configuration; the subsequent full three-platform run passed. This is a CI configuration correction, not a mathematical implementation change.
+
+
+## Phase 03 sensitivity-conformance follow-up
+
+GitHub Actions workflow: PROTAGONIST Core Conformance  
+Run: #210  
+Run ID: 50762493021  
+Commit tested: 0922d0e957f46343493e9b0550062e9c62654ec9  
+Result:
+- Python reference tests and shared RCS-01 vectors: PASS
+- C++ configure/build/CTest on Ubuntu: PASS (15/15)
+- C++ configure/build/CTest on macOS: PASS (15/15)
+- C++ configure/build/CTest on Windows: PASS (15/15)
+
+The Phase 03 runner now checks analytic one-step parameter sensitivities for RCS-01 and RCS-02 against central finite differences over 128 deterministic states, and applies the 2,048-step changing-parameter reverse reconstruction and scale profiles to both maps. This remains a finite declared profile; multi-step tangent-growth and broader parameter-domain studies remain research work.
