@@ -671,7 +671,7 @@ s[n]=A\sin\left(\phi_c[n]+I\sin(\phi_m[n])\right)
 
 正式 C++ 核心應採純函式或明確的 state object，避免隱藏的全域狀態。每個映射都應提供 forward、inverse、參數驗證及測試。數學核心與音訊 callback 之間應有清楚的執行緒與資料同步規則。
 
-目前 C++ 已實作 `TemporalState` 與 `ParameterTimeline`／`TemporalEngine`：參數快照以整數時間邊界索引保存；往未來讀取邊界 t，往過去讀取邊界 t-1。缺少指定邊界的快照時，運算會拒絕執行且不改變狀態。複製引擎可建立獨立的記憶體實驗副本，但尚未形成具永久 ID、共享祖先及持久化的 branch graph。
+目前 C++ 已實作 `TemporalState` 與 `ParameterTimeline`／`TemporalEngine`：參數快照以整數時間邊界索引保存；往未來讀取邊界 t，往過去讀取邊界 t-1。缺少指定邊界的快照時，運算會拒絕執行且不改變狀態。進階時間層另提供 ParameterTimeline v1 序列化、純函數 DeterministicScheduler、具 parent ID／anchor／獨立參數時間線的 TemporalBranchGraph v1、任意時間導航及區間重算。C++、Python 與 Visual Lab 使用同一份版本化 RCS-01 測試向量。這些功能仍是研究核心資料模型，不代表完整 immutable event sourcing、跨模組事件系統或產品整合。
 
 本 repository 同時提供 Python 參考程式與獨立 C++17 RCS-01 核心。C++ 另有獨立的雙向時間運算與參數時間線管理層。Python 中 RCS-01 至 RCS-05 的參考程式／測試，不代表 C++ 已實作 RCS-02 至 RCS-05；也不是 JUCE、音訊外掛或產品整合。
 
@@ -685,7 +685,7 @@ s[n]=A\sin\left(\phi_c[n]+I\sin(\phi_m[n])\right)
 python -m unittest -v
 ```
 
-本次結果：**9 tests passed**。
+本次 Python 參考測試結果：**9 tests passed**。C++17 與共用向量的最新整合測試另見 `cpp/TEST_REPORT.txt` 及 GitHub Actions；兩者不可混為同一測試紀錄。
 
 | 測試項目 | 方法 | 通過標準 |
 |---|---|---|
@@ -728,8 +728,9 @@ python -m unittest -v
 
 - 已完成 C++ 線性 History、cursor、快照式 Undo/Redo、Replay、前綴 fork 與 checkpoint v1。
 - 已完成 C++ 雙向 TemporalState、邊界索引 ParameterTimeline 與 TemporalEngine。
-- 尚待完成 event identity、immutable event log、共享 branch graph、參數時間線持久化及錯誤復原。
-- 尚待完成通用 module contract、版本相容及模組專屬參數 schema。
+- 已完成 ParameterTimeline v1 持久化、seed/boundary 純函數排程器、具 parent ID 與 anchor 的 TemporalBranchGraph v1 持久化，以及任意時間導航與區間重算。
+- 已建立由 C++、Python 與 browser runner 共用的版本化 RCS-01 conformance vectors。
+- 尚待完成 event identity、immutable event log、跨模組 event dispatch、通用 module contract、版本相容及模組專屬參數 schema。
 - 測試長歷史、分支數量、儲存及復原。
 
 ## Phase 4 — Sound Mapping Prototype

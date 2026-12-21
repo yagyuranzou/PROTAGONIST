@@ -1,65 +1,74 @@
-PROTAGONIST C++17 RCS-01 Core — Test Report
+PROTAGONIST C++17 RCS-01 Core — Integrated Test Report
 Date: 2026-12-21
-Scope: Source audit, C++17 RCS-01 mathematical core, independent validation, history engine, versioned checkpoint persistence, and bidirectional temporal parameter engine.
+Scope: RCS-01 mathematical core, History/checkpoint, bidirectional temporal engine, timeline persistence, deterministic scheduling, temporal branch graph, arbitrary-time navigation, and shared cross-language conformance.
 
-Implementation:
-- Header-only core: include/protagonist/rcs01.hpp
-- Header-only history: include/protagonist/history.hpp
-- Header-only checkpoint I/O: include/protagonist/checkpoint.hpp
-- Header-only temporal stepping: include/protagonist/temporal.hpp
-- Header-only parameter timeline engine: include/protagonist/temporal_engine.hpp
-- CMake targets: test_rcs01, test_history, test_checkpoint, test_temporal, test_temporal_engine
-- Coordinate order: (x, y, z, w)
-- No external test framework or runtime dependency.
+## Implementation inventory
 
-Core test groups: 6
-- 5,000 random forward -> inverse round trips (max coordinate error < 2e-12).
-- 3,000 random inverse -> forward round trips (max coordinate error < 2e-12).
-- Finite-difference Jacobian determinant at 3 states (error from 1 < 2e-5).
-- 600-step changing-parameter trajectory reversed using full snapshots (max coordinate error < 1e-9).
-- Reject non-finite state and parameter inputs.
-- 10,000-step finite trajectory for the test profile.
+- include/protagonist/rcs01.hpp — RCS-01 forward/inverse map.
+- include/protagonist/history.hpp — linear History, snapshot Undo/Redo, replay and prefix fork.
+- include/protagonist/checkpoint.hpp — History checkpoint v1.
+- include/protagonist/temporal.hpp — bidirectional adjacent-time stepping.
+- include/protagonist/temporal_engine.hpp — boundary-indexed ParameterTimeline and TemporalEngine.
+- include/protagonist/temporal_advanced.hpp — ParameterTimeline v1 serialization, DeterministicScheduler, TemporalBranchGraph v1 serialization, arbitrary-time navigation and interval recomputation.
+- tests/test_shared_conformance.cpp — reads the canonical shared TSV from visual-lab/rcs01_conformance_v1.tsv.
+- reference/test_shared_conformance.py and visual-lab/conformance.html — Python and browser runners for the same vector file.
 
-History test groups: 8
-- Apply, cursor undo/redo using exact before/after snapshots; numerical inverse is tested separately in the core suite.
-- Replay from the root through selected and full cursors; verify deterministic reconstruction and no cursor mutation.
-- Fork independence from parent history.
-- Append after undo truncates abandoned future.
-- Bounds checking and reset.
-- Fork from a mid-history cursor preserves the parent's redo future while child copies only the prefix.
-- 24 seeded randomized histories, each with 120 transitions, full undo and full redo.
-- 400-step changing-parameter trajectory with snapshot integrity, full undo, and full redo.
+## CTest inventory
 
-Temporal direction test groups: 3
-- Constant-parameter forward/past traversal.
-- Time-varying boundary snapshots consumed in reverse order.
-- Direction switching at an intermediate temporal position.
+Seven CTest targets:
+1. rcs01_core_tests
+2. rcs01_history_tests
+3. rcs01_checkpoint_tests
+4. rcs01_temporal_tests
+5. rcs01_temporal_engine_tests
+6. rcs01_temporal_advanced_tests
+7. rcs01_shared_conformance_tests
 
-Temporal parameter engine test groups: 4
-- Automatic parameter selection by transition boundary in both directions.
-- Missing boundary rejection without state/time mutation.
-- Independent copied engine schedule for branch experiments.
-- Timeline indexing, erasure, and non-finite parameter rejection.
+The advanced temporal target verifies:
+- ParameterTimeline v1 serialize/deserialize round trip and rejection of unsupported schema/trailing data.
+- DeterministicScheduler purity for repeated seed/boundary lookups.
+- Parent/child branch independence.
+- TemporalBranchGraph v1 serialize/deserialize round trip.
+- Arbitrary-time reverse navigation.
+- Forward and reverse inclusive interval recomputation.
+- Transactional parameter editing: a failed recomputation does not commit a partial branch schedule change.
 
-Checkpoint test groups: 4
-- Serialize/restore at a mid-history cursor while preserving the redo future.
-- Continue deterministically after restore.
-- Reject unsupported versions, truncated input, non-finite state, and invalid cursor.
-- Reject tampered transition records and trailing data.
+The shared conformance target reads the canonical four-case TSV. It checks the expected forward state and inverse reconstruction for every vector with maximum absolute coordinate error <= 2e-14.
 
-Integrated validation:
-- GNU C++ 14.2.0, C++17, Release: all three targets compiled.
-- GitHub Actions run #6: CMake configure and build succeeded; CTest 3/3 targets passed.
-- Earlier Release CTest: 2/2 targets passed before checkpoint persistence was added.
-- Earlier AddressSanitizer + UndefinedBehaviorSanitizer, Debug: core and history targets compiled and CTest 2/2 passed.
-- No compiler warnings reported in the earlier Release run.
+## Python and browser conformance
 
-Persistence limits:
-- Checkpoint version 1 is a validated linear history snapshot, including cursor and redo future.
-- ParameterTimeline is in-memory only; no persisted parameter schedule or automatic parameter generator.
-- No persistent branch graph, event IDs, encryption, authentication, cryptographic checksum, or crash-safe filesystem replacement.
-- Browser Visual Lab JSON and C++ checkpoint version 1 are separate formats.
-- Numerical reversal is not bitwise exact.
+- Python reference unit tests: 9 tests.
+- Shared Python vector runner: 4 fixed RCS-01 vectors.
+- Browser Visual Lab runner: fetches the same TSV from the deployed Visual Lab directory.
+- All three implementations remain independent; shared vectors establish fixed-case conformance, not full behavioral identity over arbitrary trajectories.
 
-Out of scope:
-- RCS-02 through RCS-05 implementation, audio, GUI integration with the C++ engine, JUCE, AU/VST3, DAW, and Reaktor.
+## Integrated CI result
+
+GitHub Actions workflow: PROTAGONIST Core Conformance
+Run: #27
+Run ID: 50753696364
+Commit tested: 4521958c0f6f78de9ef70d573cdf93a2b3d24b1a
+Result:
+- Python reference job: PASS
+- Shared Python conformance vectors: PASS
+- C++ configure: PASS
+- C++ build: PASS
+- CTest: 7/7 PASS
+
+The C++ implementation and tests were unchanged after this tested commit; subsequent commits in the branch updated documentation only.
+
+## Numerical and persistence boundaries
+
+- The mathematical RCS-01 inverse is exact over real arithmetic; floating-point round trips are tolerance-based, not bitwise exact.
+- Parameter timeline and branch graph formats are versioned deterministic text serialization, not encrypted/authenticated storage or atomic crash-safe filesystem writers.
+- DeterministicScheduler is pure for a fixed seed and boundary in the same implementation/runtime. Cross-platform transcendental results may differ slightly; persist generated snapshots when exact parameter replay is required.
+- The one-million-step recomputation limit is an implementation safety bound, not a mathematical bound.
+- Shared vectors test selected fixed cases; they do not prove global boundedness, chaos, symplecticity, ergodicity or universal long-term numerical stability.
+
+## Explicitly out of scope
+
+- General immutable event sourcing and cross-module event dispatch.
+- General module contract and schema migration.
+- RCS-02 through RCS-05 as general C++ engines.
+- Audio synthesis, GUI, JUCE, AU/VST3, DAW host integration and Reaktor Ensemble.
+- Physical time travel or causal reversal.

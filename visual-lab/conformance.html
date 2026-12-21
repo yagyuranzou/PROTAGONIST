@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PROTAGONIST Shared Conformance Vectors</title><style>body{background:#090c0a;color:#e5ece5;font:14px ui-monospace,monospace;padding:28px}h1{color:#b9f36b;font-size:18px}pre{white-space:pre-wrap;border:1px solid #29352c;background:#101612;padding:16px}a{color:#82c9c0}</style><h1>PROTAGONIST / RCS-01 CONFORMANCE</h1><p>Loads the same versioned TSV consumed by Python and C++ tests.</p><pre id="result">Loading shared vectors…</pre><script>
+const out=document.querySelector('#result');
+function forward(s,p){const[x,y,z,w]=s,[K,L,a,b]=p;const y1=y+K*Math.sin(x+a*z),x1=x+y1,w1=w+L*Math.sin(z+b*x1),z1=z+w1;return[x1,y1,z1,w1]}
+function inverse(s,p){const[x1,y1,z1,w1]=s,[K,L,a,b]=p;const z=z1-w1,w=w1-L*Math.sin(z+b*x1),x=x1-y1,y=y1-K*Math.sin(x+a*z);return[x,y,z,w]}
+const err=(a,b)=>Math.max(...a.map((v,i)=>Math.abs(v-b[i])));
+fetch('./rcs01_conformance_v1.tsv').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()}).then(text=>{let n=0;for(const line of text.split(/\r?\n/)){if(!line||line.startsWith('#'))continue;const v=line.trim().split(/\s+/).map(Number),s=v.slice(0,4),p=v.slice(4,8),ef=v.slice(8,12),ei=v.slice(12,16),f=forward(s,p),i=inverse(f,p);if(err(f,ef)>2e-14||err(i,ei)>2e-14)throw Error('Vector '+(n+1)+' mismatch');n++}out.textContent='PASS\n'+n+' shared vectors\nForward and inverse outputs match v1 reference within 2e-14.'}).catch(e=>{out.textContent='FAIL\n'+e.message;out.style.color='#e58b86'});
+</script>

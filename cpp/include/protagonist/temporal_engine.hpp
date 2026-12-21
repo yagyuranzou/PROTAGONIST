@@ -38,6 +38,7 @@ public:
     }
 
     std::size_t size() const noexcept { return entries_.size(); }
+    const std::map<Boundary, Params>& entries() const noexcept { return entries_; }
     bool empty() const noexcept { return entries_.empty(); }
 
     Boundary first_boundary() const {

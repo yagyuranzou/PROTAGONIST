@@ -1,116 +1,74 @@
-# PROTAGONIST — 雙向時間與參數時間線規格
+# PROTAGONIST — 雙向時間、參數時間線與分支圖規格
 
-**狀態：** RCS-01 的 C++ 第一版已實作並納入自動測試。  
-**核心原則：** 正向與逆向是同一個數學系統的兩種時間運算方向，不是執行與復原兩種不同功能。
+**狀態：** RCS-01 C++ 時間層及本階段進階基礎設施已實作；跨語言固定向量已建立。
+**核心原則：** 正向與逆向是同一數學映射的兩種時間運算方向，不是執行與 Undo 兩種不同功能。
 
 ## 1. 時間方向不是 Undo
 
-令離散時間位置為整數 t，狀態為 S_t。
+令離散時間位置為整數 t，狀態為 S_t。往未來使用 F，往過去使用 F⁻¹。Undo/Redo 是 History 游標操作；Replay 是由已知起點重算；Checkpoint 是載入已驗證的保存資料。只有前兩項是數學時間方向運算。
 
-- 往未來：從目前狀態計算下一個時間位置。
-- 往過去：從目前狀態計算前一個時間位置。
-- Undo/Redo：在 History 中移動紀錄游標。
-- Replay：從已知起點重新計算一段紀錄。
-- Checkpoint：載入已驗證的保存狀態。
+## 2. 時間邊界參數
 
-只有前兩項是數學上的時間方向運算。History、Replay 和 Checkpoint 是資料管理工具，不能代替逆向公式。
+完整參數快照 Θ_t 屬於 t 與 t+1 之間的轉移邊界：
 
-## 2. 固定參數模型
+S_(t+1) = F_(Θ_t)(S_t)
+S_t = F_(Θ_t)^(-1)(S_(t+1))
 
-若每個時間邊界使用相同參數 Theta：
+往過去跨越邊界的順序是 T-1、T-2、……。每一步必須使用原本屬於該邊界的參數。缺少快照時必須明確失敗，不能沿用鄰近參數，也不得改變狀態或時間位置。
 
-S_(t+1) = F_Theta(S_t)
+## 3. ParameterTimeline 持久化
 
-S_(t-1) = F_Theta^(-1)(S_t)
+檔案：cpp/include/protagonist/temporal_engine.hpp 與 cpp/include/protagonist/temporal_advanced.hpp。
 
-可從任意已知狀態開始。運算方向可以在任意一步切換，不需要先回到某個歷史起點，也不要求該狀態事先存在 History 中。
+ParameterTimeline 以有序整數邊界索引保存 Params(K,L,alpha,beta)。時間線允許稀疏索引，但引擎只接受精確邊界。
 
-## 3. 隨時間改變的參數
+serialize_parameter_timeline / deserialize_parameter_timeline 使用 PROTAGONIST_PARAMETER_TIMELINE v1：
+- magic、schema version、time-origin metadata、entry count；
+- 每筆資料為 boundary K L alpha beta；
+- 以 max_digits10 保存 double；
+- 拒絕未知版本、格式錯誤、截斷、重複邊界、非有限參數、超量紀錄及尾隨資料。
 
-參數屬於「時間邊界」，不是單純屬於某個狀態端點。定義 Theta_t 為跨越 t 與 t+1 這個邊界時使用的完整參數快照：
+這是可重現的文字序列化格式，不提供加密、認證、原子寫檔或 crash-safe replacement。time_origin 是中繼資料；v1 的 boundary 仍是有號絕對索引。
 
-S_(t+1) = F_(Theta_t)(S_t)
+## 4. 確定性參數排程器
 
-對應的逆向運算必須是：
+DeterministicScheduler(seed).at(boundary) 是純函數：輸出只取決於 seed 與 signed boundary，不依賴呼叫順序、隱藏游標或 random_device。測試會以不同時間索引重複取樣，確認同一索引輸出一致。
 
-S_t = F_(Theta_t)^(-1)(S_(t+1))
+目前排程器以固定 64-bit 整數混合，再產生有界的三角函數參數曲線。這是示範排程，不是 RCS-01 方程的一部分。不同平台的 sin/cos 實作可能產生少量 ULP 差異；若要求跨平台精確重現，應保存已產生的參數快照，而不是重新生成。
 
-因此，若目前位於 T，往過去跨越的邊界依序為 T-1、T-2、...。每一步必須讀取該邊界原本使用的參數，不能拿最新參數套用整段過去。
+## 5. TemporalBranchGraph 分支圖
 
-時間參數引擎不會自動推測缺失的參數。若某個邊界沒有參數快照，運算必須明確失敗，而且不得改變目前狀態或時間位置。
+每個 branch 包含：
+- 唯一 branch ID；
+- parent branch ID（root 為空）；
+- anchor state 與 anchor time；
+- 自己獨立的 ParameterTimeline。
 
-## 4. C++ 實作
+fork 會以值複製父分支時間線。修改子分支不會修改父分支或兄弟分支。分支圖以 PROTAGONIST_TEMPORAL_BRANCH_GRAPH v1 序列化；輸出依 parent-first 排列。載入時驗證 schema、父節點關係、唯一 ID、唯一邊界、有限數值、完整資料及尾隨資料。
 
-### ParameterTimeline
+這是具備文字持久化的分支圖資料模型；目前沒有併發編輯、分支合併、內容定址儲存、檔案鎖、加密或 crash-safe 寫入。
 
-檔案：`cpp/include/protagonist/temporal_engine.hpp`
+## 6. 任意時間導航與區間重算
 
-`ParameterTimeline` 以整數邊界索引保存 `Params(K,L,alpha,beta)`：
+- state_at(branch_id, target_time)：從該分支 anchor 重算至任意目標時間。
+- recompute_interval(branch_id, from_time, to_time)：先從 anchor 算出 from_time，再回傳 from_time 至 to_time（含端點）的每個狀態；支援正向與逆向區間。
+- set_parameter_and_recompute：修改指定分支的邊界參數，並回傳目標時間重新計算後的狀態。
 
-- `set(boundary, params)`：新增或明確替換該邊界的參數快照。
-- `contains(boundary)`、`at(boundary)`：檢查及讀取指定邊界。
-- `erase(boundary)`：移除指定邊界。
-- `first_boundary()`、`last_boundary()`：查詢目前已保存的索引範圍。
-- 所有參數在寫入時檢查有限值；不設任意的參數上下限。
+目前單次請求最多允許一百萬個轉移步驟。任何必要邊界缺少參數時，重算會明確失敗。改動過去參數會改變其後的重算軌跡；應在新分支進行，不得將舊的下游狀態視為仍然有效。
 
-時間線允許稀疏索引，但運算只接受當下需要的確切邊界。這避免系統把缺少的時間資料誤當成固定參數或自動補值。
+## 7. 跨語言一致性向量
 
-### TemporalEngine
+visual-lab/rcs01_conformance_v1.tsv 是固定版本的共用資料，包含初始狀態、參數、預期正向輸出與逆向還原結果。以下三個測試端讀取同一份 TSV：
+- C++：cpp/tests/test_shared_conformance.cpp
+- Python：reference/test_shared_conformance.py
+- Browser Visual Lab：visual-lab/conformance.html
 
-`TemporalEngine` 將目前狀態、時間位置和參數時間線組合起來：
+v1 向量的最大座標絕對誤差門檻為 2e-14。這只適用於目前列出的固定向量，不是所有長軌跡或所有平台的通用誤差上限。新增向量時應發布新版本，不要悄悄改寫 v1。
 
-- 往未來時，讀取邊界 t 的參數，計算 t → t+1。
-- 往過去時，讀取邊界 t-1 的參數，計算 t → t-1。
-- 方向可以逐步切換。
-- 若缺少參數快照，拋出明確錯誤；狀態與時間位置保持不變。
-- 複製整個 TemporalEngine 會得到獨立的狀態與參數時間線副本，可作為實驗分支的起點。
+## 8. 驗證與限制
 
-複製引擎只是目前記憶體中獨立副本，不代表已建立具永久 ID、共享祖先或持久化的完整 branch graph。
+C++ 自動測試涵蓋時間線序列化、格式錯誤拒絕、排程器純函數性、分支獨立、分支圖 round-trip、任意時間導航及區間重算。GitHub Actions 執行 Python 參考測試、共用向量 Python runner 與 C++ CTest。
 
-## 5. 修改過去參數的語意
+本階段不證明物理時間旅行、因果逆轉、辛性、混沌、遍歷性、全域有界性或普遍數值穩定；也不代表音訊、插件或 Reaktor 產品整合完成。
 
-若修改某個已經走過的時間邊界參數，該邊界之後的狀態軌跡就不再與目前狀態保證一致。
-
-因此，研究時應採取以下流程：
-
-1. 複製目前的 TemporalEngine，保留原始實驗。
-2. 在副本中修改指定邊界的參數。
-3. 從修改邊界之前的已知狀態重新計算。
-4. 將新軌跡視為另一個實驗分支。
-
-不可只修改過去參數，卻保留原本由舊參數計算出的後續狀態，然後把它們當成同一條一致軌跡。
-
-目前引擎提供值複製，尚未提供持久化分支識別、祖先關係或自動重算整條分支的管理器。
-
-## 6. 與 RCS-01 的關係
-
-時間層不創造另一套逆向公式。它只依照時間方向呼叫 RCS-01 的 `forward()` 或 `inverse()`。
-
-RCS-01 正向執行 A → B → C → D；逆向執行 D⁻¹ → C⁻¹ → B⁻¹ → A⁻¹。其數學可逆性成立於精確實數運算；C++ double 浮點往返會有誤差，不保證 bitwise 相同。
-
-## 7. 驗證範圍
-
-`cpp/tests/test_temporal.cpp` 驗證基本時間方向：
-- 固定參數正向後逆向。
-- 時變參數快照依反向順序使用。
-- 在中間狀態切換方向。
-
-`cpp/tests/test_temporal_engine.cpp` 驗證參數時間線：
-- 依邊界索引自動選取正確參數。
-- 正向及逆向跨越 180 個不同參數邊界。
-- 缺少參數時拒絕運算且不改變狀態。
-- 複製引擎後修改副本時間線，不影響原引擎。
-- 拒絕非有限參數並檢查時間線索引管理。
-
-這些測試證明指定測試案例中的 C++ 實作符合時間邊界規則，不代表任意長時間數值穩定，也不代表物理時間旅行、因果逆轉、混沌或辛性質已獲證明。
-
-## 8. 尚未完成
-
-- 參數時間線的磁碟持久化與版本化格式。
-- 自動化的時間參數產生器／函數排程器。
-- 分支 ID、共享祖先、事件圖與跨分支比較。
-- 任意時間定位與區間重算的正式 API。
-- 跨 Python、C++、瀏覽器的共用測試向量。
-- 大規模時間線效能、記憶體與長序列數值誤差研究。
-
-**架構決策：**時間方向由數學運算層負責；參數快照由時間邊界時間線管理；History 游標不得被當成逆向運算。
+**架構決策：**時間方向由數學映射負責；參數快照由邊界時間線管理；分支圖保存不同實驗的 anchor 與參數；任意時間導航必須依照對應邊界重算。History 游標不得被當成逆向運算。
