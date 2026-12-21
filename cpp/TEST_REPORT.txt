@@ -23,12 +23,14 @@ History test groups: 4
 - Append after undo truncates abandoned future.
 - Bounds checking and reset.
 
-Previous increment build verification:
+History validation:
+- GNU C++ 14.2.0, C++17, Release: standalone history test harness compiled and passed CTest (1/1).
+- Note: this run used a local validation harness; a complete build of all repository targets together is still pending.
+
+Previous core increment build verification:
 - GNU C++ 14.2.0, C++17, Release: PASS
 - CMake 3.31.6, CTest: 1/1 target passed
 - AddressSanitizer + UndefinedBehaviorSanitizer, Debug: PASS
-
-Important: the history tests in this increment have been added to CMake but their local compiler/CTest execution is not yet recorded here. Do not treat them as verified until the next test run.
 
 Limits:
 - Numerical reversal is not bitwise exact.
