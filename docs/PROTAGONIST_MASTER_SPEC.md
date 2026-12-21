@@ -2,7 +2,7 @@
 
 **Technical Review Release**  
 
-> 本文件是 PROTAGONIST 的數學與系統規格母文件。RCS-01 是原始基準模型；RCS-02 是獨立的辛映射變體，不得取代或混寫 RCS-01。RCS-03–05 是歷史、模組組合與聲音映射的規格／參考研究層；各層實作程度不同，不代表已完成通用引擎或產品。
+> 本文件是 PROTAGONIST 的數學與系統規格母文件。RCS-01 是原始基準模型；RCS-02 是獨立的辛映射變體，不得取代或混寫 RCS-01。RCS-03–05 分別定義歷史事件、可逆模組組合及聲音控制映射。C++17 研究核心已提供對應的 event store、module contract／composition 與 reference sonification 實作；這些不是產品級資料庫、動態載入器或 DAW 音訊引擎。
 
 ---
 
@@ -440,7 +440,7 @@ A* 與 C* 是由 scalar potential 產生的 momentum kick；B 與 D 是 canonica
 M^TJM=J
 \]
 
-**狀態：**公式由勢能梯度推導；Python 參考測試涵蓋隨機往返與有限差分辛條件檢查。數值 Jacobian 測試受有限差分步長及浮點誤差影響，不能替代形式證明。RCS-02 尚未納入 C++ 核心，仍是獨立版本。
+**狀態：**公式由勢能梯度推導，kick 與 coordinate-selective drift 的 Jacobian block form 可解析證明辛性。Python 參考測試涵蓋往返與有限差分檢查；C++17 已有獨立 RCS-02 forward／inverse 實作與基本測試。RCS-02 仍是獨立版本，不會取代 RCS-01。大規模數值壓力與跨平台測試另列為延後研究包。
 
 ---
 
@@ -497,7 +497,7 @@ S_0=F_{\Theta_0}^{-1}\circ F_{\Theta_1}^{-1}\circ\cdots\circ F_{\Theta_{N-1}}^{-
 
 實際執行逆向運算時，先套用 \(F_{\Theta_{N-1}}^{-1}\)，最後套用 \(F_{\Theta_0}^{-1}\)。
 
-**狀態：**Python 參考程式提供基本事件序列、參數快照、重播與簡單 fork 範例；C++ History 提供線性紀錄、cursor、快照式 Undo/Redo、Replay、前綴 fork 與 checkpoint。這些都不是完整的 immutable event store 或 branch graph。事件 ID、parent ID、共享祖先、持久化事件日誌、錯誤復原、版本遷移與大型歷史效能仍未完成。
+**狀態：**C++ EventStore v1 已提供 event ID、parent event ID、root ID、module ID/version、完整參數快照、RED/BLUE、時間邊界、輸入／輸出狀態與 numeric profile。支援 immutable append、共享祖先 fork、replay 驗證及版本化序列化。History cursor Undo/Redo 仍是另一套操作。尚未涵蓋加密認證、crash-safe filesystem writer、schema migration 與大型資料庫索引。
 
 ---
 
@@ -559,7 +559,7 @@ F^{-1}=F_1^{-1}\circ F_2^{-1}
 
 混合模組的事件記錄必須保存模組順序、版本、參數快照及座標慣例。
 
-**狀態：**Python 參考測試示範 RCS-01 與 RCS-02 兩個已知四維映射的組合及反向順序還原。尚未建立通用 C++ Module Contract、動態模組載入器或任意維度的組合引擎；不可將這個示範描述成已完成的通用模組系統。
+**狀態：**C++ ModuleContract／FunctionModule／ModuleChain 已支援動態維度向量、獨立參數向量、forward／inverse、逆序組合、維度與座標 schema 檢查，以及辛結構識別。RCS-01 與 RCS-02 已有具體 adapter。尚未提供動態 library loading、自動數學證明、schema migration 或跨維度資訊轉換；不同維度不得以截斷／補零冒充可逆。
 
 ---
 
@@ -650,7 +650,7 @@ s[n]=A\sin\left(\phi_c[n]+I\sin(\phi_m[n])\right)
 
 因此，PROTAGONIST 的核心可逆性應以數學狀態演化為準。若未來要讓聲音輸出也能重建，必須另行定義音訊層的可逆條件及完整輸入紀錄。
 
-**狀態：**Python 參考測試涵蓋 Sigmoid／Logit 內點往返、端點拒絕條件，以及最小範例振盪器的確定性與有限輸出。這不是正式聲音引擎，也未完成音色設計、反混疊、聲音品質評估、MIDI／automation 對應或 DAW 整合。
+**狀態：**C++17 已提供 sigmoid/logit、tanh/atanh、四維 core-state 至音訊控制的雙向映射，以及具獨立相位累加器的確定性 FM reference oscillator。映射端點明確拒絕逆算。此為研究參考聲音引擎；band-limited／oversampled 音源、FM sideband anti-aliasing、多聲部、envelope、MIDI、automation、即時執行緒及 DAW 整合仍屬產品層或後續音訊研究，不宣稱已完成。
 
 ---
 
@@ -671,9 +671,9 @@ s[n]=A\sin\left(\phi_c[n]+I\sin(\phi_m[n])\right)
 
 正式 C++ 核心應採純函式或明確的 state object，避免隱藏的全域狀態。每個映射都應提供 forward、inverse、參數驗證及測試。數學核心與音訊 callback 之間應有清楚的執行緒與資料同步規則。
 
-目前 C++ 已實作 `TemporalState` 與 `ParameterTimeline`／`TemporalEngine`：參數快照以整數時間邊界索引保存；往未來讀取邊界 t，往過去讀取邊界 t-1。缺少指定邊界的快照時，運算會拒絕執行且不改變狀態。進階時間層另提供 ParameterTimeline v1 序列化、純函數 DeterministicScheduler、具 parent ID／anchor／獨立參數時間線的 TemporalBranchGraph v1、任意時間導航及區間重算。C++、Python 與 Visual Lab 使用同一份版本化 RCS-01 測試向量。這些功能仍是研究核心資料模型，不代表完整 immutable event sourcing、跨模組事件系統或產品整合。
+C++17 研究核心現已包含 RCS-01 與獨立 RCS-02、History／Checkpoint、TemporalEngine／ParameterTimeline、DeterministicScheduler、TemporalBranchGraph、RCS-03 EventStore v1、RCS-04 ModuleContract／ModuleChain 與 RCS-01／RCS-02 adapters，以及 RCS-05 雙向控制映射與 FM reference oscillator。跨語言共用向量目前只涵蓋 RCS-01 固定案例；RCS-02、事件、模組及聲音層各有獨立 C++ 基礎測試。
 
-本 repository 同時提供 Python 參考程式與獨立 C++17 RCS-01 核心。C++ 另有獨立的雙向時間運算與參數時間線管理層。Python 中 RCS-01 至 RCS-05 的參考程式／測試，不代表 C++ 已實作 RCS-02 至 RCS-05；也不是 JUCE、音訊外掛或產品整合。
+本 repository 提供 Python 參考程式、C++17 數學與架構研究核心，以及獨立的 JavaScript Visual Lab。C++ 的 RCS-01 至 RCS-05 實作仍屬研究級 reference engine，不代表 JUCE、AU/VST3、DAW 或 Reaktor 產品整合。
 
 ---
 
@@ -685,7 +685,7 @@ s[n]=A\sin\left(\phi_c[n]+I\sin(\phi_m[n])\right)
 python -m unittest -v
 ```
 
-本次 Python 參考測試結果：**9 tests passed**。C++17 與共用向量的最新整合測試另見 `cpp/TEST_REPORT.txt` 及 GitHub Actions；兩者不可混為同一測試紀錄。
+Python 參考測試的歷史基線為 **9 tests passed**。新增 C++ RCS-02、EventStore、ModuleChain、RCS adapters 與 Sonification 測試後，必須以本分支 GitHub Actions 的實際結果更新整合報告；不得把尚未執行的測試寫成通過。數值研究包 2 仍延後，不因基本單元測試通過而視為完成。
 
 | 測試項目 | 方法 | 通過標準 |
 |---|---|---|
