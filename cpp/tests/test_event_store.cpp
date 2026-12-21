@@ -9,4 +9,5 @@ int main(){using namespace protagonist;EventStore store;State root{0.1,0.2,0.3,0
  loaded.append_chain("branch-B","e7",chain,EventDirection::Blue);if(loaded.time("branch-B")!=2||max_abs_error(loaded.replay("branch-B"),chain_base)>1e-10)throw std::runtime_error("composed module event inverse dispatch");
  loaded.append("root","e5","RCS-01","1.0",p,EventDirection::Blue);if(loaded.time("root")!=1)throw std::runtime_error("BLUE event moves to past");
  loaded.fork("recovered-future","root","e2");if(loaded.time("recovered-future")!=2)throw std::runtime_error("fork from retained abandoned future");loaded.create_root("other-root",State{0.0,0.0,0.0,0.0},0);loaded.append("other-root","other-event","RCS-01","1.0",p,EventDirection::Red);bool bad=false;try{loaded.fork("bad","root","other-event");}catch(const std::invalid_argument&){bad=true;}if(!bad)throw std::runtime_error("cross-root fork must be rejected");
- std::cout<<"PASS: immutable event store, branching, replay, persistence\n";}
+ EventStore empty_v1=EventStore::deserialize(std::string("PROTAGONIST_EVENT_STORE")+char(10)+"1"+char(10)+"0 0 0"+char(10));if(!empty_v1.events().empty())throw std::runtime_error("legacy event store v1 compatibility");
+ std::cout<<"PASS: immutable event store, module-chain dispatch, branching, replay, persistence"<<char(10);
