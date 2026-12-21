@@ -39,7 +39,7 @@ The first dependency-free C++17 implementation of the original RCS-01 core and i
 - [Source audit](cpp/docs/SOURCE_AUDIT_2026-12-21.md)
 - [C++ test report](cpp/TEST_REPORT.txt)
 
-The C++17 research core now includes independent RCS-01 and RCS-02 maps, temporal/history infrastructure, an immutable event store, generic reversible module contracts and composition, concrete RCS adapters, and a reversible state-to-control mapping with a deterministic event-driven polyphonic FM research engine. This is not product integration. The extensive numerical research package remains deliberately deferred. JUCE, DAW, AU/VST3, and Reaktor integration are intentionally postponed.
+The C++17 research core now includes independent RCS-01 and RCS-02 maps, temporal/history infrastructure, an immutable event store, generic reversible module contracts and composition, concrete RCS adapters, and a reversible state-to-control mapping with a deterministic event-driven polyphonic FM research engine. This is not product integration. The declared Phase 03 numerical acceptance profiles are implemented and cross-platform CI-tested. Broader parameter-domain, ULP, long-horizon tangent-growth and performance research remains open. JUCE, DAW, AU/VST3, and Reaktor integration are intentionally postponed.
 
 
 ## C++17 engine
