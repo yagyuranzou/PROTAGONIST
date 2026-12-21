@@ -13,7 +13,7 @@ RCS-02 composes four canonical shears.
 3. C* kick: let V_C(q)=L cos(z+beta x'). Its gradient is (-beta L sin(v),-L sin(v)), v=z+beta x'. Thus y''=y'+beta L sin(v), w''=w'+L sin(v).
 4. Z drift: z'=z+w'', x' unchanged.
 
-A potential kick p -> p-grad(V(q)) has Jacobian block form [[I,0],[-H(V),I]]. Since the Hessian is symmetric, direct block multiplication gives M^T J M=J. A drift q -> q+p has block form [[I,I],[0,I]] and also satisfies the same identity. Products of symplectic matrices are symplectic. Therefore the complete map is symplectic for the stated canonical structure.
+A potential kick p -> p-grad(V(q)) has Jacobian block form [[I,0],[-H(V),I]]. Since the Hessian is symmetric, direct block multiplication gives M^T J M=J. A drift q -> q+Bp has block form [[I,B],[0,I]], where B is symmetric. The X drift uses B=diag(1,0), and the Z drift uses B=diag(0,1); both satisfy the same identity. Products of symplectic matrices are symplectic. Therefore the complete map is symplectic for the stated canonical structure.
 
 This analytic proof does not imply bounded trajectories, chaos, or floating-point exact reversibility.
 
