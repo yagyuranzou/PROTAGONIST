@@ -720,24 +720,24 @@ Python 參考測試的歷史基線為 **9 tests passed**。新增 C++ RCS-02、E
 
 ## Phase 2 — C++ Reference Core
 
-- 以 C++17 或更新標準建立純數學核心。
-- 加入單元測試、隨機測試、長序列測試及錯誤輸入測試。
-- 明確記錄 double precision 與跨平台容差。
+- 已建立 C++17 RCS-01／RCS-02 核心與 RCS-03／04／05 研究層。
+- 基礎單元測試與錯誤輸入測試納入 CI。
+- 大規模隨機、長序列、跨平台容差及效能研究歸入延後的數值研究包 2。
 
-## Phase 3 — History & Temporal / Module Engine
+## Phase 3 — History, Temporal, Event & Module Engine
 
-- 已完成 C++ 線性 History、cursor、快照式 Undo/Redo、Replay、前綴 fork 與 checkpoint v1。
-- 已完成 C++ 雙向 TemporalState、邊界索引 ParameterTimeline 與 TemporalEngine。
-- 已完成 ParameterTimeline v1 持久化、seed/boundary 純函數排程器、具 parent ID 與 anchor 的 TemporalBranchGraph v1 持久化，以及任意時間導航與區間重算。
-- 已建立由 C++、Python 與 browser runner 共用的版本化 RCS-01 conformance vectors。
-- 尚待完成 event identity、immutable event log、跨模組 event dispatch、通用 module contract、版本相容及模組專屬參數 schema。
-- 測試長歷史、分支數量、儲存及復原。
+- 已完成 C++ History、cursor Undo/Redo、Replay、fork、checkpoint v1。
+- 已完成雙向 TemporalEngine、ParameterTimeline v1、DeterministicScheduler、TemporalBranchGraph v1、任意時間導航及區間重算。
+- 已完成 RCS-03 EventStore v1：event identity、parent ancestry、immutable append、RED/BLUE、branch checkout/fork、replay 驗證與序列化。
+- 已完成 RCS-04 ModuleContract／ModuleChain 與 RCS-01／RCS-02 adapters。
+- C++、Python、Visual Lab 共用版本化 RCS-01 固定向量。
+- 跨平台長軌跡、效能與大規模儲存壓力測試歸入延後的數值研究包 2。
 
-## Phase 4 — Sound Mapping Prototype
+## Phase 4 — Sound Mapping Research Core
 
-- 確定核心狀態與音樂參數的映射。
-- 建立可替換的 sound engine。
-- 測試取樣率、反混疊、MIDI、automation 及狀態保存。
+- 已完成 RCS-05 sigmoid/logit、tanh/atanh 雙向映射。
+- 已完成確定性 FM reference oscillator 與相位狀態保存。
+- Band-limited synthesis、FM sideband anti-aliasing、多聲部、MIDI、automation 與 real-time scheduling 不屬於目前 reference core；不宣稱已完成。
 
 ## Phase 5 — Dual Product Integration
 
@@ -747,7 +747,7 @@ Python 參考測試的歷史基線為 **9 tests passed**。新增 C++ RCS-02、E
 
 ## Freeze 條件
 
-只有在公式審查、參考程式測試、C++ 核心測試、跨實作測試及產品整合測試均有對應紀錄後，才可將該版本標示為正式 release。單純通過本文件中的 9 項測試，不足以宣稱產品已完成。
+產品化前研究 freeze 需完成數學解析審查、RCS-03／04／05 架構契約、C++ 核心測試、固定案例跨語言一致性及文件一致性。數值研究包 2 另行慢速完成；產品整合測試則只在產品化階段進行。單純通過單元測試不足以宣稱數學性質或產品品質已全面成立。
 
 ---
 
