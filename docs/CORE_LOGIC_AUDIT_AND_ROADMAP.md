@@ -140,9 +140,9 @@ The intended dependency direction is:
 | C++17 RCS-01 | Implemented | Independent core and tests |
 | C++ History | Implemented | Linear RCS-01 timeline with cursor and parameter snapshots; navigation is not temporal inversion |
 | Temporal direction layer | Implemented in C++ | Computes adjacent future/past states from the current state; distinct from History cursor navigation |
-| Parameter timeline / TemporalEngine | First C++ implementation and tests added | Stores finite parameter snapshots by transition-boundary index; missing boundaries fail without moving state; in-memory only |
-| C++ checkpoint v1 | Implemented | Validated linear timeline persistence |
-| Visual Lab | Separate JavaScript implementation | Research observer; not directly connected to C++ |
+| Parameter timeline / TemporalEngine | Implemented and tested | Boundary-indexed snapshots, strict missing-boundary behavior, versioned text persistence v1 |
+| C++ checkpoint v1 | Implemented | Validated History timeline persistence; separate from temporal schedule and branch graph formats |\n| Temporal advanced infrastructure | Implemented and tested | Deterministic scheduler, branch graph v1 persistence, arbitrary-time navigation and interval recomputation |\n| Shared conformance vectors | Implemented | Versioned TSV consumed by C++, Python and browser runner |
+| Visual Lab | Separate JavaScript implementation plus shared-vector runner | Reads the same versioned RCS-01 TSV as Python and C++; still an independent implementation |
 | RCS-02 | Python reference/specification | Separate symplectic variant; not in C++ RCS-01 core |
 | RCS-03/04/05 | Partial reference architecture and examples | Not a completed general event/module/audio engine |
 | JUCE / AU / VST3 / DAW / Reaktor | Not implemented in this phase | Product integration deferred |
@@ -163,7 +163,7 @@ The project now also has a distinct temporal-direction layer. Its contract is no
 
 ### G2 — Linear history versus event graph
 
-The C++ implementation stores one linear vector of RCS-01 records. It supports a cursor and creates an independent prefix copy when forking. It is not yet a persistent graph with event IDs, parent IDs, shared ancestry, or cross-module event dispatch.
+The C++ History implementation remains a linear record vector. Separately, TemporalBranchGraph now stores named temporal branches with parent IDs, anchor states/times, independent parameter timelines, and versioned import/export. This is not a cross-module event dispatcher or a mergeable distributed event store.
 
 Do not describe the current implementation as a complete immutable event-sourcing engine.
 
@@ -198,7 +198,7 @@ A finite result over a selected test trajectory is not proof of boundedness for 
 
 Checkpoint v1 stores a linear history, cursor, initial/current state and per-record parameters/states. It does not provide event identity, a branch graph, cryptographic integrity, crash-safe file replacement, or schema migration.
 
-A future reproducibility record should include core/model version, parameter snapshot, initial state, event order, numeric profile and test-vector version.
+The temporal parameter timeline and branch graph now have independent versioned text formats. The shared RCS-01 vector file is versioned and consumed by C++, Python and the browser runner. A future reproducibility record should additionally bind model version, numeric profile, scheduler version and source commit.
 
 ### G7 — Control and audio are downstream layers
 
@@ -270,13 +270,16 @@ Audio synthesis is not automatically invertible. Promise reversibility of the ma
 
 Only after Gates A–E should the project define a product-facing control architecture and begin sound-engine or plugin integration.
 
-## 8. Immediate next actions
+## 8. Completed temporal infrastructure stage
 
-1. Add versioned shared RCS-01 conformance vectors for Python, C++ and Visual Lab.
-2. Specify persistence for the boundary-indexed parameter timeline, including time origin, sparse boundaries, schema version and validation.
-3. Design deterministic parameter schedulers that can reproduce a boundary snapshot without hidden mutable state.
-4. Specify durable temporal branches, parent/child relationships and the rules for editing a past parameter boundary.
-5. Define arbitrary-time navigation and interval recomputation semantics.
-6. Expand long-trajectory numerical stress tests and parameter-sensitivity validation.
+The five temporal/conformance tasks are implemented in the C++17 research core and documented:
+
+1. Versioned shared RCS-01 conformance vectors are consumed by C++, Python and the browser Visual Lab runner.
+2. ParameterTimeline has a versioned sparse-boundary persistence format with time-origin metadata and strict validation.
+3. DeterministicScheduler is a pure function of seed and boundary index; generated snapshots can be persisted for cross-platform reproducibility.
+4. TemporalBranchGraph stores parent/child relationships, anchors and independent parameter schedules with versioned serialization.
+5. Arbitrary-time navigation and inclusive interval recomputation use the correct boundary snapshot in either direction.
+
+The next research stage is numerical evidence: long-trajectory stress profiles, precision/error growth, parameter sensitivity, scheduler conformance profiles, and performance/memory measurements. None of these should be mislabeled as a proof of global boundedness, chaos or symplecticity.
 
 **Project principle:** preserve the mathematical object; make every surrounding system explainable; add complexity only after its contract can be tested.
