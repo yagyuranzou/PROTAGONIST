@@ -60,7 +60,7 @@ These are processing graph topologies, not RCS equations:
 - **Parallel:** multiple nodes receive the same immutable input snapshot and write independent branch outputs.
 - **Hybrid:** branch outputs may be selected or combined under an explicit merge operator, then passed to a subsequent serial stage.
 
-The existing RCS-04 ModuleChain supports serial composition only. Parallel graph scheduling, merge semantics and external routing belong to the later External Modulation Routing phase. They are intentionally not introduced here.
+The existing RCS-04 ModuleChain remains a serial reversible-module composition primitive. The separate Phase 06 offline modulation-routing graph now provides serial, parallel and hybrid lane-level routing; see cpp/docs/PHASE06_OFFLINE_MODULATION_ROUTING.md. Routing topology does not alter the RCS equations.
 
 ## 7. Initial supported data semantics
 
