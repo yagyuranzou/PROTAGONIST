@@ -5,6 +5,7 @@
 本 repository 保存 PROTAGONIST 的數學規格母文件、RCS-01 至 RCS-05 Python 參考實作，以及可重現的自動測試。
 
 ## 文件
+- [PROTAGONIST 專案簡介（股東與團隊閱讀版）](docs/PROTAGONIST_OVERVIEW_FOR_TEAM.md)
 - [完整數學與系統規格（EPISODE 01–05）](docs/PROTAGONIST_MASTER_SPEC.md)
 - [測試報告](reference/TEST_REPORT.txt)
 
