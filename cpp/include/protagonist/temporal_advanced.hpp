@@ -47,16 +47,9 @@ inline std::string serialize_parameter_timeline(const ParameterTimeline& timelin
     std::ostringstream out;
     out << "PROTAGONIST_PARAMETER_TIMELINE\n1\n" << time_origin << '\n'
         << timeline.size() << '\n' << std::setprecision(std::numeric_limits<double>::max_digits10);
-    if (!timeline.empty()) {
-        for (auto b = timeline.first_boundary();;) {
-            if (timeline.contains(b)) {
-                const auto& p = timeline.at(b);
-                out << b << ' ' << p.K << ' ' << p.L << ' ' << p.alpha << ' ' << p.beta << '\n';
-            }
-            if (b == timeline.last_boundary()) break;
-            if (b == std::numeric_limits<std::int64_t>::max()) break;
-            ++b;
-        }
+    for (const auto& entry : timeline.entries()) {
+        const auto& p = entry.second;
+        out << entry.first << ' ' << p.K << ' ' << p.L << ' ' << p.alpha << ' ' << p.beta << '\\n';
     }
     return out.str();
 }
