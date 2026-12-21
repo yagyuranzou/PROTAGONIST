@@ -1,0 +1,58 @@
+name: PROTAGONIST CI and Visual Lab Pages
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "cpp/**"
+      - "visual-lab/**"
+      - ".github/workflows/protagonist.yml"
+  pull_request:
+    paths:
+      - "cpp/**"
+      - "visual-lab/**"
+      - ".github/workflows/protagonist.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: protagonist-pages
+  cancel-in-progress: true
+
+jobs:
+  cpp-tests:
+    name: C++17 core and checkpoint tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S cpp -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  deploy-visual-lab:
+    name: Deploy Visual Lab to GitHub Pages
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Visual Lab artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: visual-lab
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
