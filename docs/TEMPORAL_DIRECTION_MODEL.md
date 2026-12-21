@@ -1,93 +1,116 @@
-# PROTAGONIST — Temporal Direction Model
+# PROTAGONIST — 雙向時間與參數時間線規格
 
-**Status:** Architecture contract for RCS-01 temporal traversal  
-**Principle:** Forward and backward are two directions of computation in one reversible system.
+**狀態：** RCS-01 的 C++ 第一版已實作並納入自動測試。  
+**核心原則：** 正向與逆向是同一個數學系統的兩種時間運算方向，不是執行與復原兩種不同功能。
 
-## 1. The central distinction
+## 1. 時間方向不是 Undo
 
-PROTAGONIST must not define backward computation as an Undo operation.
+令離散時間位置為整數 t，狀態為 S_t。
 
-- Temporal computation starts from the state currently held and calculates an adjacent state in the selected time direction.
-- History navigation moves a cursor to a previously stored snapshot.
-- Replay recomputes a stored sequence from its origin.
-- Checkpoint restoration loads a validated saved representation.
+- 往未來：從目前狀態計算下一個時間位置。
+- 往過去：從目前狀態計算前一個時間位置。
+- Undo/Redo：在 History 中移動紀錄游標。
+- Replay：從已知起點重新計算一段紀錄。
+- Checkpoint：載入已驗證的保存狀態。
 
-Only the first item is the time-direction behavior described by the project. The other three are supporting data-management operations.
+只有前兩項是數學上的時間方向運算。History、Replay 和 Checkpoint 是資料管理工具，不能代替逆向公式。
 
-## 2. Discrete-time definition
+## 2. 固定參數模型
 
-Let S_t=(x_t,y_t,z_t,w_t) be the state at integer time position t.
-
-For constant parameters Theta:
+若每個時間邊界使用相同參數 Theta：
 
 S_(t+1) = F_Theta(S_t)
 
 S_(t-1) = F_Theta^(-1)(S_t)
 
-The system can begin at any known state and move either toward larger or smaller time indices. A direction change is allowed at any reached state; it is not restricted to returning to a previously recorded origin.
+可從任意已知狀態開始。運算方向可以在任意一步切換，不需要先回到某個歷史起點，也不要求該狀態事先存在 History 中。
 
-This is a mathematical model of reversible state evolution. It does not assert physical time travel or reverse causality.
+## 3. 隨時間改變的參數
 
-## 3. Time-varying parameters
+參數屬於「時間邊界」，不是單純屬於某個狀態端點。定義 Theta_t 為跨越 t 與 t+1 這個邊界時使用的完整參數快照：
 
-If parameters vary with time, define one parameter snapshot for each transition boundary:
+S_(t+1) = F_(Theta_t)(S_t)
 
-S_(t+1) = F_Theta_t(S_t)
+對應的逆向運算必須是：
 
-The matching backward operation is:
+S_t = F_(Theta_t)^(-1)(S_(t+1))
 
-S_t = F_Theta_t^(-1)(S_(t+1))
+因此，若目前位於 T，往過去跨越的邊界依序為 T-1、T-2、...。每一步必須讀取該邊界原本使用的參數，不能拿最新參數套用整段過去。
 
-Therefore, when traversing from time T toward the past, the engine must use snapshots in the order Theta_(T-1), Theta_(T-2), ..., Theta_0.
+時間參數引擎不會自動推測缺失的參數。若某個邊界沒有參數快照，運算必須明確失敗，而且不得改變目前狀態或時間位置。
 
-Using the current/latest parameter values for every backward step is generally wrong. A reversible time-varying trajectory requires the parameter history, or an exactly reproducible rule that can recover the snapshot belonging to each boundary.
+## 4. C++ 實作
 
-The temporal engine API deliberately receives the boundary's parameter snapshot on each step. Parameter scheduling and storage remain separate responsibilities until their own contracts are designed.
+### ParameterTimeline
 
-## 4. RCS-01 relation
+檔案：`cpp/include/protagonist/temporal_engine.hpp`
 
-RCS-01 already defines a bijective map in exact real arithmetic for every finite parameter snapshot. Its forward execution order is A -> B -> C -> D; its inverse order is D^-1 -> C^-1 -> B^-1 -> A^-1.
+`ParameterTimeline` 以整數邊界索引保存 `Params(K,L,alpha,beta)`：
 
-The temporal layer does not invent a second inverse formula. It selects forward() when moving from t to t+1, and inverse() when moving from t to t-1.
+- `set(boundary, params)`：新增或明確替換該邊界的參數快照。
+- `contains(boundary)`、`at(boundary)`：檢查及讀取指定邊界。
+- `erase(boundary)`：移除指定邊界。
+- `first_boundary()`、`last_boundary()`：查詢目前已保存的索引範圍。
+- 所有參數在寫入時檢查有限值；不設任意的參數上下限。
 
-Floating-point calculations remain approximate. Long reverse traversals can accumulate numerical error; reversibility in the mathematical model does not mean bitwise restoration in finite precision.
+時間線允許稀疏索引，但運算只接受當下需要的確切邊界。這避免系統把缺少的時間資料誤當成固定參數或自動補值。
 
-## 5. C++ implementation boundary
+### TemporalEngine
 
-cpp/include/protagonist/temporal.hpp introduces:
+`TemporalEngine` 將目前狀態、時間位置和參數時間線組合起來：
 
-- TemporalDirection::TowardFuture
-- TemporalDirection::TowardPast
-- TemporalState, containing a current state and signed integer time position
-- step(direction, boundary_params), which computes one adjacent state and updates the time position
+- 往未來時，讀取邊界 t 的參數，計算 t → t+1。
+- 往過去時，讀取邊界 t-1 的參數，計算 t → t-1。
+- 方向可以逐步切換。
+- 若缺少參數快照，拋出明確錯誤；狀態與時間位置保持不變。
+- 複製整個 TemporalEngine 會得到獨立的狀態與參數時間線副本，可作為實驗分支的起點。
 
-The caller supplies the parameter snapshot for the boundary being crossed. This is intentional: the temporal state object does not silently assume that parameters are constant or own a hidden parameter scheduler.
+複製引擎只是目前記憶體中獨立副本，不代表已建立具永久 ID、共享祖先或持久化的完整 branch graph。
 
-The API permits changing direction at any state. It does not require a pre-existing History record.
+## 5. 修改過去參數的語意
 
-## 6. What this does not mean
+若修改某個已經走過的時間邊界參數，該邊界之後的狀態軌跡就不再與目前狀態保證一致。
 
-This first temporal layer does not yet provide a parameter timeline database or deterministic parameter function; arbitrary jumps across many time positions; a graph of multiple possible histories; event scheduling or external-input capture; a claim that arbitrary audio signals or physical processes can be reversed; or a claim of chaos, symplecticity, or bounded trajectories.
+因此，研究時應採取以下流程：
 
-Those require separate mathematical and structural specifications.
+1. 複製目前的 TemporalEngine，保留原始實驗。
+2. 在副本中修改指定邊界的參數。
+3. 從修改邊界之前的已知狀態重新計算。
+4. 將新軌跡視為另一個實驗分支。
 
-## 7. Required tests and acceptance
+不可只修改過去參數，卻保留原本由舊參數計算出的後續狀態，然後把它們當成同一條一致軌跡。
 
-The C++ temporal tests cover:
+目前引擎提供值複製，尚未提供持久化分支識別、祖先關係或自動重算整條分支的管理器。
 
-1. forward traversal followed by backward traversal with constant parameters;
-2. a changing parameter snapshot at every transition boundary, consumed in reverse order;
-3. changing direction at an arbitrary intermediate state.
+## 6. 與 RCS-01 的關係
 
-Acceptance requires the state and time index to return within declared floating-point tolerance. These tests validate the temporal wrapper against the RCS-01 map; they do not replace the independent RCS-01 core tests.
+時間層不創造另一套逆向公式。它只依照時間方向呼叫 RCS-01 的 `forward()` 或 `inverse()`。
 
-## 8. Architectural decision
+RCS-01 正向執行 A → B → C → D；逆向執行 D⁻¹ → C⁻¹ → B⁻¹ → A⁻¹。其數學可逆性成立於精確實數運算；C++ double 浮點往返會有誤差，不保證 bitwise 相同。
 
-- Forward / Toward Future: compute S_(t+1) from S_t.
-- Inverse / Toward Past: compute S_(t-1) from S_t.
-- Undo / Redo: navigate stored history snapshots only.
-- Replay: recompute a stored transition sequence from its origin.
-- Temporal position: the signed index identifying the current discrete-time position.
-- Boundary parameters: the parameter snapshot associated with the transition t <-> t+1.
+## 7. 驗證範圍
 
-**Design invariant:** temporal direction belongs to the mathematical computation layer, not the user-interface or history-navigation layer.
+`cpp/tests/test_temporal.cpp` 驗證基本時間方向：
+- 固定參數正向後逆向。
+- 時變參數快照依反向順序使用。
+- 在中間狀態切換方向。
+
+`cpp/tests/test_temporal_engine.cpp` 驗證參數時間線：
+- 依邊界索引自動選取正確參數。
+- 正向及逆向跨越 180 個不同參數邊界。
+- 缺少參數時拒絕運算且不改變狀態。
+- 複製引擎後修改副本時間線，不影響原引擎。
+- 拒絕非有限參數並檢查時間線索引管理。
+
+這些測試證明指定測試案例中的 C++ 實作符合時間邊界規則，不代表任意長時間數值穩定，也不代表物理時間旅行、因果逆轉、混沌或辛性質已獲證明。
+
+## 8. 尚未完成
+
+- 參數時間線的磁碟持久化與版本化格式。
+- 自動化的時間參數產生器／函數排程器。
+- 分支 ID、共享祖先、事件圖與跨分支比較。
+- 任意時間定位與區間重算的正式 API。
+- 跨 Python、C++、瀏覽器的共用測試向量。
+- 大規模時間線效能、記憶體與長序列數值誤差研究。
+
+**架構決策：**時間方向由數學運算層負責；參數快照由時間邊界時間線管理；History 游標不得被當成逆向運算。
