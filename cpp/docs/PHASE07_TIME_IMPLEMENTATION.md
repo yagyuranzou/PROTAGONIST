@@ -13,7 +13,7 @@ Source: `cpp/include/protagonist/multi_domain_time.hpp`
 - Phase 05 compatibility: `to_timeline_ticks` reports Exact or Quantized, preserves the exact canonical time, records the selected rounding mode and signed quantization error, and can reject any non-exact conversion.
 - Temporal State descriptor: stable document/time-origin/branch/module identity, exact canonical time, parameter snapshot identity, native source positions, mapping quality and parent provenance.
 - Synchronization anchors: source identity validation and optional exact-only synchronization requirement; native Audio frame / MIDI tick nonnegative constraints and required sample-rate/PPQ validation.
-- MIDI SMF format 0/1 reader and serializer: PPQ division, delta-time VLQ, channel events, running-status expansion, Meta events and SysEx payload retention. Serialization writes explicit statuses and canonical delta times.
+- MIDI SMF format 0/1 reader and serializer: PPQ division, delta-time VLQ, channel events, running-status expansion, Meta events and SysEx payload retention. A selected track's tempo Meta events can be extracted in source order; cross-track same-tick order is not guessed. Serialization writes explicit statuses and canonical delta times.
 
 ## Numeric contract
 
@@ -38,7 +38,7 @@ Every source keeps its own Native Position. Synchronization anchors provide a ma
 - MIDI default tempo, tempo changes and same-tick event ordering;
 - exact versus quantized Phase 05 tick conversion and rounding error;
 - exact-only synchronization rejection, mismatched source identity, negative native Audio/MIDI positions and invalid source rates;
-- SMF parsing of running-status events and parse → serialize → parse preservation of event ticks and bytes;
+- SMF parsing of running-status events and parse → serialize → parse preservation of event ticks and bytes; tempo Meta extraction and invalid-tempo rejection;
 - Temporal State identity and parameter-snapshot requirements.
 
 CTest target: `phase07_multi_domain_time_tests`.
