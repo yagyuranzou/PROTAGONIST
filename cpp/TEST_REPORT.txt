@@ -28,9 +28,10 @@ History test groups: 7
 
 Integrated validation:
 - GNU C++ 14.2.0, C++17, Release: both targets compiled cleanly.
-- CTest: 2/2 targets passed.
+- Release CTest: 2/2 targets passed.
 - History executable output: PASS: 7 history test groups.
-- No compiler warnings in this run.
+- AddressSanitizer + UndefinedBehaviorSanitizer, Debug: both targets compiled and CTest 2/2 passed.
+- No compiler warnings in the Release run.
 
 Limits:
 - Numerical reversal is not bitwise exact.
