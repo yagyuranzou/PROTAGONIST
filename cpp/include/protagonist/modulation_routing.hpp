@@ -35,10 +35,18 @@ public:
     explicit ModulationRoutingGraph(std::vector<RoutingNode> nodes) : nodes_(std::move(nodes)) { validate(); }
 
     RoutingOutputs render_offline(const LaneSources& sources) const {
-        for (const auto& item : sources) validate_lane(item.second);
+        for (const auto& item : sources) {
+            validate_lane(item.second);
+            if (item.first!=item.second.id) throw std::invalid_argument("source map key must match automation lane id");
+        }
         RoutingOutputs outputs;
         std::unordered_map<std::string, const RoutingNode*> by_id;
         for (const auto& node : nodes_) by_id.emplace(node.id, &node);
+        for (const auto& item : sources)
+            if (by_id.count(item.first)) throw std::invalid_argument("source lane ID collides with routing node ID");
+        for (const auto& node : nodes_)
+            for (const auto& item : sources)
+                if (node.output_lane_id==item.first) throw std::invalid_argument("routing output lane ID collides with source lane ID");
         std::set<std::string> pending;
         for (const auto& node : nodes_) pending.insert(node.id);
         while (!pending.empty()) {
