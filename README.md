@@ -45,7 +45,7 @@ The C++17 research core now includes independent RCS-01 and RCS-02 maps, tempora
 - [RCS-01 checkpoint format and validation](cpp/docs/CHECKPOINT_FORMAT.md)
 - [Advanced temporal persistence and conformance formats](cpp/docs/TEMPORAL_ADVANCED_FORMAT.md)
 - [Bidirectional temporal and parameter timeline specification](docs/TEMPORAL_DIRECTION_MODEL.md)
-- [Standalone Visual Lab](https://yagyuranzou.github.io/PROTAGONIST/)
+- [Standalone Visual Lab — RCS-01](https://yagyuranzou.github.io/PROTAGONIST/)\n- [Research Lab — RCS-02 / RCS-05](https://yagyuranzou.github.io/PROTAGONIST/research.html)
 - [Shared RCS-01 conformance runner](https://yagyuranzou.github.io/PROTAGONIST/conformance.html)
 
 The Visual Lab and canonical shared conformance vectors are deployed from `visual-lab/` through GitHub Actions. Its checkpoint JSON is a browser-session format and is intentionally distinct from the C++ History Engine checkpoint.

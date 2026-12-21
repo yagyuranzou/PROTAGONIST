@@ -673,7 +673,7 @@ s[n]=A\sin\left(\phi_c[n]+I\sin(\phi_m[n])\right)
 
 C++17 研究核心現已包含 RCS-01 與獨立 RCS-02、History／Checkpoint、TemporalEngine／ParameterTimeline、DeterministicScheduler、TemporalBranchGraph、RCS-03 EventStore v1、RCS-04 ModuleContract／ModuleChain 與 RCS-01／RCS-02 adapters，以及 RCS-05 雙向控制映射、sample-indexed AudioEventLog、ADSR、多聲部 voice allocation、PolyBLEP waveform 與 4x oversampling/FIR reference sound engine。跨語言共用向量目前只涵蓋 RCS-01 固定案例；其他研究層各有獨立 C++ 測試。
 
-本 repository 提供 Python 參考程式、C++17 數學與架構研究核心，以及獨立的 JavaScript Visual Lab。C++ 的 RCS-01 至 RCS-05 實作仍屬研究級 reference engine，不代表 JUCE、AU/VST3、DAW 或 Reaktor 產品整合。
+本 repository 提供 Python 參考程式、C++17 數學與架構研究核心，以及獨立的 JavaScript Visual Lab：RCS-01 Mathematical Lab 與 RCS-02／RCS-05 Research Lab。兩者不直接呼叫 C++；目前共用固定測試向量僅覆蓋 RCS-01。C++ 的 RCS-01 至 RCS-05 實作仍屬研究級 reference engine，不代表 JUCE、AU/VST3、DAW 或 Reaktor 產品整合。
 
 ---
 

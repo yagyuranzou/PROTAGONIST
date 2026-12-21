@@ -144,7 +144,7 @@ The intended dependency direction is:
 | C++ checkpoint v1 | Implemented | Validated History timeline persistence; separate from temporal schedule and branch graph formats |
 | Temporal advanced infrastructure | Implemented and tested | Deterministic scheduler, branch graph v1 persistence, arbitrary-time navigation and interval recomputation |
 | Shared conformance vectors | Implemented | Versioned TSV consumed by C++, Python and browser runner |
-| Visual Lab | Separate JavaScript implementation plus shared-vector runner | Reads the same versioned RCS-01 TSV as Python and C++; still an independent implementation |
+| Visual Lab | RCS-01 Mathematical Lab + RCS-02/RCS-05 Research Lab + shared-vector runner | Independent JavaScript calculations; RCS-02 analytic sensitivity and RCS-05 control/FM preview; shared TSV currently validates RCS-01 only |
 | RCS-02 | Analytic derivation, Python reference and independent C++17 map | Separate canonical symplectic model with its own inverse and basic tests |
 | RCS-03 EventStore | C++ v1 implemented | Immutable event IDs/ancestry, RED/BLUE records, branch cursor, replay validation and serialization |
 | RCS-04 ModuleChain | C++ contract/composition implemented | Dynamic state/parameter vectors, coordinate schemas, inverse order and RCS adapters; no dynamic loader or schema migration |
