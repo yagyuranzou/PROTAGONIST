@@ -26,6 +26,7 @@ The concept interface is intentionally compact: approximately 100 × 100 mm (squ
 - [Phase 07 Dual / Multi-Domain Time Model](docs/PHASE07_MULTI_DOMAIN_TIME_MODEL.md)
 - [Phase 07 Time Model Implementation](cpp/docs/PHASE07_TIME_IMPLEMENTATION.md)
 - [MIDI SMF PPQ reader / writer](cpp/include/protagonist/midi_smf.hpp)
+- [Generic native Automation time adapter](cpp/include/protagonist/multi_domain_adapters.hpp)
 
 ## Reference implementation
 進入 reference 資料夾後執行：python -m unittest -v
