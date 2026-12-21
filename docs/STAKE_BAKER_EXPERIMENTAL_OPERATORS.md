@@ -24,9 +24,9 @@ These operators are exploratory additions. They do not modify, replace, or redef
 
 For the initial experiment, use the existing four-dimensional state representation:
 
-\(
+\[
 S = (x,y,z,w) \in \mathbb{R}^{4}
-\(
+\]
 
 The two operators act on selected coordinates while leaving the remaining coordinates unchanged.
 
@@ -36,42 +36,42 @@ Parameters are explicit inputs to each operation. A parameter value must be reta
 
 ### 3.1 Forward operation
 
-STAKE couples the value of one coordinate into another coordinate through a controllable weight parameter \(\lambda\(:
+STAKE couples the value of one coordinate into another coordinate through a controllable weight parameter \(\lambda\):
 
-\(
+\[
 \operatorname{STAKE}_{\lambda}(x,y,z,w)
 =
 (x,\ y+\lambda x,\ z,\ w)
-\(
+\]
 
 Equivalently:
 
-\(
+\[
 \begin{aligned}
 x' &= x \\
 y' &= y + \lambda x \\
 z' &= z \\
 w' &= w
 \end{aligned}
-\(
+\]
 
-Interpretation: \(x\( contributes a parameter-scaled amount to \(y\(. No coordinate is discarded.
+Interpretation: \(x\) contributes a parameter-scaled amount to \(y\). No coordinate is discarded.
 
 ### 3.2 Inverse operation
 
-\(
+\[
 \operatorname{STAKE}^{-1}_{\lambda}(x',y',z',w')
 =
 (x',\ y'-\lambda x',\ z',\ w')
-\(
+\]
 
-The inverse uses the same \(\lambda\( that was used by the forward operation.
+The inverse uses the same \(\lambda\) that was used by the forward operation.
 
 ### 3.3 Basic properties
 
-- Bijective for every finite real value of \(\lambda\(.
+- Bijective for every finite real value of \(\lambda\).
 - Inverse is explicit and exact over real arithmetic.
-- Jacobian determinant is \(1\(.
+- Jacobian determinant is \(1\).
 - The operation is a shear transformation.
 - It preserves four-dimensional volume.
 
@@ -79,42 +79,42 @@ The inverse uses the same \(\lambda\( that was used by the forward operation.
 
 ### 4.1 Forward operation
 
-BAKER couples the value of \(y\( into \(z\( through a controllable parameter \(\mu\(:
+BAKER couples the value of \(y\) into \(z\) through a controllable parameter \(\mu\):
 
-\(
+\[
 \operatorname{BAKER}_{\mu}(x,y,z,w)
 =
 (x,\ y,\ z+\mu y,\ w)
-\(
+\]
 
 Equivalently:
 
-\(
+\[
 \begin{aligned}
 x' &= x \\
 y' &= y \\
 z' &= z + \mu y \\
 w' &= w
 \end{aligned}
-\(
+\]
 
-Interpretation: the current value of \(y\( contributes a parameter-scaled amount to \(z\(. The original state remains recoverable.
+Interpretation: the current value of \(y\) contributes a parameter-scaled amount to \(z\). The original state remains recoverable.
 
 ### 4.2 Inverse operation
 
-\(
+\[
 \operatorname{BAKER}^{-1}_{\mu}(x',y',z',w')
 =
 (x',\ y',\ z'-\mu y',\ w')
-\(
+\]
 
-The inverse uses the same \(\mu\( that was used by the forward operation.
+The inverse uses the same \(\mu\) that was used by the forward operation.
 
 ### 4.3 Basic properties
 
-- Bijective for every finite real value of \(\mu\(.
+- Bijective for every finite real value of \(\mu\).
 - Inverse is explicit and exact over real arithmetic.
-- Jacobian determinant is \(1\(.
+- Jacobian determinant is \(1\).
 - The operation is a shear transformation.
 - It preserves four-dimensional volume.
 
@@ -124,41 +124,41 @@ The operators are individually reversible, but their composition is order-depend
 
 ### 5.1 STAKE followed by BAKER
 
-\(
+\[
 \operatorname{BAKER}_{\mu}
 \circ
 \operatorname{STAKE}_{\lambda}
-\(
+\]
 
-Applying STAKE first gives \(y_1=y+\lambda x\(. BAKER then uses this updated value:
+Applying STAKE first gives \(y_1=y+\lambda x\). BAKER then uses this updated value:
 
-\(
+\[
 (x,y,z,w)
 \mapsto
 (x,\ y+\lambda x,\ z+\mu(y+\lambda x),\ w)
-\(
+\]
 
 ### 5.2 BAKER followed by STAKE
 
-\(
+\[
 \operatorname{STAKE}_{\lambda}
 \circ
 \operatorname{BAKER}_{\mu}
-\(
+\]
 
-BAKER first updates \(z\(, while STAKE subsequently updates \(y\(:
+BAKER first updates \(z\), while STAKE subsequently updates \(y\):
 
-\(
+\[
 (x,y,z,w)
 \mapsto
 (x,\ y+\lambda x,\ z+\mu y,\ w)
-\(
+\]
 
 ### 5.3 Non-commutativity
 
 In general:
 
-\(
+\[
 \operatorname{BAKER}_{\mu}
 \circ
 \operatorname{STAKE}_{\lambda}
@@ -166,37 +166,37 @@ In general:
 \operatorname{STAKE}_{\lambda}
 \circ
 \operatorname{BAKER}_{\mu}
-\(
+\]
 
 The difference appears in the third coordinate:
 
-\(
+\[
 \Delta z = \mu\lambda x
-\(
+\]
 
-The operators commute in special cases, including when \(\lambda=0\(, \(\mu=0\(, or \(x=0\(. They are not generally commutative.
+The operators commute in special cases, including when \(\lambda=0\), \(\mu=0\), or \(x=0\). They are not generally commutative.
 
 ### 5.4 Reverse traversal of a composed sequence
 
 If the forward sequence is:
 
-\(
+\[
 S_0
 \xrightarrow{\operatorname{STAKE}_{\lambda}}
 S_1
 \xrightarrow{\operatorname{BAKER}_{\mu}}
 S_2
-\(
+\]
 
 then reverse traversal must apply the inverse operators in reverse order:
 
-\(
+\[
 S_2
 \xrightarrow{\operatorname{BAKER}^{-1}_{\mu}}
 S_1
 \xrightarrow{\operatorname{STAKE}^{-1}_{\lambda}}
 S_0
-\(
+\]
 
 This is mathematical inverse traversal, not playback reversal or a generic undo command.
 
@@ -206,14 +206,14 @@ A BAKER CYCLE is a finite, explicitly recorded sequence of STAKE and BAKER opera
 
 Example:
 
-\(
+\[
 S_0
 \xrightarrow{S_{\lambda_1}}
 \xrightarrow{B_{\mu_1}}
 \xrightarrow{S_{\lambda_2}}
 \xrightarrow{B_{\mu_2}}
 S_4
-\(
+\]
 
 Each step must record:
 
@@ -292,7 +292,7 @@ Before these operators are promoted beyond experimental status, implement tests 
 
 - Forward followed by inverse recovery.
 - Both composition orders.
-- The predicted order difference \(\Delta z=\mu\lambda x\(.
+- The predicted order difference \(\Delta z=\mu\lambda x\).
 - Zero-parameter and zero-coordinate edge cases.
 - Large and small parameter magnitudes.
 - Floating-point error over repeated cycles.
