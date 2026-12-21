@@ -2,7 +2,7 @@
 
 **Technical Review Release**  
 
-> 本文件是 PROTAGONIST 的數學與系統規格母文件。RCS-01 是原始基準模型；RCS-02 是獨立的辛映射變體，不得取代或混寫 RCS-01。RCS-03–05 定義歷史、模組組合與聲音映射架構。
+> 本文件是 PROTAGONIST 的數學與系統規格母文件。RCS-01 是原始基準模型；RCS-02 是獨立的辛映射變體，不得取代或混寫 RCS-01。RCS-03–05 是歷史、模組組合與聲音映射的規格／參考研究層；各層實作程度不同，不代表已完成通用引擎或產品。
 
 ---
 
@@ -225,9 +225,9 @@ RCS-01 是體積守恆映射（volume-preserving）。**不能只因為 determin
 ## 1.7 RED / BLUE
 
 - **RED**：正向演化，\(S_{n+1}=F_{\Theta_n}(S_n)\)。
-- **BLUE**：逆向還原，\(S_n=F_{\Theta_n}^{-1}(S_{n+1})\)。
+- **BLUE**：往過去運算，從目前狀態計算前一時間位置：\(S_n=F_{\Theta_n}^{-1}(S_{n+1})\)。
 
-RED 與 BLUE 是同一系統的兩個運算方向，不是音訊反放、狀態乘以負一或重置。方向切換不應重置狀態。
+RED 與 BLUE 是同一系統的兩個時間運算方向。BLUE 不是 Undo、讀取舊快照或單純把正向結果倒放；它必須從目前狀態呼叫逆向映射，計算前一個時間位置。方向切換不應重置狀態。History Undo/Redo 仍是另一種資料管理操作。
 
 ## 1.8 參數歷史與浮點精度
 
@@ -490,7 +490,7 @@ S_0=F_{\Theta_0}^{-1}\circ F_{\Theta_1}^{-1}\circ\cdots\circ F_{\Theta_{N-1}}^{-
 
 實際執行逆向運算時，先套用 \(F_{\Theta_{N-1}}^{-1}\)，最後套用 \(F_{\Theta_0}^{-1}\)。
 
-**狀態：**本套件已測試基本 immutable event、參數快照、重播及 fork 不覆寫原 branch。正式產品仍需補上持久化格式、事件識別、checkpoint 索引、錯誤復原、版本遷移與大型歷史效能測試。
+**狀態：**Python 參考程式提供基本事件序列、參數快照、重播與簡單 fork 範例；C++ History 提供線性紀錄、cursor、快照式 Undo/Redo、Replay、前綴 fork 與 checkpoint。這些都不是完整的 immutable event store 或 branch graph。事件 ID、parent ID、共享祖先、持久化事件日誌、錯誤復原、版本遷移與大型歷史效能仍未完成。
 
 ---
 
@@ -552,7 +552,7 @@ F^{-1}=F_1^{-1}\circ F_2^{-1}
 
 混合模組的事件記錄必須保存模組順序、版本、參數快照及座標慣例。
 
-**狀態：**本套件已測試 RCS-01 與 RCS-02 作為同一四維狀態空間上的可逆模組進行組合，並以反向順序還原。尚未建立可動態載入任意第三方模組的正式 plugin registry。
+**狀態：**Python 參考測試示範 RCS-01 與 RCS-02 兩個已知四維映射的組合及反向順序還原。尚未建立通用 C++ Module Contract、動態模組載入器或任意維度的組合引擎；不可將這個示範描述成已完成的通用模組系統。
 
 ---
 
@@ -643,7 +643,7 @@ s[n]=A\sin\left(\phi_c[n]+I\sin(\phi_m[n])\right)
 
 因此，PROTAGONIST 的核心可逆性應以數學狀態演化為準。若未來要讓聲音輸出也能重建，必須另行定義音訊層的可逆條件及完整輸入紀錄。
 
-**狀態：**本套件已測試 Sigmoid／Logit 內點往返、端點拒絕條件，以及範例振盪器的確定性與有限輸出。尚未完成正式音色設計、反混疊、聲音品質評估、MIDI／automation 對應或 DAW 整合。
+**狀態：**Python 參考測試涵蓋 Sigmoid／Logit 內點往返、端點拒絕條件，以及最小範例振盪器的確定性與有限輸出。這不是正式聲音引擎，也未完成音色設計、反混疊、聲音品質評估、MIDI／automation 對應或 DAW 整合。
 
 ---
 
@@ -660,11 +660,11 @@ s[n]=A\sin\left(\phi_c[n]+I\sin(\phi_m[n])\right)
 
 數學核心不得依賴 GUI、DAW host 或 Reaktor 的執行狀態。
 
-## 6.2 C++ 參考實作原則
+## 6.2 C++ 核心與時間參數引擎
 
 正式 C++ 核心應採純函式或明確的 state object，避免隱藏的全域狀態。每個映射都應提供 forward、inverse、參數驗證及測試。數學核心與音訊 callback 之間應有清楚的執行緒與資料同步規則。
 
-本交付包提供 Python 參考實作，作為公式與測試的可執行對照。它不是最終 C++／JUCE 實作。
+本 repository 同時提供 Python 參考程式與獨立 C++17 RCS-01 核心。Python 中 RCS-01 至 RCS-05 的參考程式／測試，不代表 C++ 已實作 RCS-02 至 RCS-05；也不是 JUCE、音訊外掛或產品整合。
 
 ---
 
@@ -684,7 +684,7 @@ python -m unittest -v
 | RCS-01 Jacobian | 有限差分計算 Jacobian determinant | 與 1 的差小於 \(2\times10^{-5}\) |
 | RCS-02 round trip | 5,000 組隨機狀態，forward → inverse | 最大座標誤差小於 \(2\times10^{-12}\) |
 | RCS-02 symplectic | canonical ordering 下有限差分檢查 \(M^TJM=J\) | 最大元素誤差小於 \(2\times10^{-5}\) |
-| RCS-03 replay/fork | 事件重播、fork、舊 branch 保留 | 結果符合預期 |
+| RCS-03 replay/fork | Python 最小事件序列與 fork 範例；C++ 線性 History 的 Replay／前綴 fork | 只驗證已列出的參考案例；不代表完整事件圖或持久化 branch graph |
 | RCS-04 composition | RCS-01 與 RCS-02 組合後逆序還原 | 最大座標誤差小於 \(2\times10^{-12}\) |
 | RCS-05 mapping | Sigmoid → Logit | 測試範圍內往返誤差符合測試精度 |
 | RCS-05 endpoints | 對映端點交給 Logit | 正確拒絕，避免無限值 |
@@ -694,8 +694,8 @@ python -m unittest -v
 
 - RCS-01 的數值 Jacobian 測試是有限差分近似；解析 determinant 推導仍是主要數學依據。
 - RCS-02 的有限差分辛條件測試是數值檢查；辛性質另有由 canonical kick／drift 組成的解析依據。
-- RCS-03 測試的是目前參考程式的基本事件序列及 fork 行為，不代表已完成資料庫、磁碟持久化或 crash recovery。
-- RCS-04 測試的是兩個已知四維模組的組合，不代表任意維度或任意第三方模組都能安全組合。
+- RCS-03 測試的是 Python 最小參考事件序列，以及 C++ 線性 History 的 Replay／fork 行為；不代表已完成 immutable event store、共享 branch graph、資料庫、磁碟事件日誌或 crash recovery。
+- RCS-04 測試的是 Python 參考程式中兩個已知四維模組的組合，不代表 C++ 已有通用 module contract，也不代表任意維度或第三方模組都能安全組合。
 - RCS-05 測試的是映射函式及最小振盪器，不代表已達到產品級音質或無混疊。
 - 尚未執行 C++／JUCE、AU、VST3、Logic Pro、Reaktor 的產品整合測試。
 
@@ -743,7 +743,7 @@ python -m unittest -v
 
 **PROTAGONIST 是一套以可逆性為首要條件、可擴展為混合數學模組系統的演化引擎。**
 
-RCS-01 定義原始可逆核心；RCS-02 提供獨立的 canonical symplectic 變體；RCS-03 管理演化歷史與分支；RCS-04 定義可逆模組的組合條件；RCS-05 定義數學狀態通往聲音控制與聲音生成的邊界。
+RCS-01 定義原始可逆核心；RCS-02 提供獨立的 canonical symplectic 變體；RCS-03 規範演化歷史與分支；RCS-04 規範可逆模組的組合條件；RCS-05 規範數學狀態通往聲音控制與聲音生成的邊界。後三者的規格不等於通用引擎已完成。
 
 兩個最終產品——PROTAGONIST Synthesizer Plugin 與 PROTAGONIST Reaktor Ensemble——都必須遵守同一份數學核心規格，但不應把聲音引擎或介面誤認為數學核心本身。
 
@@ -753,6 +753,6 @@ RCS-01 定義原始可逆核心；RCS-02 提供獨立的 canonical symplectic �
 
 ## 附件清單
 
-- `protagonist_reference.py`：RCS-01 至 RCS-05 的 Python 參考實作。
+- `protagonist_reference.py`：RCS-01 至 RCS-05 的 Python 參考程式／示範；各 episode 的成熟度與測試範圍不同。
 - `test_protagonist.py`：9 項自動測試。
 - `TEST_REPORT.txt`：本次實際執行的測試紀錄。
