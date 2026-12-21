@@ -27,6 +27,6 @@ History consistency uses a `1e-10` absolute max-coordinate tolerance to allow or
 
 - Retains redo history after an undo.
 - Retains each transition's parameter snapshot.
-- Restored histories can continue, undo, redo, and fork.
+- Restored histories can continue, navigate undo/redo using stored snapshots, and fork. Numerical inverse calculations are a separate mathematical-core operation.
 - Does not provide encryption, authentication, a cryptographic checksum, or crash-safe filesystem replacement.
 - Version 1 is a C++ engine format; browser Visual Lab JSON remains a separate format until an explicit compatibility layer is designed.
