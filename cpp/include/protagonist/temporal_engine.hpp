@@ -2,7 +2,9 @@
 
 #include "protagonist/temporal.hpp"
 
+#include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <map>
 #include <stdexcept>
 #include <utility>
