@@ -157,6 +157,32 @@ inline Sequence parse_smf(const std::vector<Byte>& bytes) {
     return result;
 }
 
+struct TempoEvent {
+    std::int64_t tick{};
+    std::uint64_t sequence{};
+    std::uint32_t microseconds_per_quarter{};
+};
+
+// Extract tempo meta events from a selected track, preserving that track's
+// source order. Cross-track same-tick ordering is intentionally not guessed.
+inline std::vector<TempoEvent> extract_tempo_events(const std::vector<Event>& track) {
+    std::vector<TempoEvent> tempos;
+    for (const auto& event : track) {
+        if (event.bytes.size() < 2 || event.bytes[0] != 0xffU || event.bytes[1] != 0x51U)
+            continue;
+        std::size_t cursor = 2;
+        const auto length = detail::read_vlq(event.bytes, cursor, event.bytes.size());
+        if (length != 3 || cursor + 3 > event.bytes.size())
+            throw std::invalid_argument("MIDI tempo meta event must contain exactly three data bytes");
+        const auto tempo = (static_cast<std::uint32_t>(event.bytes[cursor]) << 16U) |
+                           (static_cast<std::uint32_t>(event.bytes[cursor + 1]) << 8U) |
+                           static_cast<std::uint32_t>(event.bytes[cursor + 2]);
+        if (tempo == 0) throw std::invalid_argument("MIDI tempo must be positive");
+        tempos.push_back({event.tick, event.sequence, tempo});
+    }
+    return tempos;
+}
+
 inline std::vector<Byte> serialize_smf(const Sequence& sequence) {
     if (sequence.format > 1 || sequence.tracks.empty() ||
         (sequence.format == 0 && sequence.tracks.size() != 1) ||
