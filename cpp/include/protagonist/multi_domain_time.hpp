@@ -157,6 +157,8 @@ inline Rational native_units_to_seconds(std::int64_t position,
                                         std::int64_t source_origin,
                                         Rational seconds_per_unit,
                                         Rational document_placement = Rational{}) {
+    if (seconds_per_unit <= Rational(0))
+        throw std::invalid_argument("seconds-per-native-unit must be positive");
     const auto relative = Rational::checked_sub(position, source_origin);
     return document_placement + Rational(relative, 1) * seconds_per_unit;
 }
@@ -290,6 +292,23 @@ struct SynchronizationAnchor {
     MappingQuality quality{MappingQuality::Unsupported};
 };
 
+inline void validate_native_position(const NativePosition& position) {
+    if (position.source_id.empty())
+        throw std::invalid_argument("native position source ID is required");
+    if (position.domain == Domain::AudioFrame) {
+        if (position.position < 0)
+            throw std::invalid_argument("audio source frame must be nonnegative");
+        if (position.rate_or_ppq == 0)
+            throw std::invalid_argument("audio native position requires sample rate");
+    }
+    if (position.domain == Domain::MidiTick) {
+        if (position.position < 0)
+            throw std::invalid_argument("MIDI tick must be nonnegative");
+        if (position.rate_or_ppq == 0)
+            throw std::invalid_argument("MIDI native position requires PPQ");
+    }
+}
+
 inline void validate_synchronization_anchors(
     const std::vector<SynchronizationAnchor>& anchors,
     bool require_exact = true) {
@@ -298,6 +317,7 @@ inline void validate_synchronization_anchors(
         if (anchor.source_id.empty() || anchor.native_position.source_id.empty() ||
             anchor.source_id != anchor.native_position.source_id)
             throw std::invalid_argument("synchronization anchor source identity mismatch");
+        validate_native_position(anchor.native_position);
         if (anchor.quality == MappingQuality::Unsupported)
             throw std::invalid_argument("unsupported source time cannot be synchronized");
         if (require_exact && anchor.quality != MappingQuality::Exact)
@@ -310,13 +330,8 @@ inline void validate_temporal_state(const TemporalStateDescriptor& state) {
         state.branch_id.empty() || state.module_id.empty() || state.module_version.empty() ||
         state.parameter_snapshot_id.empty())
         throw std::invalid_argument("temporal state identity and parameter snapshot are required");
-    for (const auto& position : state.native_positions) {
-        if (position.source_id.empty()) throw std::invalid_argument("native position source ID is required");
-        if (position.domain == Domain::AudioFrame && position.rate_or_ppq == 0)
-            throw std::invalid_argument("audio native position requires sample rate");
-        if (position.domain == Domain::MidiTick && position.rate_or_ppq == 0)
-            throw std::invalid_argument("MIDI native position requires PPQ");
-    }
+    for (const auto& position : state.native_positions)
+        validate_native_position(position);
 }
 
 } // namespace protagonist::time
