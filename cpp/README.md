@@ -14,10 +14,14 @@ This directory contains a dependency-free C++17 implementation of the original P
 - `History` stores a full parameter snapshot plus before/after states for every transition.
 - History supports apply, cursor-based undo/redo using recorded state snapshots, deterministic replay through any cursor, fork-at-current-cursor, reset, and truncation of the abandoned future when applying after undo.
 - Mathematical inverse calculations remain separate from history cursor navigation and are tested in the core test suite.
-- TemporalState provides bidirectional temporal traversal from the current state; this is mathematical computation, not History Undo.\n- ParameterTimeline stores finite parameter snapshots by the integer boundary between t and t+1.\n- TemporalEngine automatically reads boundary t when moving t→t+1 and boundary t-1 when moving t→t-1. Missing snapshots fail without changing state or time.\n- Copying a TemporalEngine creates an independent in-memory state and parameter schedule for experiments; it is not a persistent branch graph.
+- TemporalState provides bidirectional temporal traversal from the current state; this is mathematical computation, not History Undo.
+- ParameterTimeline stores finite parameter snapshots by the integer boundary between t and t+1.
+- TemporalEngine automatically reads boundary t when moving t→t+1 and boundary t-1 when moving t→t-1. Missing snapshots fail without changing state or time.
+- Copying a TemporalEngine creates an independent in-memory state and parameter schedule for experiments; it is not a persistent branch graph.
 - Versioned checkpoint import/export preserves the full timeline, cursor, redo future, and parameter snapshots; import validates the complete transition chain before returning a restored history.
 - Forks are independent copies. A fork copies the prefix through its current cursor and does not consume or mutate the parent's redo future.
-- The independent history tests cover seeded randomized sequences, 400-step undo/redo, and mid-cursor fork behavior.\n- Temporal tests cover direction changes, changing parameter snapshots, boundary lookup, missing-boundary failure, and independent copied schedules.
+- The independent history tests cover seeded randomized sequences, 400-step undo/redo, and mid-cursor fork behavior.
+- Temporal tests cover direction changes, changing parameter snapshots, boundary lookup, missing-boundary failure, and independent copied schedules.
 
 ## Build and test
 
@@ -34,7 +38,9 @@ Or run the test executables directly:
 ```sh
 ./build/test_rcs01
 ./build/test_history
-./build/test_checkpoint\n./build/test_temporal\n./build/test_temporal_engine
+./build/test_checkpoint
+./build/test_temporal
+./build/test_temporal_engine
 ```
 
 See `docs/CHECKPOINT_FORMAT.md` and `../docs/TEMPORAL_DIRECTION_MODEL.md` for the version 1 persistence contract. See `docs/SOURCE_AUDIT_2026-12-21.md` for the baseline source audit and `TEST_REPORT.txt` for the test record.
