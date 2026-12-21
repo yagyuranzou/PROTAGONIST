@@ -14,6 +14,26 @@ void test_undo_redo_snapshot() {
  require(protagonist::max_abs_error(h.state(),after_one)==0.0,"undo must restore the exact recorded before-state"); h.redo();
  require(protagonist::max_abs_error(h.state(),after_two)==0.0,"redo must restore the exact recorded after-state");
 }
+void test_replay_recomputation() {
+ protagonist::History h({0.015,-0.02,0.01,0.005});
+ for(int i=0;i<80;++i) {
+  const double n=static_cast<double>(i);
+  h.apply({0.01*std::sin(n*0.13),0.012*std::cos(n*0.07),
+           0.2*std::sin(n*0.03),0.18*std::cos(n*0.05)});
+ }
+ const auto at_end=h.state();
+ h.undo(); h.undo();
+ const auto at_cursor=h.state();
+ require(protagonist::max_abs_error(h.replay(h.cursor()),at_cursor)==0.0,
+         "replay through current cursor must reproduce the recorded state");
+ require(protagonist::max_abs_error(h.replay(h.size()),at_end)==0.0,
+         "full replay must reproduce the recorded final state");
+ require(protagonist::max_abs_error(h.state(),at_cursor)==0.0,
+         "replay must not mutate the history cursor state");
+ bool bad_cursor=false;
+ try {(void)h.replay(h.size()+1);} catch(const std::out_of_range&) {bad_cursor=true;}
+ require(bad_cursor,"replay must reject cursor beyond history size");
+}
 void test_fork_is_independent() {
  protagonist::History parent(protagonist::State{0.01,0.02,-0.03,0.04});
  parent.apply(protagonist::Params{0.1,0.2,0.3,0.4}); parent.apply(protagonist::Params{-0.1,0.05,0.2,-0.3});
@@ -92,4 +112,4 @@ void test_long_snapshot_reversal_and_replay() {
  require(protagonist::max_abs_error(h.state(),final_state)<1e-12,"400-step redo final reconstruction");
 }
 }
-int main(){try{test_undo_redo_snapshot();test_fork_is_independent();test_append_after_undo_discards_future();test_bounds_and_reset();test_fork_at_mid_cursor();test_seeded_random_histories();test_long_snapshot_reversal_and_replay();std::cout<<"PASS: 7 history test groups\n";return 0;}catch(const std::exception&e){std::cerr<<"FAIL: "<<e.what()<<'\n';return 1;}}
+int main(){try{test_undo_redo_snapshot();test_replay_recomputation();test_fork_is_independent();test_append_after_undo_discards_future();test_bounds_and_reset();test_fork_at_mid_cursor();test_seeded_random_histories();test_long_snapshot_reversal_and_replay();std::cout<<"PASS: 8 history test groups\n";return 0;}catch(const std::exception&e){std::cerr<<"FAIL: "<<e.what()<<'\n';return 1;}}
