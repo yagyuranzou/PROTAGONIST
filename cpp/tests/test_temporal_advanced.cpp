@@ -37,7 +37,9 @@ int main(){
   req(max_abs_error(original,changed)>1e-10,"branch schedule must be independent");
   req(max_abs_error(original,graph.state_at("root",15))==0.0,"parent remains unchanged");
   const auto interval=graph.recompute_interval("root",3,7);
-  req(interval.size()==5 && max_abs_error(interval.back(),graph.state_at("root",7))==0.0,"interval recomputation");
+  req(interval.size()==5 && max_abs_error(interval.back(),graph.state_at("root",7))==0.0,"forward interval recomputation");
+  const auto reverse_interval=graph.recompute_interval("root",7,3);
+  req(reverse_interval.size()==5 && max_abs_error(reverse_interval.back(),graph.state_at("root",3))==0.0,"reverse interval recomputation");
   const auto restored_graph=TemporalBranchGraph::deserialize(graph.serialize());
   req(restored_graph.size()==2,"branch graph persistence");
   req(max_abs_error(restored_graph.state_at("root",15),original)==0.0,"branch graph trajectory round trip");
