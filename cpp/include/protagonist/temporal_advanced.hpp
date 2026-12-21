@@ -126,10 +126,13 @@ public:
         State s=branch.anchor_state;
         std::int64_t t=branch.anchor_time;
         std::vector<State> result;
-        const auto distance = from_time > to_time ?
-            static_cast<std::uint64_t>(from_time) - static_cast<std::uint64_t>(to_time) :
-            static_cast<std::uint64_t>(to_time) - static_cast<std::uint64_t>(from_time);
-        if (distance > 1000000ULL) throw std::length_error("recompute interval exceeds one million steps");
+        const auto distance = [](std::int64_t a, std::int64_t b) {
+            return a > b ? static_cast<std::uint64_t>(a) - static_cast<std::uint64_t>(b) :
+                           static_cast<std::uint64_t>(b) - static_cast<std::uint64_t>(a);
+        };
+        if (distance(branch.anchor_time, from_time) > 1000000ULL ||
+            distance(from_time, to_time) > 1000000ULL)
+            throw std::length_error("recompute path exceeds one million steps");
         while(t<from_time) { s=forward(s,branch.parameters.at(t)); ++t; }
         while(t>from_time) { s=inverse(s,branch.parameters.at(t-1)); --t; }
         result.push_back(s);
