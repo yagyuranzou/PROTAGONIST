@@ -650,7 +650,7 @@ s[n]=A\sin\left(\phi_c[n]+I\sin(\phi_m[n])\right)
 
 因此，PROTAGONIST 的核心可逆性應以數學狀態演化為準。若未來要讓聲音輸出也能重建，必須另行定義音訊層的可逆條件及完整輸入紀錄。
 
-**狀態：**C++17 已提供 sigmoid/logit、tanh/atanh、四維 core-state 至音訊控制的雙向映射，以及具獨立相位累加器的確定性 FM reference oscillator。映射端點明確拒絕逆算。此為研究參考聲音引擎；band-limited／oversampled 音源、FM sideband anti-aliasing、多聲部、envelope、MIDI、automation、即時執行緒及 DAW 整合仍屬產品層或後續音訊研究，不宣稱已完成。
+**狀態：**C++17 已提供 sigmoid/logit、tanh/atanh、四維 core-state 至音訊控制的雙向映射，以及具獨立相位累加器的確定性 FM reference oscillator。另有 sample-indexed AudioEventLog、ADSR、polyphonic voice allocation、PolyBLEP saw/square 與 4x oversampling + FIR decimation。映射端點及浮點飽和會明確拒絕逆算。這是產品化前的研究級聲音引擎；有限倍數 oversampling 不能保證所有 FM sideband 完全無 aliasing。完整 MIDI／automation protocol、lock-free real-time callback、preset UI 與 DAW 整合仍未實作。
 
 ---
 
@@ -697,7 +697,7 @@ Python 參考測試的歷史基線為 **9 tests passed**。新增 C++ RCS-02、E
 | RCS-04 composition | C++ ModuleContract／ModuleChain、RCS adapters、逆序組合及 canonical structure 相容性 | 維度／參數 schema 驗證及組合逆運算通過；不代表動態載入或任意跨維度轉換 |
 | RCS-05 mapping | Sigmoid → Logit | 測試範圍內往返誤差符合測試精度 |
 | RCS-05 endpoints | 對映端點交給 Logit | 正確拒絕，避免無限值 |
-| RCS-05 oscillator | 兩個相同設定的振盪器各輸出 4,096 samples | 序列一致、數值有限、振幅不超出設定上限 |
+| RCS-05 oscillator | 兩個相同設定的振盪器各輸出 4,096 samples | 序列一致、數值有限、振幅不超出設定上限 |\n| RCS-05 audio engine | AudioEventLog round-trip；polyphonic note／automation event render twice | 相同事件記錄產生相同 sample sequence；輸出有限；voice release 完成 |
 
 ### 7.1 測試結果的限制
 
@@ -705,7 +705,7 @@ Python 參考測試的歷史基線為 **9 tests passed**。新增 C++ RCS-02、E
 - RCS-02 的 Python 有限差分辛條件測試是數值檢查；辛性質另有由 canonical kick／symmetric drift 組成的解析依據。C++ 基礎測試目前檢查雙向往返及有限輸入。
 - RCS-03 C++ EventStore 已完成 immutable event graph 的研究核心版本及文字序列化；不代表已完成加密認證、crash-safe filesystem writer、資料庫索引或 schema migration。
 - RCS-04 C++ ModuleChain 目前只接受同維度可逆模組，並檢查已聲明的座標與辛結構相容性；不提供自動證明、動態載入或資訊遺失的跨維度轉換。
-- RCS-05 測試的是映射內點往返、端點／有限精度飽和拒絕及確定性 FM reference oscillator，不代表產品級音質或無混疊。
+- RCS-05 測試包含映射內點往返、端點／有限精度飽和拒絕、確定性 FM reference oscillator、事件記錄重播與 polyphonic render；不代表產品級音質或所有參數下完全無混疊。
 - 尚未執行 C++／JUCE、AU、VST3、Logic Pro、Reaktor 的產品整合測試。
 
 ---
@@ -755,7 +755,7 @@ Python 參考測試的歷史基線為 **9 tests passed**。新增 C++ RCS-02、E
 
 **PROTAGONIST 是一套以可逆性為首要條件、可擴展為混合數學模組系統的演化引擎。**
 
-RCS-01 定義原始可逆核心；RCS-02 提供獨立的 canonical symplectic 變體；RCS-03 規範演化歷史與分支，已有 C++ EventStore v1；RCS-04 規範可逆模組的組合條件，已有 C++ ModuleChain 與 RCS adapters；RCS-05 規範數學狀態通往聲音控制與聲音生成的邊界，已有可逆映射與 FM reference oscillator。它們仍是研究核心，不是產品級資料庫、動態模組平台或音訊引擎。
+RCS-01 定義原始可逆核心；RCS-02 提供獨立的 canonical symplectic 變體；RCS-03 規範演化歷史與分支，已有 C++ EventStore v1；RCS-04 規範可逆模組的組合條件，已有 C++ ModuleChain 與 RCS adapters；RCS-05 規範數學狀態通往聲音控制與聲音生成的邊界，已有可逆映射、FM reference oscillator 與 polyphonic audio research engine。它們仍是研究核心，不是產品級資料庫、動態模組平台或音訊引擎。
 
 兩個最終產品——PROTAGONIST Synthesizer Plugin 與 PROTAGONIST Reaktor Ensemble——都必須遵守同一份數學核心規格，但不應把聲音引擎或介面誤認為數學核心本身。
 
