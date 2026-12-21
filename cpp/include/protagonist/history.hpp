@@ -34,6 +34,16 @@ public:
         return records_[index];
     }
 
+    // Recompute from the root using recorded parameter snapshots; does not mutate the cursor.
+    State replay(std::size_t through_cursor) const {
+        if (through_cursor > records_.size())
+            throw std::out_of_range("replay cursor exceeds history size");
+        State replayed = initial_state_;
+        for (std::size_t i = 0; i < through_cursor; ++i)
+            replayed = forward(replayed, records_[i].params);
+        return replayed;
+    }
+
     const State& apply(const Params& params) {
         validate(params);
         const State next = forward(state_, params);
