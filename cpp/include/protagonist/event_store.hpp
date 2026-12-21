@@ -30,19 +30,15 @@ public:
  }
  void fork(const std::string& child,const std::string& parent,const std::string& cursor_event={}){
   if(child.empty()||branches_.count(child)||roots_.count(child)) throw std::invalid_argument("branch ID must be unique and non-empty");
-  const auto& source=branch(parent); const auto path=path_to_head(source);
-  if(!cursor_event.empty() && std::find(path.begin(),path.end(),cursor_event)==path.end()) throw std::invalid_argument("fork cursor is not an ancestor of parent head");
+  const auto& source=branch(parent);
+  if(!cursor_event.empty()){auto selected=events_.find(cursor_event);if(selected==events_.end()||selected->second.root_id!=source.root_id)throw std::invalid_argument("fork cursor must be an existing event in the same root graph");}
   branches_.emplace(child,EventBranch{child,source.root_id,cursor_event});
  }
  void checkout(const std::string& branch_id,const std::string& event_id={}) {
   auto& b=branch(branch_id);
   if(event_id.empty()){ b.head_event_id.clear(); return; }
-  const auto target=path_to_head(EventBranch{"",b.root_id,event_id});
-  const auto current=path_to_head(b);
-  const bool target_is_ancestor=std::find(current.begin(),current.end(),event_id)!=current.end();
-  const bool current_is_ancestor=b.head_event_id.empty() || std::find(target.begin(),target.end(),b.head_event_id)!=target.end();
-  if(!target_is_ancestor&&!current_is_ancestor)
-   throw std::invalid_argument("checkout target is not on the current branch lineage");
+  const auto selected=events_.find(event_id);
+  if(selected==events_.end()||selected->second.root_id!=b.root_id)throw std::invalid_argument("checkout target must belong to the same root event graph");
   b.head_event_id=event_id;
  }
  const CoreEvent& append(const std::string& branch_id,const std::string& event_id,const std::string& module_id,const std::string& module_version,const Params& params,EventDirection direction,const std::string& numeric_profile="double-v1"){
