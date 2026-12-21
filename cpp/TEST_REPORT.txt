@@ -5,7 +5,9 @@ Scope: Source audit, C++17 RCS-01 mathematical core, independent validation, his
 Implementation:
 - Header-only core: include/protagonist/rcs01.hpp
 - Header-only history: include/protagonist/history.hpp
-- Header-only checkpoint I/O: include/protagonist/checkpoint.hpp\n- Header-only temporal stepping: include/protagonist/temporal.hpp\n- Header-only parameter timeline engine: include/protagonist/temporal_engine.hpp
+- Header-only checkpoint I/O: include/protagonist/checkpoint.hpp
+- Header-only temporal stepping: include/protagonist/temporal.hpp
+- Header-only parameter timeline engine: include/protagonist/temporal_engine.hpp
 - CMake targets: test_rcs01, test_history, test_checkpoint, test_temporal, test_temporal_engine
 - Coordinate order: (x, y, z, w)
 - No external test framework or runtime dependency.
@@ -28,7 +30,18 @@ History test groups: 8
 - 24 seeded randomized histories, each with 120 transitions, full undo and full redo.
 - 400-step changing-parameter trajectory with snapshot integrity, full undo, and full redo.
 
-Temporal direction test groups: 3\n- Constant-parameter forward/past traversal.\n- Time-varying boundary snapshots consumed in reverse order.\n- Direction switching at an intermediate temporal position.\n\nTemporal parameter engine test groups: 4\n- Automatic parameter selection by transition boundary in both directions.\n- Missing boundary rejection without state/time mutation.\n- Independent copied engine schedule for branch experiments.\n- Timeline indexing, erasure, and non-finite parameter rejection.\n\nCheckpoint test groups: 4
+Temporal direction test groups: 3
+- Constant-parameter forward/past traversal.
+- Time-varying boundary snapshots consumed in reverse order.
+- Direction switching at an intermediate temporal position.
+
+Temporal parameter engine test groups: 4
+- Automatic parameter selection by transition boundary in both directions.
+- Missing boundary rejection without state/time mutation.
+- Independent copied engine schedule for branch experiments.
+- Timeline indexing, erasure, and non-finite parameter rejection.
+
+Checkpoint test groups: 4
 - Serialize/restore at a mid-history cursor while preserving the redo future.
 - Continue deterministically after restore.
 - Reject unsupported versions, truncated input, non-finite state, and invalid cursor.
@@ -43,7 +56,8 @@ Integrated validation:
 
 Persistence limits:
 - Checkpoint version 1 is a validated linear history snapshot, including cursor and redo future.
-- ParameterTimeline is in-memory only; no persisted parameter schedule or automatic parameter generator.\n- No persistent branch graph, event IDs, encryption, authentication, cryptographic checksum, or crash-safe filesystem replacement.
+- ParameterTimeline is in-memory only; no persisted parameter schedule or automatic parameter generator.
+- No persistent branch graph, event IDs, encryption, authentication, cryptographic checksum, or crash-safe filesystem replacement.
 - Browser Visual Lab JSON and C++ checkpoint version 1 are separate formats.
 - Numerical reversal is not bitwise exact.
 
