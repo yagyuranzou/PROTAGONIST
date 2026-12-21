@@ -1,6 +1,6 @@
 # PROTAGONIST Source Audit — 2026-12-21
 
-**Scope:** Audit of the current GitHub `main` source set for the first engineering phase. This audit is limited to the mathematical/reference layer; it does not assess plugin or Reaktor integration.
+**Scope:** Historical point-in-time audit of the GitHub `main` source set on 2026-12-21 for the first engineering phase. This is a baseline record, not a current inventory; subsequent commits added the C++ temporal direction and parameter timeline engine. This audit does not assess plugin or Reaktor integration.
 
 ## Files reviewed
 
