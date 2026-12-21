@@ -146,7 +146,9 @@ The intended dependency direction is:
 | Shared conformance vectors | Implemented | Versioned TSV consumed by C++, Python and browser runner |
 | Visual Lab | Separate JavaScript implementation plus shared-vector runner | Reads the same versioned RCS-01 TSV as Python and C++; still an independent implementation |
 | RCS-02 | Analytic derivation, Python reference and independent C++17 map | Separate canonical symplectic model with its own inverse and basic tests |
-| RCS-03 EventStore | C++ v1 implemented | Immutable event IDs/ancestry, RED/BLUE records, branch cursor, replay validation and serialization |\n| RCS-04 ModuleChain | C++ contract/composition implemented | Dynamic state/parameter vectors, coordinate schemas, inverse order and RCS adapters; no dynamic loader or schema migration |\n| RCS-05 Sonification | C++ reference mapping and FM oscillator implemented | Bidirectional interior control mapping and deterministic sample generator; not band-limited or product-ready |
+| RCS-03 EventStore | C++ v1 implemented | Immutable event IDs/ancestry, RED/BLUE records, branch cursor, replay validation and serialization |
+| RCS-04 ModuleChain | C++ contract/composition implemented | Dynamic state/parameter vectors, coordinate schemas, inverse order and RCS adapters; no dynamic loader or schema migration |
+| RCS-05 Sonification | C++ reference mapping and FM oscillator implemented | Bidirectional interior control mapping and deterministic sample generator; not band-limited or product-ready |
 | JUCE / AU / VST3 / DAW / Reaktor | Not implemented in this phase | Product integration deferred |
 
 ## 5. Structural gaps to resolve
@@ -171,18 +173,7 @@ Do not describe the current implementation as a complete immutable event-sourcin
 
 ### G3 — Module contract
 
-The Python composition example uses one shared Params object for every module. That is adequate for the current RCS-01/RCS-02 demonstration, but not a general module interface.
-
-The C++ RCS-04 ModuleContract and ModuleChain now declare and enforce:
-
-- module ID and semantic version;
-- input/output state dimension and coordinate ordering;
-- parameter schema and validation;
-- forward and inverse operations;
-- mathematical properties, each with its own proof/test status;
-- compatibility and migration rules.
-
-A composition must define how module-specific parameters are stored. A generic module must not assume that all modules share the same four parameters.
+The C++ RCS-04 ModuleContract and ModuleChain now declare and enforce module ID/version, state dimension, coordinate schema, module-specific parameter names and dimensions, forward/inverse functions, and separate bijective/volume-preserving/symplectic declarations. RCS-01 and RCS-02 adapters are included. Dynamic loading, schema migration and automatic proof discovery are explicitly outside this core contract. A generic module does not assume that all modules share the same four parameters.
 
 ### G4 — Cross-implementation conformance
 
@@ -204,9 +195,7 @@ The temporal parameter timeline and branch graph now have independent versioned 
 
 ### G7 — Control and audio are downstream layers
 
-Any future master control, macro parameter, state-to-control mapping, or audio mapping must sit above the mathematical core. It must not silently change RCS-01 equations or introduce irreversible clamping into the core.
-
-Audio synthesis is not automatically invertible. Promise reversibility of the mathematical state engine only unless a separate audio-level proof and complete input record are developed.
+RCS-05 now implements invertible interior sigmoid/tanh mappings and a deterministic reference FM oscillator above the mathematical core. It does not alter RCS-01 or RCS-02. The mapping is invertible only within open output ranges. The reference oscillator is not band-limited and does not claim alias-free output. Audio synthesis is not automatically invertible; the project's reversibility guarantee applies to the mathematical state engine unless a separate audio-level proof and complete input record are developed.
 
 ## 6. Decisions to freeze
 
