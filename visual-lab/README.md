@@ -1,45 +1,71 @@
-# PROTAGONIST RCS-01 Visual Lab
+# PROTAGONIST RCS-01 Mathematical Lab
 
 ## Purpose
 
-The standalone browser tool in `visual-lab/index.html` visualizes the RCS-01 map without changing the C++ math core. It is an observation and experimentation surface, not a DAW instrument or effect.
+The standalone browser page in `index.html` is an auxiliary scientific instrument for studying and numerically checking the RCS-01 mathematical core. It is not a product interface, audio instrument, sound visualizer, or a definition of the algorithm. It does not modify or call the C++ core.
 
 ## Run
 
-Open `index.html` in a modern browser, or publish the `visual-lab/` directory using GitHub Pages. No external libraries or network calls are required.
+Open `index.html` in a modern browser, or use the GitHub Pages deployment:
 
-## Controls
+https://yagyuranzou.github.io/PROTAGONIST/
 
-- Parameter sliders set K, L, alpha, beta. Changing a parameter resets the current trajectory so the run cannot silently mix parameter regimes.
-- `STEP +` executes exactly one shear operator, in A → B → C → D order.
-- `STEP −` reverses the most recently executed operator using that operator's recorded parameter snapshot.
-- `PLAY` runs operator-by-operator; `PAUSE` stops playback.
-- `FULL INVERSE` reverses all currently recorded operations.
-- `RESET` restores the configured origin and clears operation history.
-- Export / Import checkpoint saves or restores a JSON session.
+No external libraries, build step, or network connection are required.
 
-## Checkpoint format (browser session, version 1)
+## Mathematical scope
 
-The JSON checkpoint has a format marker and schema version, initial state (origin), current parameters, current state, ordered operation records, and timestamp. Each operation record contains its operator index, parameter snapshot, before-state, and after-state.
+The page implements the RCS-01 map in coordinate order `(x,y,z,w)`:
 
-Import is guarded by schema checks, finite-number checks, a maximum of 480 operations, operator-order checks, and replay validation of each before/after state and final state. A malformed or inconsistent checkpoint is rejected rather than partially loaded.
+- A: `y1 = y + K sin(x + alpha*z)`
+- B: `x1 = x + y1`
+- C: `w1 = w + L sin(z + beta*x1)`
+- D: `z1 = z + w1`
 
-This browser checkpoint is distinct from the C++ History Engine persistence format. It is a visual-lab session file, not yet a cross-product serialization contract.
+Forward execution is A → B → C → D. Inverse execution is D⁻¹ → C⁻¹ → B⁻¹ → A⁻¹. Each complete iteration is one application of F or F⁻¹.
 
-## Visualization limits
+## Research panels
 
-The plot is only an x/y projection of the four-dimensional state. It is not a 3D phase-space renderer. The determinant readout displays the theoretical RCS-01 value (1); it is not a runtime numerical Jacobian measurement. Distance from origin is a state displacement metric, not the reversibility error. Reversibility is demonstrated by running the operator stack backward and observing return to the origin, subject to floating-point precision.
+1. Model definition and parameter control.
+2. Initial-state selection and reproducible iteration.
+3. Forward and inverse iteration with fixed parameters or a deterministic changing-parameter sequence.
+4. Selectable two-coordinate projections of the four-dimensional trajectory.
+5. Time-series plot for all four state coordinates.
+6. Round-trip error using the exact reverse sequence of parameter snapshots.
+7. Analytic Jacobian assembled by the chain rule from the four shear Jacobians.
+8. Central finite-difference Jacobian and determinant for numerical comparison.
+9. Initial-condition sensitivity over a finite horizon.
+10. Finite-difference parameter response.
+11. Deterministic in-browser validation suite.
+12. CSV export of saved state and parameter history.
 
-## One-time GitHub Pages setup
+## Mathematical interpretation and limits
 
-The repository workflow is ready, but the repository's Pages site must be enabled once by an account owner:
+- Each elementary shear has determinant 1, so the complete map has determinant 1 analytically. This is volume preservation.
+- Volume preservation does not by itself establish symplecticity or chaos.
+- The analytic Jacobian panel computes the derivative matrix from the chain rule. The finite-difference panel independently estimates it by central differences; its result depends on the step size.
+- Round-trip error is a floating-point numerical measure, not a proof of bitwise reversibility.
+- The finite-time perturbation growth statistic is not an asymptotic Lyapunov exponent.
+- A two-dimensional plot is only a projection of the four-dimensional state. The full state remains available in the state panel and CSV export.
+- Sensitivity results depend on the selected initial condition, parameters, perturbation size, and iteration horizon. They should not be generalized from a single run.
+- The deterministic parameter sequence is a reproducible test profile generated by the page. It is not a change to the RCS-01 definition.
 
-1. Open the repository **Settings → Pages**.
-2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
-3. Return to **Actions** and run **PROTAGONIST CI and Visual Lab Pages** (or push a later change under `visual-lab/` or `cpp/`).
+## Validation suite
 
-The workflow uploads this directory as the Pages artifact and deploys it. The expected project-site address is:
+The in-browser suite uses a fixed pseudo-random seed and checks:
+- 5,000 forward → inverse random-state round trips.
+- 3,000 inverse → forward random-state round trips.
+- Analytic Jacobian determinant at 100 states.
+- Finite-difference Jacobian determinant at 20 states.
+- 600-step changing-parameter history reversal using snapshots in reverse order.
+- 10,000-step finite trajectory under a documented small-parameter test profile.
+- An additional inverse identity check with large finite parameter values.
 
-`https://yagyuranzou.github.io/PROTAGONIST/`
+These are browser-side JavaScript tests, separate from the C++17 test suite and the Python reference tests. They do not claim to validate C++ integration or cross-platform bitwise identity.
 
-The automation token available to this workflow can run CI and deploy an already-enabled Pages site, but it does not have permission to create the repository's Pages site through repository administration. That initial Settings action cannot be completed by the workflow itself.
+## Data export
+
+CSV export includes the stored trajectory coordinates and the parameter snapshot associated with each transition. The initial state row has no preceding transition; its parameter columns are the currently selected parameter values and should not be interpreted as parameters already applied.
+
+## Scope boundary
+
+RCS-01 only. RCS-02 remains a separate symplectic proposal/variant and is not mixed into this page. History persistence, plugin integration, Reaktor, DAW, and audio behavior are outside this instrument's scope.
