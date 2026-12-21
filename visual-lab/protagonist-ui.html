@@ -32,10 +32,10 @@
   }
   .instrument {
     position: relative;
-    width: min(100vw, 100svh);
-    height: min(100vw, 100svh);
-    min-width: 280px;
-    min-height: 280px;
+    width: min(100mm, 92vw, 92svh);
+    height: auto;
+    aspect-ratio: 1;
+    container-type: inline-size;
     background: var(--panel);
     display: grid;
     grid-template-rows: 1fr auto 1fr auto 1fr auto 1fr;
@@ -48,7 +48,7 @@
     margin: 0;
     color: var(--ink);
     font-family: "ヒラギノ角ゴ Std W8", "Hiragino Kaku Gothic Std", "Hiragino Kaku Gothic ProN", sans-serif;
-    font-size: clamp(22px, 5.6vw, 43px);
+    font-size: clamp(16px, 7cqw, 27px);
     font-weight: 800;
     line-height: 1;
     letter-spacing: -0.055em;
@@ -58,7 +58,7 @@
   }
   .knob-wrap {
     grid-row: 4;
-    width: clamp(68px, 19.5vw, 99px);
+    width: 25cqw;
     aspect-ratio: 1;
     display: grid;
     place-items: center;
@@ -105,8 +105,8 @@
   }
   .button-wrap {
     grid-row: 6;
-    width: clamp(38px, 11.5vw, 51px);
-    height: clamp(26px, 7vw, 34px);
+    width: 12cqw;
+    height: 8cqw;
     padding: 4px;
     border-radius: 4px;
     background: linear-gradient(145deg, #777c7b, #343839 72%);
