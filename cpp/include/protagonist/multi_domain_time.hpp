@@ -95,6 +95,13 @@ public:
         return a + b;
     }
 
+    static std::int64_t checked_sub(std::int64_t a, std::int64_t b) {
+        if ((b > 0 && a < std::numeric_limits<std::int64_t>::min() + b) ||
+            (b < 0 && a > std::numeric_limits<std::int64_t>::max() + b))
+            throw std::overflow_error("integer subtraction overflow");
+        return a - b;
+    }
+
 private:
     static std::uint64_t magnitude(std::int64_t value) noexcept {
         return value < 0 ? static_cast<std::uint64_t>(-(value + 1)) + 1U
@@ -149,7 +156,7 @@ inline Rational audio_frame_to_seconds(std::int64_t frame,
                                        std::int64_t source_start_frame = 0,
                                        Rational document_placement = Rational{}) {
     if (sample_rate == 0) throw std::invalid_argument("audio sample rate must be positive");
-    const auto relative = Rational::checked_add(frame, -source_start_frame);
+    const auto relative = Rational::checked_sub(frame, source_start_frame);
     return document_placement + Rational(relative, static_cast<std::int64_t>(sample_rate));
 }
 
