@@ -45,9 +45,9 @@ The shared conformance target reads the canonical four-case TSV. It checks the e
 ## Integrated CI result
 
 GitHub Actions workflow: PROTAGONIST Core Conformance
-Run: #27
-Run ID: 50753696364
-Commit tested: 4521958c0f6f78de9ef70d573cdf93a2b3d24b1a
+Run: #35
+Run ID: 50753971512
+Commit tested: 8eb01c579872ad28d808695e99a8fef425182b13
 Result:
 - Python reference job: PASS
 - Shared Python conformance vectors: PASS
