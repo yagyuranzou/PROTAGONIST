@@ -2,7 +2,7 @@
 
 **Technical Review Release**  
 
-> 本文件是 PROTAGONIST 的數學與系統規格母文件。RCS-01 是原始基準模型；RCS-02 是獨立的辛映射變體，不得取代或混寫 RCS-01。RCS-03–05 是歷史、模組組合與聲音映射的規格／參考研究層；各層實作程度不同，不代表已完成通用引擎或產品。
+> 本文件是 PROTAGONIST 的數學與系統規格母文件。RCS-01 是原始基準模型；RCS-02 是獨立的辛映射變體，不得取代或混寫 RCS-01。RCS-03–05 分別定義歷史事件、可逆模組組合及聲音控制映射。C++17 研究核心已提供對應的 event store、module contract／composition 與 reference sonification 實作；這些不是產品級資料庫、動態載入器或 DAW 音訊引擎。
 
 ---
 
@@ -440,7 +440,7 @@ A* 與 C* 是由 scalar potential 產生的 momentum kick；B 與 D 是 canonica
 M^TJM=J
 \]
 
-**狀態：**公式由勢能梯度推導；Python 參考測試涵蓋隨機往返與有限差分辛條件檢查。數值 Jacobian 測試受有限差分步長及浮點誤差影響，不能替代形式證明。RCS-02 尚未納入 C++ 核心，仍是獨立版本。
+**狀態：**公式由勢能梯度推導，kick 與 coordinate-selective drift 的 Jacobian block form 可解析證明辛性。Python 參考測試涵蓋往返與有限差分檢查；C++17 已有獨立 RCS-02 forward／inverse 實作與基本測試。RCS-02 仍是獨立版本，不會取代 RCS-01。大規模數值壓力與跨平台測試另列為延後研究包。
 
 ---
 
@@ -497,7 +497,7 @@ S_0=F_{\Theta_0}^{-1}\circ F_{\Theta_1}^{-1}\circ\cdots\circ F_{\Theta_{N-1}}^{-
 
 實際執行逆向運算時，先套用 \(F_{\Theta_{N-1}}^{-1}\)，最後套用 \(F_{\Theta_0}^{-1}\)。
 
-**狀態：**Python 參考程式提供基本事件序列、參數快照、重播與簡單 fork 範例；C++ History 提供線性紀錄、cursor、快照式 Undo/Redo、Replay、前綴 fork 與 checkpoint。這些都不是完整的 immutable event store 或 branch graph。事件 ID、parent ID、共享祖先、持久化事件日誌、錯誤復原、版本遷移與大型歷史效能仍未完成。
+**狀態：**C++ EventStore v1 已提供 event ID、parent event ID、root ID、module ID/version、完整參數快照、RED/BLUE、時間邊界、輸入／輸出狀態與 numeric profile。支援 immutable append、共享祖先 fork、replay 驗證及版本化序列化。History cursor Undo/Redo 仍是另一套操作。尚未涵蓋加密認證、crash-safe filesystem writer、schema migration 與大型資料庫索引。
 
 ---
 
@@ -559,7 +559,7 @@ F^{-1}=F_1^{-1}\circ F_2^{-1}
 
 混合模組的事件記錄必須保存模組順序、版本、參數快照及座標慣例。
 
-**狀態：**Python 參考測試示範 RCS-01 與 RCS-02 兩個已知四維映射的組合及反向順序還原。尚未建立通用 C++ Module Contract、動態模組載入器或任意維度的組合引擎；不可將這個示範描述成已完成的通用模組系統。
+**狀態：**C++ ModuleContract／FunctionModule／ModuleChain 已支援動態維度向量、獨立參數向量、forward／inverse、逆序組合、維度與座標 schema 檢查，以及辛結構識別。RCS-01 與 RCS-02 已有具體 adapter。尚未提供動態 library loading、自動數學證明、schema migration 或跨維度資訊轉換；不同維度不得以截斷／補零冒充可逆。
 
 ---
 
@@ -650,7 +650,7 @@ s[n]=A\sin\left(\phi_c[n]+I\sin(\phi_m[n])\right)
 
 因此，PROTAGONIST 的核心可逆性應以數學狀態演化為準。若未來要讓聲音輸出也能重建，必須另行定義音訊層的可逆條件及完整輸入紀錄。
 
-**狀態：**Python 參考測試涵蓋 Sigmoid／Logit 內點往返、端點拒絕條件，以及最小範例振盪器的確定性與有限輸出。這不是正式聲音引擎，也未完成音色設計、反混疊、聲音品質評估、MIDI／automation 對應或 DAW 整合。
+**狀態：**C++17 已提供 sigmoid/logit、tanh/atanh、四維 core-state 至音訊控制的雙向映射，以及具獨立相位累加器的確定性 FM reference oscillator。映射端點明確拒絕逆算。此為研究參考聲音引擎；band-limited／oversampled 音源、FM sideband anti-aliasing、多聲部、envelope、MIDI、automation、即時執行緒及 DAW 整合仍屬產品層或後續音訊研究，不宣稱已完成。
 
 ---
 
@@ -671,9 +671,9 @@ s[n]=A\sin\left(\phi_c[n]+I\sin(\phi_m[n])\right)
 
 正式 C++ 核心應採純函式或明確的 state object，避免隱藏的全域狀態。每個映射都應提供 forward、inverse、參數驗證及測試。數學核心與音訊 callback 之間應有清楚的執行緒與資料同步規則。
 
-目前 C++ 已實作 `TemporalState` 與 `ParameterTimeline`／`TemporalEngine`：參數快照以整數時間邊界索引保存；往未來讀取邊界 t，往過去讀取邊界 t-1。缺少指定邊界的快照時，運算會拒絕執行且不改變狀態。進階時間層另提供 ParameterTimeline v1 序列化、純函數 DeterministicScheduler、具 parent ID／anchor／獨立參數時間線的 TemporalBranchGraph v1、任意時間導航及區間重算。C++、Python 與 Visual Lab 使用同一份版本化 RCS-01 測試向量。這些功能仍是研究核心資料模型，不代表完整 immutable event sourcing、跨模組事件系統或產品整合。
+C++17 研究核心現已包含 RCS-01 與獨立 RCS-02、History／Checkpoint、TemporalEngine／ParameterTimeline、DeterministicScheduler、TemporalBranchGraph、RCS-03 EventStore v1、RCS-04 ModuleContract／ModuleChain 與 RCS-01／RCS-02 adapters，以及 RCS-05 雙向控制映射與 FM reference oscillator。跨語言共用向量目前只涵蓋 RCS-01 固定案例；RCS-02、事件、模組及聲音層各有獨立 C++ 基礎測試。
 
-本 repository 同時提供 Python 參考程式與獨立 C++17 RCS-01 核心。C++ 另有獨立的雙向時間運算與參數時間線管理層。Python 中 RCS-01 至 RCS-05 的參考程式／測試，不代表 C++ 已實作 RCS-02 至 RCS-05；也不是 JUCE、音訊外掛或產品整合。
+本 repository 提供 Python 參考程式、C++17 數學與架構研究核心，以及獨立的 JavaScript Visual Lab。C++ 的 RCS-01 至 RCS-05 實作仍屬研究級 reference engine，不代表 JUCE、AU/VST3、DAW 或 Reaktor 產品整合。
 
 ---
 
@@ -685,7 +685,7 @@ s[n]=A\sin\left(\phi_c[n]+I\sin(\phi_m[n])\right)
 python -m unittest -v
 ```
 
-本次 Python 參考測試結果：**9 tests passed**。C++17 與共用向量的最新整合測試另見 `cpp/TEST_REPORT.txt` 及 GitHub Actions；兩者不可混為同一測試紀錄。
+Python 參考測試的歷史基線為 **9 tests passed**。新增 C++ RCS-02、EventStore、ModuleChain、RCS adapters 與 Sonification 測試後，必須以本分支 GitHub Actions 的實際結果更新整合報告；不得把尚未執行的測試寫成通過。數值研究包 2 仍延後，不因基本單元測試通過而視為完成。
 
 | 測試項目 | 方法 | 通過標準 |
 |---|---|---|
@@ -693,8 +693,8 @@ python -m unittest -v
 | RCS-01 Jacobian | 有限差分計算 Jacobian determinant | 與 1 的差小於 \(2\times10^{-5}\) |
 | RCS-02 round trip | 5,000 組隨機狀態，forward → inverse | 最大座標誤差小於 \(2\times10^{-12}\) |
 | RCS-02 symplectic | canonical ordering 下有限差分檢查 \(M^TJM=J\) | 最大元素誤差小於 \(2\times10^{-5}\) |
-| RCS-03 replay/fork | Python 最小事件序列與 fork 範例；C++ 線性 History 的 Replay／前綴 fork | 只驗證已列出的參考案例；不代表完整事件圖或持久化 branch graph |
-| RCS-04 composition | Python 參考程式中 RCS-01 與 RCS-02 的已知四維組合案例 | 最大座標誤差小於 \(2\times10^{-12}\)；不代表通用模組載入器 |
+| RCS-03 event store | C++ EventStore v1：append、RED/BLUE、branch fork／checkout、replay 與序列化 | 事件鏈、時間邊界與輸入／輸出狀態一致性通過；不代表加密資料庫或 crash-safe filesystem |
+| RCS-04 composition | C++ ModuleContract／ModuleChain、RCS adapters、逆序組合及 canonical structure 相容性 | 維度／參數 schema 驗證及組合逆運算通過；不代表動態載入或任意跨維度轉換 |
 | RCS-05 mapping | Sigmoid → Logit | 測試範圍內往返誤差符合測試精度 |
 | RCS-05 endpoints | 對映端點交給 Logit | 正確拒絕，避免無限值 |
 | RCS-05 oscillator | 兩個相同設定的振盪器各輸出 4,096 samples | 序列一致、數值有限、振幅不超出設定上限 |
@@ -702,10 +702,10 @@ python -m unittest -v
 ### 7.1 測試結果的限制
 
 - RCS-01 的數值 Jacobian 測試是有限差分近似；解析 determinant 推導仍是主要數學依據。
-- RCS-02 的有限差分辛條件測試是數值檢查；辛性質另有由 canonical kick／drift 組成的解析依據。
-- RCS-03 測試的是 Python 最小參考事件序列，以及 C++ 線性 History 的 Replay／fork 行為；不代表已完成 immutable event store、共享 branch graph、資料庫、磁碟事件日誌或 crash recovery。
-- RCS-04 測試的是 Python 參考程式中兩個已知四維模組的組合，不代表 C++ 已有通用 module contract，也不代表任意維度或第三方模組都能安全組合。
-- RCS-05 測試的是映射函式及最小振盪器，不代表已達到產品級音質或無混疊。
+- RCS-02 的 Python 有限差分辛條件測試是數值檢查；辛性質另有由 canonical kick／symmetric drift 組成的解析依據。C++ 基礎測試目前檢查雙向往返及有限輸入。
+- RCS-03 C++ EventStore 已完成 immutable event graph 的研究核心版本及文字序列化；不代表已完成加密認證、crash-safe filesystem writer、資料庫索引或 schema migration。
+- RCS-04 C++ ModuleChain 目前只接受同維度可逆模組，並檢查已聲明的座標與辛結構相容性；不提供自動證明、動態載入或資訊遺失的跨維度轉換。
+- RCS-05 測試的是映射內點往返、端點／有限精度飽和拒絕及確定性 FM reference oscillator，不代表產品級音質或無混疊。
 - 尚未執行 C++／JUCE、AU、VST3、Logic Pro、Reaktor 的產品整合測試。
 
 ---
@@ -715,29 +715,29 @@ python -m unittest -v
 ## Phase 1 — Mathematical Core Freeze
 
 - 凍結 RCS-01 公式及測試向量。
-- RCS-02 保持獨立分支，完成獨立審查後才決定是否納入產品。
+- RCS-02 已保持獨立定義與 C++ 實作，不取代 RCS-01。
 - 建立跨語言測試向量，供 Python、C++、Visual Lab 及未來 Reaktor 實作共同使用。
 
 ## Phase 2 — C++ Reference Core
 
-- 以 C++17 或更新標準建立純數學核心。
-- 加入單元測試、隨機測試、長序列測試及錯誤輸入測試。
-- 明確記錄 double precision 與跨平台容差。
+- 已建立 C++17 RCS-01／RCS-02 核心與 RCS-03／04／05 研究層。
+- 基礎單元測試與錯誤輸入測試納入 CI。
+- 大規模隨機、長序列、跨平台容差及效能研究歸入延後的數值研究包 2。
 
-## Phase 3 — History & Temporal / Module Engine
+## Phase 3 — History, Temporal, Event & Module Engine
 
-- 已完成 C++ 線性 History、cursor、快照式 Undo/Redo、Replay、前綴 fork 與 checkpoint v1。
-- 已完成 C++ 雙向 TemporalState、邊界索引 ParameterTimeline 與 TemporalEngine。
-- 已完成 ParameterTimeline v1 持久化、seed/boundary 純函數排程器、具 parent ID 與 anchor 的 TemporalBranchGraph v1 持久化，以及任意時間導航與區間重算。
-- 已建立由 C++、Python 與 browser runner 共用的版本化 RCS-01 conformance vectors。
-- 尚待完成 event identity、immutable event log、跨模組 event dispatch、通用 module contract、版本相容及模組專屬參數 schema。
-- 測試長歷史、分支數量、儲存及復原。
+- 已完成 C++ History、cursor Undo/Redo、Replay、fork、checkpoint v1。
+- 已完成雙向 TemporalEngine、ParameterTimeline v1、DeterministicScheduler、TemporalBranchGraph v1、任意時間導航及區間重算。
+- 已完成 RCS-03 EventStore v1：event identity、parent ancestry、immutable append、RED/BLUE、branch checkout/fork、replay 驗證與序列化。
+- 已完成 RCS-04 ModuleContract／ModuleChain 與 RCS-01／RCS-02 adapters。
+- C++、Python、Visual Lab 共用版本化 RCS-01 固定向量。
+- 跨平台長軌跡、效能與大規模儲存壓力測試歸入延後的數值研究包 2。
 
-## Phase 4 — Sound Mapping Prototype
+## Phase 4 — Sound Mapping Research Core
 
-- 確定核心狀態與音樂參數的映射。
-- 建立可替換的 sound engine。
-- 測試取樣率、反混疊、MIDI、automation 及狀態保存。
+- 已完成 RCS-05 sigmoid/logit、tanh/atanh 雙向映射。
+- 已完成確定性 FM reference oscillator 與相位狀態保存。
+- Band-limited synthesis、FM sideband anti-aliasing、多聲部、MIDI、automation 與 real-time scheduling 不屬於目前 reference core；不宣稱已完成。
 
 ## Phase 5 — Dual Product Integration
 
@@ -747,7 +747,7 @@ python -m unittest -v
 
 ## Freeze 條件
 
-只有在公式審查、參考程式測試、C++ 核心測試、跨實作測試及產品整合測試均有對應紀錄後，才可將該版本標示為正式 release。單純通過本文件中的 9 項測試，不足以宣稱產品已完成。
+產品化前研究 freeze 需完成數學解析審查、RCS-03／04／05 架構契約、C++ 核心測試、固定案例跨語言一致性及文件一致性。數值研究包 2 另行慢速完成；產品整合測試則只在產品化階段進行。單純通過單元測試不足以宣稱數學性質或產品品質已全面成立。
 
 ---
 
@@ -755,7 +755,7 @@ python -m unittest -v
 
 **PROTAGONIST 是一套以可逆性為首要條件、可擴展為混合數學模組系統的演化引擎。**
 
-RCS-01 定義原始可逆核心；RCS-02 提供獨立的 canonical symplectic 變體；RCS-03 規範演化歷史與分支；RCS-04 規範可逆模組的組合條件；RCS-05 規範數學狀態通往聲音控制與聲音生成的邊界。後三者的規格不等於通用引擎已完成。
+RCS-01 定義原始可逆核心；RCS-02 提供獨立的 canonical symplectic 變體；RCS-03 規範演化歷史與分支，已有 C++ EventStore v1；RCS-04 規範可逆模組的組合條件，已有 C++ ModuleChain 與 RCS adapters；RCS-05 規範數學狀態通往聲音控制與聲音生成的邊界，已有可逆映射與 FM reference oscillator。它們仍是研究核心，不是產品級資料庫、動態模組平台或音訊引擎。
 
 兩個最終產品——PROTAGONIST Synthesizer Plugin 與 PROTAGONIST Reaktor Ensemble——都必須遵守同一份數學核心規格，但不應把聲音引擎或介面誤認為數學核心本身。
 
@@ -767,4 +767,5 @@ RCS-01 定義原始可逆核心；RCS-02 提供獨立的 canonical symplectic �
 
 - `protagonist_reference.py`：RCS-01 至 RCS-05 的 Python 參考程式／示範；各 episode 的成熟度與測試範圍不同。
 - `test_protagonist.py`：9 項自動測試。
-- `TEST_REPORT.txt`：本次實際執行的測試紀錄。
+- `cpp/TEST_REPORT.txt`：C++ 研究核心整合測試紀錄。
+- `docs/MATHEMATICAL_DERIVATIONS.md`：RCS-01／RCS-02 解析推導。

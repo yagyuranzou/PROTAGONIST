@@ -2,14 +2,19 @@
 
 **Reversible Hybrid Mathematics — Master Specification & Reference Test Suite**
 
-本 repository 保存 PROTAGONIST 的數學規格、Python 參考程式與測試，以及獨立的 C++17 RCS-01 核心、歷史管理、雙向時間引擎、參數時間線持久化、分支圖與跨語言一致性測試。RCS-03 至 RCS-05 的規格／參考示範不代表通用引擎或產品已完成。
+本 repository 保存 PROTAGONIST 的數學規格、Python 參考程式、Visual Lab，以及 C++17 研究核心：RCS-01／RCS-02、雙向時間與歷史系統、RCS-03 EventStore、RCS-04 通用可逆模組組合、RCS-05 控制映射與 FM reference oscillator。產品化之前的數值壓力研究仍獨立延後。
 
 ## 文件
 - [PROTAGONIST 專案簡介（股東與團隊閱讀版）](docs/PROTAGONIST_OVERVIEW_FOR_TEAM.md)
 - [完整數學與系統規格（EPISODE 01–05）](docs/PROTAGONIST_MASTER_SPEC.md)
 - [核心邏輯審查與架構路線圖](docs/CORE_LOGIC_AUDIT_AND_ROADMAP.md)
 - [時間方向與參數時間線模型](docs/TEMPORAL_DIRECTION_MODEL.md)
-- [測試報告](reference/TEST_REPORT.txt)
+- [數學解析推導（RCS-01／RCS-02）](docs/MATHEMATICAL_DERIVATIONS.md)
+- [測試報告](cpp/TEST_REPORT.txt)
+- [RCS-02 辛映射解析證明](cpp/docs/RCS02_CANONICAL_PROOF.md)
+- [RCS-03 Event Store](cpp/docs/RCS03_EVENT_STORE.md)
+- [RCS-04 Module Contract](cpp/docs/RCS04_MODULE_CONTRACT.md)
+- [RCS-05 Sonification](cpp/docs/RCS05_SONIFICATION.md)
 
 ## Reference implementation
 進入 reference 資料夾後執行：python -m unittest -v
@@ -22,7 +27,7 @@
 RCS-01 是原始可逆核心；RCS-02 是獨立的 canonical symplectic 變體，不得與 RCS-01 混為同一公式。
 
 
-## C++17 Mathematical Core (Phase 1–3)
+## C++17 Mathematical Research Core
 
 The first dependency-free C++17 implementation of the original RCS-01 core and its independent test suite is available in [`cpp/`](cpp/README.md).
 
@@ -30,7 +35,7 @@ The first dependency-free C++17 implementation of the original RCS-01 core and i
 - [Source audit](cpp/docs/SOURCE_AUDIT_2026-12-21.md)
 - [C++ test report](cpp/TEST_REPORT.txt)
 
-The C++ mathematical map remains RCS-01. The C++ temporal layer adds bidirectional stepping, versioned parameter-timeline persistence, deterministic scheduling, durable branch-graph serialization, arbitrary-time recomputation and shared conformance tests. It does not implement RCS-02 through RCS-05 as general engines. JUCE, DAW, AU/VST3, and Reaktor integration are intentionally postponed.
+The C++17 research core now includes independent RCS-01 and RCS-02 maps, temporal/history infrastructure, an immutable event store, generic reversible module contracts and composition, concrete RCS adapters, and a reversible state-to-control mapping with a deterministic FM reference oscillator. This is not product integration. The extensive numerical research package remains deliberately deferred. JUCE, DAW, AU/VST3, and Reaktor integration are intentionally postponed.
 
 
 ## C++17 engine

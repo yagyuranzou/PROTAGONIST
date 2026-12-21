@@ -120,36 +120,34 @@ RCS-01 目前有四個參數 K、L、α、β，並不是已經定義成「只用
 
 ## 6. 目前已經完成什麼？
 
-目前的工作集中在數學核心、雙向時間運算、驗證機制與研究工具。
+目前已建立產品化之前的數學與工程研究核心。這不代表數值研究包已完成，也不代表產品整合已開始。
 
-### 數學核心
+### 數學核心與解析推導
 
-- 保留 RCS-01 原始公式作為基準，不為了視覺或產品效果任意改動。
-- 建立獨立的 C++17 實作，不依賴音訊軟體或特定外掛框架。
-- 建立歷史紀錄機制，保存每一步的前後狀態與參數快照。
-- C++ History 支援線性紀錄、游標式 Undo/Redo、Replay、前綴 fork 與 checkpoint。這些是歷史資料管理，不等同於時間逆向運算。
-- C++ TemporalEngine 支援從目前狀態往未來或往過去計算，並依時間邊界自動選取 K、L、α、β 的參數快照。
-- ParameterTimeline 已具備版本化文字持久化；DeterministicScheduler 依 seed 與邊界索引產生參數快照。
-- TemporalBranchGraph 已具備 parent/child 分支、anchor state/time、獨立參數時間線與版本化匯入／匯出。
-- 已完成任意時間導航與正、逆向區間重算。
-- C++、Python、瀏覽器 Visual Lab 共用同一份版本化 RCS-01 conformance vectors。
+- RCS-01：原始四維可逆映射、逆映射、Jacobian 與體積守恆推導。
+- RCS-02：獨立 canonical symplectic 映射、正逆運算，以及勢能 kick／對稱 drift 的解析辛性證明。
+- 數學推導文件補上 RCS-01 單步參數敏感度，以及 RCS-02 參數導數遞推公式。
 
-### 測試與驗證
+### 歷史、時間與事件
 
-- 建立獨立的 C++ 自動測試，並納入 GitHub Actions 持續整合。
-- 測試正向與逆向運算是否能互相還原。
-- 測試歷史紀錄、分支、檢查點與資料一致性。
-- 檢查數學映射的 Jacobian 與行列式等性質。
+- C++ History：線性紀錄、cursor Undo/Redo、Replay、fork 與 checkpoint。
+- TemporalEngine：由當前狀態向未來／過去計算，並依轉移邊界取用參數快照。
+- ParameterTimeline：版本化持久化；DeterministicScheduler：依 seed 與邊界產生參數。
+- TemporalBranchGraph：具 parent/child、anchor 與獨立參數時間線的分支。
+- RCS-03 EventStore：immutable event ID／parent ID、RED／BLUE 事件、共享祖先、分支 cursor checkout、重播驗證及版本化序列化。
 
-### 可視化研究工具
+### 模組與聲音研究層
 
-我們另外建立了一個瀏覽器版的 **RCS-01 Mathematical Lab**：
+- RCS-04 ModuleContract／ModuleChain：狀態維度、座標 schema、獨立參數 schema、正逆函式、逆序組合及辛結構識別。
+- 已建立 RCS-01 與 RCS-02 的具體模組 adapters。
+- RCS-05：sigmoid/logit、tanh/atanh 雙向控制映射，以及具獨立相位累加器的確定性 FM reference oscillator。
 
-https://yagyuranzou.github.io/PROTAGONIST/
+### 測試與可視化
 
-它是研究輔助工具，不是 PROTAGONIST 的產品介面，也不是數學核心本身。它可以把四維狀態投影成不同的二維圖形、顯示座標隨時間的變化、比較正反運算誤差、觀察 Jacobian、測量初始條件與參數敏感度，並匯出實驗資料。
-
-可視化頁目前以 JavaScript 獨立重現 RCS-01，並沒有直接呼叫 C++ 核心。這個界線很重要：圖表協助我們觀察數學，但不能取代核心實作與獨立測試。
+- C++17 新增 RCS-02、EventStore、ModuleChain、adapter、sonification 測試。
+- C++、Python、瀏覽器 Visual Lab 共用版本化 RCS-01 固定測試向量。
+- GitHub Actions 已驗證目前分支的 12 個 CTest targets，以及 Python 參考測試與共用向量。
+- Visual Lab 仍是獨立 JavaScript 實作，不直接呼叫 C++。
 
 ## 7. 目前的數學結果應該如何理解？
 
@@ -163,29 +161,22 @@ RCS-01 由四個簡單的 shear（剪切）轉換組成。每個基本轉換的 
 
 ## 8. 目前還沒有完成什麼？
 
-為了讓團隊對專案進度有正確預期，以下項目目前不應被視為已完成：
+以下工作刻意保留，不能因為基礎單元測試通過就宣稱完成：
 
-- 尚未完成可供一般使用者使用的正式產品。
-- 尚未完成 JUCE、AU、VST3、Logic Pro 或其他 DAW 整合。
-- 尚未完成 Reaktor Ensemble。
-- 尚未證明 RCS-01 具有混沌特性或辛結構。
-- 尚未證明這套系統在所有參數、所有狀態與任意長時間運算下都具有良好的數值穩定性。
-- 瀏覽器研究頁與 C++ 核心目前仍是分開實作，尚未建立直接程式整合。
-- 已完成參數時間線與分支圖的版本化序列化，以及固定案例的跨語言一致性驗證；但尚未完成 immutable event log、事件 ID、跨模組 dispatch、隨機長軌跡跨平台比較或分散式分支合併。
+- 數值研究包 2：長軌跡壓力測試、誤差成長、廣泛參數敏感度實驗、跨平台浮點差異、排程器跨平台一致性、效能與記憶體分析。依專案要求，這部分不趕進度，後續慢慢完成。
+- EventStore 尚未提供加密認證、crash-safe filesystem writer、大型資料庫索引與 schema migration。
+- ModuleChain 尚未提供動態 library loading、跨維度資訊轉換與自動數學證明。
+- RCS-05 FM reference oscillator 尚未具備 band-limited／oversampled 反混疊、多聲部、envelope、MIDI、automation 或即時音訊執行緒。
+- 尚未完成 JUCE、AU、VST3、Logic Pro、其他 DAW 或 Reaktor Ensemble 產品整合。
+- 尚未證明 RCS-01 全域有界、混沌、遍歷性或長期數值穩定；RCS-02 的辛性有解析推導，但其長期數值行為仍需獨立研究。
 
-這些不是專案失敗，而是我們刻意區分「已經實作」、「已經測試」與「仍待研究」的範圍。
+這些項目必須分清楚：研究核心已實作、基礎測試已通過、數值研究尚待進行，以及產品化尚未開始，是四種不同狀態。
 
 ## 9. 接下來的工作方向
 
-目前最合理的工作順序是：
+先完成並驗收本分支的數學與架構整合，修正所有 CI、文件及實作不一致。之後保留數值研究包 2，按可重複的研究計畫慢慢推進，不設定倉促期限。
 
-1. 擴充長軌跡數值壓力測試、誤差成長與參數敏感度分析。
-2. 研究不同平台的浮點差異，並為排程器與共用向量建立更完整的 conformance profile。
-3. 定義通用 module contract、事件 ID 與 immutable event log；不改動 RCS-01 本體。
-4. 釐清各項研究結果後，再評估下一階段的數學模型與實作。
-5. 等核心與研究目標成熟後，再討論合成器、DAW 外掛及 Reaktor 等產品化方向。
-
-RCS-02 是另一個獨立的 canonical symplectic 研究方向，不是 RCS-01 的改名或替代版本。兩者必須分開定義、分開驗證，不應混用公式或測試結論。
+產品化仍然排在所有產品化前研究工作之後。這個階段不做 JUCE 插件，也不做 Reaktor Ensemble。
 
 ## 10. 對公司與團隊的意義
 

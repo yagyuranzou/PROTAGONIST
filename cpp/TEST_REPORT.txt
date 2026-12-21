@@ -1,74 +1,77 @@
-PROTAGONIST C++17 RCS-01 Core — Integrated Test Report
+PROTAGONIST C++17 Mathematical Research Core — Integrated Test Report
 Date: 2026-12-21
-Scope: RCS-01 mathematical core, History/checkpoint, bidirectional temporal engine, timeline persistence, deterministic scheduling, temporal branch graph, arbitrary-time navigation, and shared cross-language conformance.
+Scope: RCS-01 and RCS-02 maps; History/checkpoint; bidirectional temporal engine; ParameterTimeline and TemporalBranchGraph; RCS-03 EventStore; RCS-04 ModuleContract/ModuleChain and RCS adapters; RCS-05 control mapping and FM reference oscillator; shared RCS-01 conformance.
 
-## Implementation inventory
+## C++ implementation inventory
 
-- include/protagonist/rcs01.hpp — RCS-01 forward/inverse map.
-- include/protagonist/history.hpp — linear History, snapshot Undo/Redo, replay and prefix fork.
-- include/protagonist/checkpoint.hpp — History checkpoint v1.
-- include/protagonist/temporal.hpp — bidirectional adjacent-time stepping.
-- include/protagonist/temporal_engine.hpp — boundary-indexed ParameterTimeline and TemporalEngine.
-- include/protagonist/temporal_advanced.hpp — ParameterTimeline v1 serialization, DeterministicScheduler, TemporalBranchGraph v1 serialization, arbitrary-time navigation and interval recomputation.
-- tests/test_shared_conformance.cpp — reads the canonical shared TSV from visual-lab/rcs01_conformance_v1.tsv.
-- reference/test_shared_conformance.py and visual-lab/conformance.html — Python and browser runners for the same vector file.
+- include/protagonist/rcs01.hpp — original RCS-01 forward/inverse map.
+- include/protagonist/rcs02.hpp — independent canonical symplectic RCS-02 forward/inverse map.
+- include/protagonist/history.hpp and checkpoint.hpp — linear History, snapshot Undo/Redo, replay, fork and checkpoint v1.
+- include/protagonist/temporal.hpp, temporal_engine.hpp and temporal_advanced.hpp — bidirectional time traversal, boundary-indexed parameters, scheduler, branch graph, persistence and interval recomputation.
+- include/protagonist/event_store.hpp — RCS-03 immutable event graph, RED/BLUE records, branch cursor checkout, replay verification and serialization v1.
+- include/protagonist/module.hpp and module_adapters.hpp — RCS-04 generic module contract/composition plus RCS-01/RCS-02 adapters.
+- include/protagonist/sonification.hpp — RCS-05 invertible interior state/control mappings and deterministic FM reference oscillator.
 
 ## CTest inventory
 
-Seven CTest targets:
+Twelve CTest targets:
 1. rcs01_core_tests
-2. rcs01_history_tests
-3. rcs01_checkpoint_tests
-4. rcs01_temporal_tests
-5. rcs01_temporal_engine_tests
-6. rcs01_temporal_advanced_tests
-7. rcs01_shared_conformance_tests
+2. rcs02_core_tests
+3. module_contract_tests
+4. sonification_tests
+5. event_store_tests
+6. module_adapter_tests
+7. rcs01_history_tests
+8. rcs01_checkpoint_tests
+9. rcs01_temporal_tests
+10. rcs01_temporal_engine_tests
+11. rcs01_temporal_advanced_tests
+12. rcs01_shared_conformance_tests
 
-The advanced temporal target verifies:
-- ParameterTimeline v1 serialize/deserialize round trip and rejection of unsupported schema/trailing data.
-- DeterministicScheduler purity for repeated seed/boundary lookups.
-- Parent/child branch independence.
-- TemporalBranchGraph v1 serialize/deserialize round trip.
-- Arbitrary-time reverse navigation.
-- Forward and reverse inclusive interval recomputation.
-- Transactional parameter editing: a failed recomputation does not commit a partial branch schedule change.
+The new tests verify:
+- RCS-02 forward/inverse in both directions and finite-input rejection.
+- Generic module parameter schema checks and reverse-order composition.
+- RCS-01/RCS-02 adapters in a composed module chain.
+- RCS-03 event append, immutable ancestry, branch fork, same-root event-graph cursor checkout, including retained futures, RED/BLUE traversal, replay and serialization round trip.
+- RCS-05 sigmoid/logit inverse on open ranges, endpoint rejection and tanh-capable mapping API, plus deterministic finite FM sample generation.
 
-The shared conformance target reads the canonical four-case TSV. It checks the expected forward state and inverse reconstruction for every vector with maximum absolute coordinate error <= 2e-14.
+The existing temporal advanced target verifies ParameterTimeline/TemporalBranchGraph serialization, deterministic scheduler behavior, branch independence, arbitrary-time navigation, forward/reverse interval recomputation, and transactional parameter edits.
 
 ## Python and browser conformance
 
-- Python reference unit tests: 9 tests.
+- Python reference unit tests: 9 tests (existing reference baseline).
 - Shared Python vector runner: 4 fixed RCS-01 vectors.
-- Browser Visual Lab runner: fetches the same TSV from the deployed Visual Lab directory.
-- All three implementations remain independent; shared vectors establish fixed-case conformance, not full behavioral identity over arbitrary trajectories.
+- Browser Visual Lab runner: reads the same canonical TSV served from the Visual Lab directory.
+- Shared vectors establish fixed-case RCS-01 agreement; they do not prove full behavioral identity for arbitrary trajectories or other models.
 
 ## Integrated CI result
 
 GitHub Actions workflow: PROTAGONIST Core Conformance
-Run: #35
-Run ID: 50753971512
-Commit tested: 8eb01c579872ad28d808695e99a8fef425182b13
+Run: #118
+Run ID: 50756476320
+Commit tested: 393158c77feef59c193886e8ea77aa8671bfd13e
 Result:
 - Python reference job: PASS
 - Shared Python conformance vectors: PASS
 - C++ configure: PASS
 - C++ build: PASS
-- CTest: 7/7 PASS
+- CTest: 12/12 PASS
 
-The C++ implementation and tests were unchanged after this tested commit; subsequent commits in the branch updated documentation only.
+This run validates the implementation at the stated commit. Later documentation-only commits do not change the tested C++ sources.
 
-## Numerical and persistence boundaries
+## Analytic status and numerical limits
 
-- The mathematical RCS-01 inverse is exact over real arithmetic; floating-point round trips are tolerance-based, not bitwise exact.
-- Parameter timeline and branch graph formats are versioned deterministic text serialization, not encrypted/authenticated storage or atomic crash-safe filesystem writers.
-- DeterministicScheduler is pure for a fixed seed and boundary in the same implementation/runtime. Cross-platform transcendental results may differ slightly; persist generated snapshots when exact parameter replay is required.
-- The one-million-step recomputation limit is an implementation safety bound, not a mathematical bound.
-- Shared vectors test selected fixed cases; they do not prove global boundedness, chaos, symplecticity, ergodicity or universal long-term numerical stability.
+- RCS-01 is analytically bijective and volume-preserving for finite real inputs; it is not thereby proven symplectic.
+- RCS-02 is analytically symplectic under canonical coordinate order (x,z,y,w), using potential kicks and symmetric coordinate-selective drifts.
+- Floating-point inverse round trips are tolerance-based, not bitwise exact.
+- RCS-03 event records and temporal persistence use deterministic versioned text formats; they are not encrypted/authenticated or crash-safe filesystem databases.
+- RCS-04 property flags are declarations backed by each module's separate proof/tests; the generic contract does not automatically prove arbitrary callbacks.
+- RCS-05 oscillator output is deterministic for fixed runtime, sample rate, controls and initial phases, but is not band-limited and does not guarantee absence of FM sideband aliasing.
+- Numerical research package 2 is intentionally deferred: long-trajectory stress, precision/error growth, broad sensitivity experiments, cross-platform numerical profiles, and performance/memory measurements.
 
 ## Explicitly out of scope
 
-- General immutable event sourcing and cross-module event dispatch.
-- General module contract and schema migration.
-- RCS-02 through RCS-05 as general C++ engines.
-- Audio synthesis, GUI, JUCE, AU/VST3, DAW host integration and Reaktor Ensemble.
+- JUCE, AU/VST3, DAW host integration, GUI and Reaktor Ensemble.
+- Dynamic module library loading, schema migration and distributed event merging.
+- Authenticated storage and crash-safe filesystem replacement.
 - Physical time travel or causal reversal.
