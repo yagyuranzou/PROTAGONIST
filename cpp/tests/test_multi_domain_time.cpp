@@ -25,6 +25,8 @@ int main() {
 
     assert(audio_frame_to_seconds(48000, 48000) == Rational(1));
     assert(native_units_to_seconds(960, 0, Rational(1, 960)) == Rational(1));
+    assert(throws([] { (void)native_units_to_seconds(1, 0, Rational(0)); }));
+    assert(throws([] { (void)native_units_to_seconds(1, 0, Rational(-1, 10)); }));
     assert(audio_frame_to_seconds(96000, 48000, 48000, Rational(3, 2)) == Rational(5, 2));
     assert(throws([] { (void)audio_frame_to_seconds(1, 0); }));
 
@@ -90,10 +92,31 @@ int main() {
             {"audio-A", {Domain::AudioFrame, "other-source", 48000, 48000}, Rational(1), MappingQuality::Exact}
         });
     }));
+    assert(throws([] {
+        validate_synchronization_anchors({
+            {"audio-A", {Domain::AudioFrame, "audio-A", -1, 48000}, Rational(1), MappingQuality::Exact}
+        });
+    }));
+    assert(throws([] {
+        validate_synchronization_anchors({
+            {"midi-A", {Domain::MidiTick, "midi-A", -1, 480}, Rational(1), MappingQuality::Exact}
+        });
+    }));
+    assert(throws([] {
+        validate_synchronization_anchors({
+            {"audio-A", {Domain::AudioFrame, "audio-A", 1, 0}, Rational(1), MappingQuality::Exact}
+        });
+    }));
 
     auto invalid = state;
     invalid.parameter_snapshot_id.clear();
     assert(throws([&] { validate_temporal_state(invalid); }));
+    auto negative_frame = state;
+    negative_frame.native_positions[0].position = -1;
+    assert(throws([&] { validate_temporal_state(negative_frame); }));
+    auto negative_tick = state;
+    negative_tick.native_positions[1].position = -1;
+    assert(throws([&] { validate_temporal_state(negative_tick); }));
 
     std::cout << "Phase 07 multi-domain time tests passed\n";
     return 0;
