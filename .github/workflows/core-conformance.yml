@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Run Python reference tests
-        run: python -m unittest -v
+        run: cd reference && python -m unittest -v
       - name: Run shared RCS-01 vectors
         run: python reference/test_shared_conformance.py
 
