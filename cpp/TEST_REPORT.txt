@@ -35,7 +35,7 @@ The new tests verify:
 - Generic module parameter schema checks and reverse-order composition.
 - RCS-01/RCS-02 adapters in a composed module chain.
 - RCS-03 event append, immutable ancestry, branch fork, same-root event-graph cursor checkout, including retained futures, RED/BLUE traversal, replay and serialization round trip.
-- RCS-05 sigmoid/logit and tanh/atanh inverse on open ranges, endpoint and finite-precision saturation rejection, deterministic FM samples, transactional control updates, and event-driven polyphonic rendering/replay.
+- RCS-05 sigmoid/logit and tanh/atanh inverse on open ranges, endpoint and finite-precision saturation rejection, deterministic FM samples, transactional control updates, and event-driven polyphonic rendering/replay, overlapping voice checks, and block-size independent output.
 
 The existing temporal advanced target verifies ParameterTimeline/TemporalBranchGraph serialization, deterministic scheduler behavior, branch independence, arbitrary-time navigation, forward/reverse interval recomputation, and transactional parameter edits.
 
@@ -49,9 +49,9 @@ The existing temporal advanced target verifies ParameterTimeline/TemporalBranchG
 ## Integrated CI result
 
 GitHub Actions workflow: PROTAGONIST Core Conformance
-Run: #146
-Run ID: 50757412588
-Commit tested: a17afe7802cc8276fab5ef0b0e6c140af6fd9b99
+Run: #150
+Run ID: 50757620086
+Commit tested: 98c9a6cb9731a493467c25a16bfb6cc90ab53682
 Result:
 - Python reference job: PASS
 - Shared Python conformance vectors: PASS
