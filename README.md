@@ -2,7 +2,7 @@
 
 **Reversible Hybrid Mathematics — Master Specification & Reference Test Suite**
 
-本 repository 保存 PROTAGONIST 的數學規格、Python 參考程式、Visual Lab，以及 C++17 研究核心：RCS-01／RCS-02、雙向時間與歷史系統、RCS-03 EventStore、RCS-04 通用可逆模組組合、RCS-05 控制映射與多聲部聲音研究引擎。產品化之前的數值壓力研究仍獨立延後。
+本 repository 保存 PROTAGONIST 的數學規格、Python 參考程式、Visual Lab，以及 C++17 研究核心：RCS-01／RCS-02、雙向時間與歷史系統、RCS-03 EventStore、RCS-04 通用可逆模組組合、RCS-05 控制映射與多聲部聲音研究引擎。產品化之前的數值驗證、後製資料模型及離線調變路由已有第一版實作與測試。
 
 ## 文件
 - [PROTAGONIST 專案簡介（股東與團隊閱讀版）](docs/PROTAGONIST_OVERVIEW_FOR_TEAM.md)
@@ -18,6 +18,7 @@
 - [RCS-05 Polyphonic Audio Engine](cpp/docs/RCS05_AUDIO_ENGINE.md)
 - [Phase 03 Numerical Validation](cpp/docs/PHASE03_NUMERICAL_VALIDATION.md)
 - [Phase 05 Post-Production Architecture](cpp/docs/PHASE05_POST_PRODUCTION_ARCHITECTURE.md)
+- [Phase 06 Offline Modulation Routing](cpp/docs/PHASE06_OFFLINE_MODULATION_ROUTING.md)
 
 ## Reference implementation
 進入 reference 資料夾後執行：python -m unittest -v
@@ -56,3 +57,10 @@ The Visual Lab and canonical shared conformance vectors are deployed from `visua
 ## Pre-product phases 03 and 05
 
 Phase 03 adds deterministic numerical research profiles for RCS-01/RCS-02. Phase 05 defines and tests the offline post-production timeline contract (audio asset/region metadata, automation, MIDI events and non-destructive generated automation). These additions do not implement DAW adapters, audio codecs, real-time modulation or plugin products; see the two phase documents for exact acceptance boundaries.
+
+
+## Pre-product Phases 03 / 05 / 06
+
+- Phase 03: deterministic numerical validation profiles for RCS-01/RCS-02, including finite-difference structure diagnostics, parameter sensitivity comparisons, 2,048-step changing-parameter reverse traversals and scale profiles.
+- Phase 05: offline post-production timeline contract for assets, regions, automation, MIDI events and non-destructive generated artifacts.
+- Phase 06: in-memory offline serial / parallel / hybrid automation routing graph with explicit merge semantics and deterministic validation. It is not a live modulation bus and does not yet provide DAW file adapters.
