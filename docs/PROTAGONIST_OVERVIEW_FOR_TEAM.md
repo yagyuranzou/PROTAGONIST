@@ -140,7 +140,7 @@ RCS-01 目前有四個參數 K、L、α、β，並不是已經定義成「只用
 
 - RCS-04 ModuleContract／ModuleChain：狀態維度、座標 schema、獨立參數 schema、正逆函式、逆序組合及辛結構識別。
 - 已建立 RCS-01 與 RCS-02 的具體模組 adapters。
-- RCS-05：sigmoid/logit、tanh/atanh 雙向控制映射，以及具獨立相位累加器的確定性 FM reference oscillator。
+- RCS-05：sigmoid/logit、tanh/atanh 雙向控制映射、sample-indexed AudioEventLog、ADSR、polyphonic voice allocation、PolyBLEP saw/square，以及 4x oversampling + FIR decimation 的 FM reference sound engine。
 
 ### 測試與可視化
 
@@ -166,7 +166,7 @@ RCS-01 由四個簡單的 shear（剪切）轉換組成。每個基本轉換的 
 - 數值研究包 2：長軌跡壓力測試、誤差成長、廣泛參數敏感度實驗、跨平台浮點差異、排程器跨平台一致性、效能與記憶體分析。依專案要求，這部分不趕進度，後續慢慢完成。
 - EventStore 尚未提供加密認證、crash-safe filesystem writer、大型資料庫索引與 schema migration。
 - ModuleChain 尚未提供動態 library loading、跨維度資訊轉換與自動數學證明。
-- RCS-05 FM reference oscillator 尚未具備 band-limited／oversampled 反混疊、多聲部、envelope、MIDI、automation 或即時音訊執行緒。
+- RCS-05 已有研究級多聲部聲音引擎，但尚未完成完整 MIDI／automation protocol、lock-free real-time callback、preset UI、DAW 整合；有限倍數 oversampling 也不保證所有 FM sideband 完全無 aliasing。
 - 尚未完成 JUCE、AU、VST3、Logic Pro、其他 DAW 或 Reaktor Ensemble 產品整合。
 - 尚未證明 RCS-01 全域有界、混沌、遍歷性或長期數值穩定；RCS-02 的辛性有解析推導，但其長期數值行為仍需獨立研究。
 
