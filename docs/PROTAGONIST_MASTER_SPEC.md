@@ -670,8 +670,6 @@ s[n]=A\sin\left(\phi_c[n]+I\sin(\phi_m[n])\right)
 
 目前 C++ 已實作 `TemporalState` 與 `ParameterTimeline`／`TemporalEngine`：參數快照以整數時間邊界索引保存；往未來讀取邊界 t，往過去讀取邊界 t-1。缺少指定邊界的快照時，運算會拒絕執行且不改變狀態。複製引擎可建立獨立的記憶體實驗副本，但尚未形成具永久 ID、共享祖先及持久化的 branch graph。
 
-目前 C++ 已實作 `TemporalState` 與 `ParameterTimeline`／`TemporalEngine`：參數快照以整數時間邊界索引保存；往未來讀取邊界 t，往過去讀取邊界 t-1。缺少指定邊界的快照時，運算會拒絕執行且不改變狀態。複製引擎可建立獨立的記憶體實驗副本，但尚未形成具永久 ID、共享祖先及持久化的 branch graph。
-
 本 repository 同時提供 Python 參考程式與獨立 C++17 RCS-01 核心。C++ 另有獨立的雙向時間運算與參數時間線管理層。Python 中 RCS-01 至 RCS-05 的參考程式／測試，不代表 C++ 已實作 RCS-02 至 RCS-05；也不是 JUCE、音訊外掛或產品整合。
 
 ---
