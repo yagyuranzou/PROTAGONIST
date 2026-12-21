@@ -12,10 +12,10 @@ RED applies the forward map at the current boundary and advances time by one. BL
 
 ## Persistence
 
-EventStore format v1 stores roots, branch heads, and event records with max_digits10 double serialization. Import rejects malformed counts, missing parents, cross-root ancestry, invalid direction, non-finite values, duplicate IDs, inconsistent event chains, unknown module IDs, and trailing data.
+EventStore format v2 stores roots, branch heads, event records and, for MODULE-CHAIN events, the ordered list of module IDs/versions and each step's complete parameter snapshot. It uses max_digits10 double serialization. The importer remains backward-compatible with the earlier v1 single-module format. Import rejects malformed counts, missing parents, cross-root ancestry, invalid direction, non-finite values, duplicate IDs, inconsistent event chains, unsupported module IDs/versions and trailing data.
 
 ## Limits
 
-Current event execution recognizes RCS-01 and RCS-02. The numeric profile is recorded as metadata; it does not yet select a runtime arithmetic backend. The store is an in-memory append-only graph with deterministic text serialization, not an authenticated database or crash-safe filesystem writer. Large-scale storage indexing and schema migration remain separate concerns.
+Current event execution recognizes RCS-01, RCS-02 and ordered MODULE-CHAIN compositions of those modules. RED applies the chain in declared order; BLUE applies each inverse in reverse order. Each event stores the ordered module IDs/versions and independent parameter snapshots. The numeric profile is recorded as metadata; it does not yet select a runtime arithmetic backend. The store is an in-memory append-only graph with deterministic text serialization, not an authenticated database or crash-safe filesystem writer. Large-scale storage indexing and schema migration remain separate concerns.
 
 See cpp/include/protagonist/event_store.hpp and cpp/tests/test_event_store.cpp.

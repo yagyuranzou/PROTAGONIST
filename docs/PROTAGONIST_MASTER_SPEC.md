@@ -497,7 +497,7 @@ S_0=F_{\Theta_0}^{-1}\circ F_{\Theta_1}^{-1}\circ\cdots\circ F_{\Theta_{N-1}}^{-
 
 實際執行逆向運算時，先套用 \(F_{\Theta_{N-1}}^{-1}\)，最後套用 \(F_{\Theta_0}^{-1}\)。
 
-**狀態：**C++ EventStore v1 已提供 event ID、parent event ID、root ID、module ID/version、完整參數快照、RED/BLUE、時間邊界、輸入／輸出狀態與 numeric profile。支援 immutable append、共享祖先 fork、replay 驗證及版本化序列化。History cursor Undo/Redo 仍是另一套操作。尚未涵蓋加密認證、crash-safe filesystem writer、schema migration 與大型資料庫索引。
+**狀態：**C++ EventStore v2 已提供 event ID、parent event ID、root ID、module ID/version、完整參數快照、RED/BLUE、時間邊界、輸入／輸出狀態與 numeric profile。支援 immutable append、共享祖先 fork、branch cursor、replay 驗證及版本化序列化；MODULE-CHAIN 事件會保存模組順序、各模組版本與獨立參數快照，RED 正序執行、BLUE 逆序執行，並保留 v1 單模組格式匯入相容性。History cursor Undo/Redo 仍是另一套操作。尚未涵蓋加密認證、crash-safe filesystem writer、schema migration 與大型資料庫索引。
 
 ---
 

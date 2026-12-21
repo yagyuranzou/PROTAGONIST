@@ -146,7 +146,7 @@ The intended dependency direction is:
 | Shared conformance vectors | Implemented | Versioned TSV consumed by C++, Python and browser runner |
 | Visual Lab | RCS-01 Mathematical Lab + RCS-02/RCS-05 Research Lab + shared-vector runner | Independent JavaScript calculations; RCS-02 analytic sensitivity and RCS-05 control/FM preview; shared TSV currently validates RCS-01 only |
 | RCS-02 | Analytic derivation, Python reference and independent C++17 map | Separate canonical symplectic model with its own inverse and basic tests |
-| RCS-03 EventStore | C++ v1 implemented | Immutable event IDs/ancestry, RED/BLUE records, branch cursor, replay validation and serialization |
+| RCS-03 EventStore | C++ v2 implemented | Immutable event IDs/ancestry, RED/BLUE records, branch cursor, replay validation, ordered RCS-01/RCS-02 composite dispatch and v1 import compatibility |
 | RCS-04 ModuleChain | C++ contract/composition implemented | Dynamic state/parameter vectors, coordinate schemas, inverse order and RCS adapters; no dynamic loader or schema migration |
 | RCS-05 Sonification | C++ mapping and polyphonic audio research engine implemented | Bidirectional mappings, sample-indexed event log, ADSR, polyphony, PolyBLEP and 4x oversampling/FIR; residual aliasing and real-time product integration remain open |
 | JUCE / AU / VST3 / DAW / Reaktor | Not implemented in this phase | Product integration deferred |

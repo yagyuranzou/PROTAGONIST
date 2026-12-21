@@ -8,7 +8,7 @@ Scope: RCS-01 and RCS-02 maps; History/checkpoint; bidirectional temporal engine
 - include/protagonist/rcs02.hpp — independent canonical symplectic RCS-02 forward/inverse map.
 - include/protagonist/history.hpp and checkpoint.hpp — linear History, snapshot Undo/Redo, replay, fork and checkpoint v1.
 - include/protagonist/temporal.hpp, temporal_engine.hpp and temporal_advanced.hpp — bidirectional time traversal, boundary-indexed parameters, scheduler, branch graph, persistence and interval recomputation.
-- include/protagonist/event_store.hpp — RCS-03 immutable event graph, RED/BLUE records, branch cursor checkout, replay verification and serialization v1.
+- include/protagonist/event_store.hpp — RCS-03 immutable event graph v2, RED/BLUE records, branch cursor checkout, replay verification, ordered RCS-01/RCS-02 module-chain dispatch and v1 import compatibility.
 - include/protagonist/module.hpp and module_adapters.hpp — RCS-04 generic module contract/composition plus RCS-01/RCS-02 adapters.
 - include/protagonist/sonification.hpp — RCS-05 invertible interior state/control mappings and deterministic FM reference oscillator.
 - include/protagonist/audio_engine.hpp — sample-indexed AudioEventLog, ADSR, polyphonic voice allocation, PolyBLEP waveforms, 4x oversampling and FIR decimation.
@@ -49,9 +49,9 @@ The existing temporal advanced target verifies ParameterTimeline/TemporalBranchG
 ## Integrated CI result
 
 GitHub Actions workflow: PROTAGONIST Core Conformance
-Run: #156
-Run ID: 50757830684
-Commit tested: c798118c73c059d77183666f13722dc42c6e6236
+Run: #179
+Run ID: 50758917230
+Commit tested: 7eaceb9bbf84ccf3b8c13554c4af7b2cf64fe873
 Result:
 - Python reference job: PASS
 - Shared Python conformance vectors: PASS
