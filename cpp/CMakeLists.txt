@@ -28,7 +28,7 @@ target_link_libraries(test_temporal_advanced PRIVATE protagonist_rcs01)
 
 add_executable(test_shared_conformance tests/test_shared_conformance.cpp)
 target_link_libraries(test_shared_conformance PRIVATE protagonist_rcs01)
-target_compile_definitions(test_shared_conformance PRIVATE PROTAGONIST_VECTOR_FILE=\"${CMAKE_CURRENT_SOURCE_DIR}/../reference/rcs01_conformance_v1.tsv\")
+target_compile_definitions(test_shared_conformance PRIVATE PROTAGONIST_VECTOR_FILE=\"${CMAKE_CURRENT_SOURCE_DIR}/../visual-lab/rcs01_conformance_v1.tsv\")
 
 if(MSVC)
     target_compile_options(test_rcs01 PRIVATE /W4 /permissive-)
