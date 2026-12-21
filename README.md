@@ -8,6 +8,7 @@
 - [PROTAGONIST 專案簡介（股東與團隊閱讀版）](docs/PROTAGONIST_OVERVIEW_FOR_TEAM.md)
 - [完整數學與系統規格（EPISODE 01–05）](docs/PROTAGONIST_MASTER_SPEC.md)
 - [核心邏輯審查與架構路線圖](docs/CORE_LOGIC_AUDIT_AND_ROADMAP.md)
+- [時間方向模型：正向與逆向運算](docs/TEMPORAL_DIRECTION_MODEL.md)
 - [測試報告](reference/TEST_REPORT.txt)
 
 ## Reference implementation
