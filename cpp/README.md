@@ -10,7 +10,7 @@ This directory contains the dependency-free C++17 research implementation of RCS
 - `forward()` runs A → B → C → D.
 - `inverse()` runs D⁻¹ → C⁻¹ → B⁻¹ → A⁻¹.
 - State and parameters use `double` and are checked for finite values.
-- No state clamping, normalization, audio processing, GUI, JUCE, DAW, or Reaktor dependency.
+- No state clamping or normalization. The RCS-05 reference oscillator is isolated in its own layer; no GUI, JUCE, DAW, or Reaktor dependency.
 - `History` stores a full parameter snapshot plus before/after states for every transition.
 - History supports apply, cursor-based undo/redo using recorded state snapshots, deterministic replay through any cursor, fork-at-current-cursor, reset, and truncation of the abandoned future when applying after undo.
 - Mathematical inverse calculations remain separate from history cursor navigation and are tested in the core test suite.
@@ -22,7 +22,10 @@ This directory contains the dependency-free C++17 research implementation of RCS
 - Forks are independent copies. A fork copies the prefix through its current cursor and does not consume or mutate the parent's redo future.
 - The independent history tests cover seeded randomized sequences, 400-step undo/redo, and mid-cursor fork behavior.
 - Temporal tests cover direction changes, changing parameter snapshots, boundary lookup, missing-boundary failure, deterministic scheduling, timeline/branch persistence, branch independence and interval recomputation.
-- Shared RCS-01 conformance vectors are consumed by C++, Python and the browser runner. RCS-02 has its own C++ implementation and basic unit tests; the deferred numerical research package will expand multi-runtime and long-trajectory profiles.\n- RCS-03 EventStore provides immutable event records, event ancestry, RED/BLUE execution, branch forks, replay verification and versioned text serialization.\n- RCS-04 ModuleContract and ModuleChain provide dimension/coordinate/parameter schemas, forward/inverse composition and concrete RCS-01/RCS-02 adapters.\n- RCS-05 provides invertible interior sigmoid/tanh mappings and a deterministic reference FM oscillator. It is not anti-aliased or product-ready.
+- Shared RCS-01 conformance vectors are consumed by C++, Python and the browser runner. RCS-02 has its own C++ implementation and basic unit tests; the deferred numerical research package will expand multi-runtime and long-trajectory profiles.
+- RCS-03 EventStore provides immutable event records, event ancestry, RED/BLUE execution, branch forks, replay verification and versioned text serialization.
+- RCS-04 ModuleContract and ModuleChain provide dimension/coordinate/parameter schemas, forward/inverse composition and concrete RCS-01/RCS-02 adapters.
+- RCS-05 provides invertible interior sigmoid/tanh mappings and a deterministic reference FM oscillator. It is not band-limited, alias-free, or product-ready.
 
 ## Build and test
 
@@ -38,6 +41,11 @@ Or run the test executables directly:
 
 ```sh
 ./build/test_rcs01
+./build/test_rcs02
+./build/test_event_store
+./build/test_module
+./build/test_module_adapters
+./build/test_sonification
 ./build/test_history
 ./build/test_checkpoint
 ./build/test_temporal
@@ -46,6 +54,6 @@ Or run the test executables directly:
 ./build/test_shared_conformance
 ```
 
-See `docs/CHECKPOINT_FORMAT.md`, `docs/TEMPORAL_ADVANCED_FORMAT.md` and `../docs/TEMPORAL_DIRECTION_MODEL.md` for the persistence and temporal contracts. See `docs/SOURCE_AUDIT_2026-12-21.md` for the baseline source audit and `TEST_REPORT.txt` for the test record.
+See `docs/CHECKPOINT_FORMAT.md`, `docs/TEMPORAL_ADVANCED_FORMAT.md`, `docs/RCS02_CANONICAL_PROOF.md`, `docs/RCS03_EVENT_STORE.md`, `docs/RCS04_MODULE_CONTRACT.md`, `docs/RCS05_SONIFICATION.md`, and `../docs/TEMPORAL_DIRECTION_MODEL.md` for the mathematical and persistence contracts. See `docs/SOURCE_AUDIT_2026-12-21.md` for the baseline source audit and `TEST_REPORT.txt` for the test record.
 
 GitHub Actions publishes the Visual Lab from `visual-lab/` after the Pages site is enabled; C++ core, RCS-02, event store, module contract/adapters, sonification, history/checkpoint, temporal and shared-vector tests run in GitHub Actions alongside Python reference tests.
