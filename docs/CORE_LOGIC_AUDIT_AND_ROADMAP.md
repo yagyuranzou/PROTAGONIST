@@ -272,12 +272,11 @@ Only after Gates A–E should the project define a product-facing control archit
 
 ## 8. Immediate next actions
 
-1. Add shared RCS-01 conformance vectors for Python, C++ and Visual Lab.
-2. Design a module contract that supports module-specific parameters without changing RCS-01.
-3. Specify replay-by-recomputation separately from cursor navigation.
-4. Expand numerical stress tests and parameter-sensitivity validation.
-5. Implement a boundary-indexed parameter timeline and connect it to bidirectional temporal stepping.
-6. Add shared conformance vectors across Python, C++ and Visual Lab.
-7. Update the master specification so every claim identifies its implementation layer and validation status.
+1. Add versioned shared RCS-01 conformance vectors for Python, C++ and Visual Lab.
+2. Specify persistence for the boundary-indexed parameter timeline, including time origin, sparse boundaries, schema version and validation.
+3. Design deterministic parameter schedulers that can reproduce a boundary snapshot without hidden mutable state.
+4. Specify durable temporal branches, parent/child relationships and the rules for editing a past parameter boundary.
+5. Define arbitrary-time navigation and interval recomputation semantics.
+6. Expand long-trajectory numerical stress tests and parameter-sensitivity validation.
 
 **Project principle:** preserve the mathematical object; make every surrounding system explainable; add complexity only after its contract can be tested.
