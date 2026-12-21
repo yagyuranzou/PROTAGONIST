@@ -11,8 +11,8 @@ void test_undo_redo_snapshot() {
  const protagonist::Params p1{0.12,-0.08,0.3,-0.2}, p2{-0.05,0.07,-0.1,0.4};
  h.apply(p1); const auto after_one=h.state(); h.apply(p2); const auto after_two=h.state();
  require(h.size()==2&&h.cursor()==2,"two records should be committed"); h.undo();
- require(protagonist::max_abs_error(h.state(),after_one)<1e-12,"undo snapshot restoration"); h.redo();
- require(protagonist::max_abs_error(h.state(),after_two)<1e-12,"redo snapshot restoration");
+ require(protagonist::max_abs_error(h.state(),after_one)==0.0,"undo must restore the exact recorded before-state"); h.redo();
+ require(protagonist::max_abs_error(h.state(),after_two)==0.0,"redo must restore the exact recorded after-state");
 }
 void test_fork_is_independent() {
  protagonist::History parent(protagonist::State{0.01,0.02,-0.03,0.04});
