@@ -302,10 +302,12 @@ V_A(q)=K\cos(u)
 因為：
 
 \[
-\nabla V_A=(-K\sin u,-\alpha K\sin u)^T
+
+abla V_A=(-K\sin u,-\alpha K\sin u)^T
 \]
 
-採用 \(p'=p-\nabla V_A\)，得到：
+採用 \(p'=p-
+abla V_A\)，得到：
 
 \[
 \begin{aligned}
@@ -352,7 +354,8 @@ V_C(q)=L\cos(v)
 其梯度：
 
 \[
-\nabla V_C=(-\beta L\sin v,-L\sin v)^T
+
+abla V_C=(-\beta L\sin v,-L\sin v)^T
 \]
 
 正向：
@@ -531,7 +534,8 @@ F^{-1}=F_1^{-1}\circ F_2^{-1}
 
 ## 4.4 維度規則
 
-有限維實向量空間 \(\mathbb R^m\) 與 \(\mathbb R^n\) 在 \(m\ne n\) 時不存在雙射。因此不能把一個任意的可逆 \(\mathbb R^6\to\mathbb R^4\) 壓縮映射當作無損可逆轉換。
+有限維實向量空間 \(\mathbb R^m\) 與 \(\mathbb R^n\) 在 \(m
+e n\) 時不存在雙射。因此不能把一個任意的可逆 \(\mathbb R^6\to\mathbb R^4\) 壓縮映射當作無損可逆轉換。
 
 若模組需要不同維度，必須採取以下其中一種架構：
 
@@ -662,7 +666,11 @@ s[n]=A\sin\left(\phi_c[n]+I\sin(\phi_m[n])\right)
 
 ## 6.2 C++ 核心與時間參數引擎
 
-正式 C++ 核心應採純函式或明確的 state object，避免隱藏的全域狀態。每個映射都應提供 forward、inverse、參數驗證及測試。數學核心與音訊 callback 之間應有清楚的執行緒與資料同步規則。\n\n目前 C++ 已實作 \\`TemporalState\\` 與 \\`ParameterTimeline\\`／\\`TemporalEngine\\`：參數快照以整數時間邊界索引保存；往未來讀取邊界 t，往過去讀取邊界 t-1。缺少指定邊界的快照時，運算會拒絕執行且不改變狀態。複製引擎可建立獨立的記憶體實驗副本，但尚未形成具永久 ID、共享祖先及持久化的 branch graph。
+正式 C++ 核心應採純函式或明確的 state object，避免隱藏的全域狀態。每個映射都應提供 forward、inverse、參數驗證及測試。數學核心與音訊 callback 之間應有清楚的執行緒與資料同步規則。
+
+目前 C++ 已實作 `TemporalState` 與 `ParameterTimeline`／`TemporalEngine`：參數快照以整數時間邊界索引保存；往未來讀取邊界 t，往過去讀取邊界 t-1。缺少指定邊界的快照時，運算會拒絕執行且不改變狀態。複製引擎可建立獨立的記憶體實驗副本，但尚未形成具永久 ID、共享祖先及持久化的 branch graph。
+
+目前 C++ 已實作 `TemporalState` 與 `ParameterTimeline`／`TemporalEngine`：參數快照以整數時間邊界索引保存；往未來讀取邊界 t，往過去讀取邊界 t-1。缺少指定邊界的快照時，運算會拒絕執行且不改變狀態。複製引擎可建立獨立的記憶體實驗副本，但尚未形成具永久 ID、共享祖先及持久化的 branch graph。
 
 本 repository 同時提供 Python 參考程式與獨立 C++17 RCS-01 核心。C++ 另有獨立的雙向時間運算與參數時間線管理層。Python 中 RCS-01 至 RCS-05 的參考程式／測試，不代表 C++ 已實作 RCS-02 至 RCS-05；也不是 JUCE、音訊外掛或產品整合。
 
@@ -685,7 +693,7 @@ python -m unittest -v
 | RCS-02 round trip | 5,000 組隨機狀態，forward → inverse | 最大座標誤差小於 \(2\times10^{-12}\) |
 | RCS-02 symplectic | canonical ordering 下有限差分檢查 \(M^TJM=J\) | 最大元素誤差小於 \(2\times10^{-5}\) |
 | RCS-03 replay/fork | Python 最小事件序列與 fork 範例；C++ 線性 History 的 Replay／前綴 fork | 只驗證已列出的參考案例；不代表完整事件圖或持久化 branch graph |
-| RCS-04 composition | RCS-01 與 RCS-02 組合後逆序還原 | 最大座標誤差小於 \(2\times10^{-12}\) |
+| RCS-04 composition | Python 參考程式中 RCS-01 與 RCS-02 的已知四維組合案例 | 最大座標誤差小於 \(2\times10^{-12}\)；不代表通用模組載入器 |
 | RCS-05 mapping | Sigmoid → Logit | 測試範圍內往返誤差符合測試精度 |
 | RCS-05 endpoints | 對映端點交給 Logit | 正確拒絕，避免無限值 |
 | RCS-05 oscillator | 兩個相同設定的振盪器各輸出 4,096 samples | 序列一致、數值有限、振幅不超出設定上限 |
@@ -715,10 +723,12 @@ python -m unittest -v
 - 加入單元測試、隨機測試、長序列測試及錯誤輸入測試。
 - 明確記錄 double precision 與跨平台容差。
 
-## Phase 3 — History & Module Engine
+## Phase 3 — History & Temporal / Module Engine
 
-- 完成 event identity、immutable log、branch graph、cursor、checkpoint、replay。
-- 完成 module contract、版本相容及參數 schema。
+- 已完成 C++ 線性 History、cursor、快照式 Undo/Redo、Replay、前綴 fork 與 checkpoint v1。
+- 已完成 C++ 雙向 TemporalState、邊界索引 ParameterTimeline 與 TemporalEngine。
+- 尚待完成 event identity、immutable event log、共享 branch graph、參數時間線持久化及錯誤復原。
+- 尚待完成通用 module contract、版本相容及模組專屬參數 schema。
 - 測試長歷史、分支數量、儲存及復原。
 
 ## Phase 4 — Sound Mapping Prototype
