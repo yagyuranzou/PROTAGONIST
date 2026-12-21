@@ -671,7 +671,7 @@ s[n]=A\sin\left(\phi_c[n]+I\sin(\phi_m[n])\right)
 
 正式 C++ 核心應採純函式或明確的 state object，避免隱藏的全域狀態。每個映射都應提供 forward、inverse、參數驗證及測試。數學核心與音訊 callback 之間應有清楚的執行緒與資料同步規則。
 
-C++17 研究核心現已包含 RCS-01 與獨立 RCS-02、History／Checkpoint、TemporalEngine／ParameterTimeline、DeterministicScheduler、TemporalBranchGraph、RCS-03 EventStore v1、RCS-04 ModuleContract／ModuleChain 與 RCS-01／RCS-02 adapters，以及 RCS-05 雙向控制映射與 FM reference oscillator。跨語言共用向量目前只涵蓋 RCS-01 固定案例；RCS-02、事件、模組及聲音層各有獨立 C++ 基礎測試。
+C++17 研究核心現已包含 RCS-01 與獨立 RCS-02、History／Checkpoint、TemporalEngine／ParameterTimeline、DeterministicScheduler、TemporalBranchGraph、RCS-03 EventStore v1、RCS-04 ModuleContract／ModuleChain 與 RCS-01／RCS-02 adapters，以及 RCS-05 雙向控制映射、sample-indexed AudioEventLog、ADSR、多聲部 voice allocation、PolyBLEP waveform 與 4x oversampling/FIR reference sound engine。跨語言共用向量目前只涵蓋 RCS-01 固定案例；其他研究層各有獨立 C++ 測試。
 
 本 repository 提供 Python 參考程式、C++17 數學與架構研究核心，以及獨立的 JavaScript Visual Lab。C++ 的 RCS-01 至 RCS-05 實作仍屬研究級 reference engine，不代表 JUCE、AU/VST3、DAW 或 Reaktor 產品整合。
 
@@ -685,7 +685,7 @@ C++17 研究核心現已包含 RCS-01 與獨立 RCS-02、History／Checkpoint、
 python -m unittest -v
 ```
 
-Python 參考測試的歷史基線為 **9 tests passed**。新增 C++ RCS-02、EventStore、ModuleChain、RCS adapters 與 Sonification 測試後，必須以本分支 GitHub Actions 的實際結果更新整合報告；不得把尚未執行的測試寫成通過。數值研究包 2 仍延後，不因基本單元測試通過而視為完成。
+Python 參考測試維持 **9 tests passed**；C++ 研究核心另由 GitHub Actions 執行獨立 CTest suite。最新整合結果與實際 commit 請以 `cpp/TEST_REPORT.txt` 及該文件所連結的 CI run 為準。數值研究包 2 仍延後，不因基本單元測試通過而視為完成。
 
 | 測試項目 | 方法 | 通過標準 |
 |---|---|---|
