@@ -24,6 +24,7 @@ int main() {
     assert(throws([] { (void)(Rational(std::numeric_limits<std::int64_t>::max()) + Rational(1)); }));
 
     assert(audio_frame_to_seconds(48000, 48000) == Rational(1));
+    assert(native_units_to_seconds(960, 0, Rational(1, 960)) == Rational(1));
     assert(audio_frame_to_seconds(96000, 48000, 48000, Rational(3, 2)) == Rational(5, 2));
     assert(throws([] { (void)audio_frame_to_seconds(1, 0); }));
 
@@ -75,6 +76,20 @@ int main() {
     state.native_positions.push_back({Domain::AudioFrame, "audio-A", 72000, 48000});
     state.native_positions.push_back({Domain::MidiTick, "midi-A", 960, 480});
     validate_temporal_state(state);
+    validate_synchronization_anchors({
+        {"audio-A", {Domain::AudioFrame, "audio-A", 48000, 48000}, Rational(1), MappingQuality::Exact},
+        {"midi-A", {Domain::MidiTick, "midi-A", 960, 480}, Rational(1), MappingQuality::Exact}
+    });
+    assert(throws([] {
+        validate_synchronization_anchors({
+            {"audio-A", {Domain::AudioFrame, "audio-A", 48000, 48000}, Rational(1), MappingQuality::Quantized}
+        }, true);
+    }));
+    assert(throws([] {
+        validate_synchronization_anchors({
+            {"audio-A", {Domain::AudioFrame, "other-source", 48000, 48000}, Rational(1), MappingQuality::Exact}
+        });
+    }));
 
     auto invalid = state;
     invalid.parameter_snapshot_id.clear();
