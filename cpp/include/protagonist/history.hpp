@@ -49,7 +49,8 @@ public:
     const State& undo() {
         if (!can_undo()) throw std::out_of_range("history has no transition to undo");
         const Record& entry = records_[cursor_ - 1];
-        state_ = inverse(state_, entry.params);
+        // Timeline undo restores the recorded snapshot. Numerical inversion is tested separately.
+        state_ = entry.before;
         --cursor_;
         return state_;
     }
@@ -57,7 +58,8 @@ public:
     const State& redo() {
         if (!can_redo()) throw std::out_of_range("history has no transition to redo");
         const Record& entry = records_[cursor_];
-        state_ = forward(state_, entry.params);
+        // Timeline redo restores the recorded snapshot; replay recomputation is a separate operation.
+        state_ = entry.after;
         ++cursor_;
         return state_;
     }
