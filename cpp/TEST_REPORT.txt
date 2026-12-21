@@ -1,0 +1,31 @@
+PROTAGONIST C++17 RCS-01 Core — Test Report
+Date: 2026-12-21
+Scope: Phase 1 source audit, Phase 2 C++17 core, Phase 3 independent tests
+
+Implementation:
+- Header-only core: include/protagonist/rcs01.hpp
+- CMake target: test_rcs01
+- Core coordinate order: (x, y, z, w)
+- No external test framework or runtime dependency.
+
+Test groups: 6 passed
+1. 5,000 random forward -> inverse round trips (max coordinate error < 2e-12).
+2. 3,000 random inverse -> forward round trips (max coordinate error < 2e-12).
+3. Finite-difference Jacobian determinant at 3 states (error from 1 < 2e-5).
+4. 600-step trajectory with changing per-step parameter snapshots; reverse snapshot order (max coordinate error < 1e-9).
+5. Reject non-finite state and parameter inputs.
+6. 10,000-step finite trajectory using the declared test parameter profile.
+
+Build verification:
+- GNU C++ 14.2.0, C++17, Release: PASS
+- CMake 3.31.6, CTest: 1/1 target passed
+- AddressSanitizer + UndefinedBehaviorSanitizer, Debug: PASS
+
+Observed executable output:
+PASS: 6 test groups
+
+Interpretation / limits:
+- Round-trip tests establish numerical reconstruction within the listed tolerances for tested samples, not bitwise exact reversibility.
+- The Jacobian determinant is a finite-difference numerical check; the analytical shear determinant proof remains the mathematical basis.
+- Parameter-history reversal depends on retaining and applying the complete per-step parameter snapshots in reverse chronological order.
+- This report covers the C++ RCS-01 core only. It does not claim C++ implementations of RCS-02 through RCS-05, persistent history/branch engine, audio behavior, JUCE, AU/VST3, DAW, or Reaktor integration.
