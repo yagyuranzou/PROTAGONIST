@@ -120,29 +120,81 @@ public:
     }
     std::size_t size() const noexcept { return branches_.size(); }
 
-    State state_at(const std::string& id, std::int64_t target_time) const {
+    std::vector<State> recompute_interval(const std::string& id, std::int64_t from_time,
+                                         std::int64_t to_time) const {
         const auto& branch=at(id);
         State s=branch.anchor_state;
         std::int64_t t=branch.anchor_time;
-        while(t<target_time) {
-            s=forward(s,branch.parameters.at(t));
-            if(t==std::numeric_limits<std::int64_t>::max()) throw std::overflow_error("time overflow");
-            ++t;
-        }
-        while(t>target_time) {
-            if(t==std::numeric_limits<std::int64_t>::min()) throw std::overflow_error("time underflow");
-            s=inverse(s,branch.parameters.at(t-1));
-            --t;
-        }
-        return s;
+        std::vector<State> result;
+        const auto distance = from_time > to_time ?
+            static_cast<std::uint64_t>(from_time) - static_cast<std::uint64_t>(to_time) :
+            static_cast<std::uint64_t>(to_time) - static_cast<std::uint64_t>(from_time);
+        if (distance > 1000000ULL) throw std::length_error("recompute interval exceeds one million steps");
+        while(t<from_time) { s=forward(s,branch.parameters.at(t)); ++t; }
+        while(t>from_time) { s=inverse(s,branch.parameters.at(t-1)); --t; }
+        result.push_back(s);
+        while(t<to_time) { s=forward(s,branch.parameters.at(t)); ++t; result.push_back(s); }
+        while(t>to_time) { s=inverse(s,branch.parameters.at(t-1)); --t; result.push_back(s); }
+        return result;
     }
 
-    void set_parameter_and_recompute(const std::string& id, std::int64_t boundary,
-                                     const Params& params, std::int64_t target_time) {
+    State state_at(const std::string& id, std::int64_t target_time) const {
+        const auto& branch=at(id);
+        return recompute_interval(id,branch.anchor_time,target_time).back();
+    }
+
+    State set_parameter_and_recompute(const std::string& id, std::int64_t boundary,
+                                      const Params& params, std::int64_t target_time) {
         auto& branch=at(id);
         branch.parameters.set(boundary,params);
-        // Recompute is explicit and returns no cached future state: callers ask state_at().
-        (void)target_time;
+        return state_at(id,target_time);
+    }
+
+    std::string serialize() const {
+        std::ostringstream out;
+        out << "PROTAGONIST_TEMPORAL_BRANCH_GRAPH\n1\n" << branches_.size() << '\n'
+            << std::setprecision(std::numeric_limits<double>::max_digits10);
+        for (const auto& item : branches_) {
+            const auto& b=item.second;
+            out << std::quoted(b.id) << ' ' << std::quoted(b.parent_id) << ' ' << b.anchor_time;
+            for (double v : b.anchor_state) out << ' ' << v;
+            out << ' ' << b.parameters.size() << '\n';
+            for (const auto& entry : b.parameters.entries()) {
+                const auto& p=entry.second;
+                out << entry.first << ' ' << p.K << ' ' << p.L << ' ' << p.alpha << ' ' << p.beta << '\n';
+            }
+        }
+        return out.str();
+    }
+
+    static TemporalBranchGraph deserialize(const std::string& data) {
+        std::istringstream in(data);
+        std::string magic; int version=0; std::size_t count=0;
+        if (!(in>>magic) || magic!="PROTAGONIST_TEMPORAL_BRANCH_GRAPH") throw std::runtime_error("invalid branch graph magic");
+        if (!(in>>version) || version!=1) throw std::runtime_error("unsupported branch graph version");
+        if (!(in>>count) || count>100000U) throw std::runtime_error("invalid branch graph count");
+        TemporalBranchGraph graph;
+        for(std::size_t i=0;i<count;++i) {
+            std::string id,parent; std::int64_t time{}; State state{}; std::size_t n=0;
+            if (!(in>>std::quoted(id)>>std::quoted(parent)>>time>>state[0]>>state[1]>>state[2]>>state[3]>>n) || n>1000000U)
+                throw std::runtime_error("malformed branch graph record");
+            validate(state);
+            ParameterTimeline timeline;
+            for(std::size_t j=0;j<n;++j) {
+                std::int64_t boundary{}; Params p{};
+                if(!(in>>boundary>>p.K>>p.L>>p.alpha>>p.beta)) throw std::runtime_error("truncated branch parameter data");
+                if(timeline.contains(boundary)) throw std::runtime_error("duplicate branch parameter boundary");
+                timeline.set(boundary,p);
+            }
+            if(parent.empty()) graph.create_root(id,state,time,std::move(timeline));
+            else {
+                (void)graph.at(parent);
+                graph.fork(id,parent,state,time);
+                graph.at(id).parameters=std::move(timeline);
+            }
+        }
+        std::string trailing; if(in>>trailing) throw std::runtime_error("unexpected trailing branch graph data");
+        return graph;
     }
 private:
     std::map<std::string,TemporalBranch> branches_;
