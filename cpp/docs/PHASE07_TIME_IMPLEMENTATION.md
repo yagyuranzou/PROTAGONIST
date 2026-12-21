@@ -1,6 +1,6 @@
 # Phase 07 — Time Model Implementation
 
-**Status:** First C++17 implementation of exact time primitives and deterministic contract tests. File-format adapters remain separate work.
+**Status:** C++17 exact time primitives, PPQ SMF format 0/1 adapter, and a generic exact native Automation time adapter are implemented with deterministic tests. Vendor/DAW file-format adapters remain separate work.
 
 ## Implemented
 
@@ -13,6 +13,7 @@ Source: `cpp/include/protagonist/multi_domain_time.hpp`
 - Phase 05 compatibility: `to_timeline_ticks` reports Exact or Quantized, preserves the exact canonical time, records the selected rounding mode and signed quantization error, and can reject any non-exact conversion.
 - Temporal State descriptor: stable document/time-origin/branch/module identity, exact canonical time, parameter snapshot identity, native source positions, mapping quality and parent provenance.
 - Synchronization anchors: source identity validation and optional exact-only synchronization requirement; native Audio frame / MIDI tick nonnegative constraints and required sample-rate/PPQ validation.
+- Generic native Automation adapter (`multi_domain_adapters.hpp`): import native points to exact canonical seconds using explicit source origin, seconds-per-unit ratio and document placement; export supports exact-only or explicit quantization with per-point error records, and rejects point collapse/reordering.
 - MIDI SMF format 0/1 reader and serializer: PPQ division, delta-time VLQ, channel events, running-status expansion, Meta events and SysEx payload retention. A selected track's tempo Meta events can be extracted in source order; cross-track same-tick order is not guessed. Serialization writes explicit statuses and canonical delta times.
 
 ## Numeric contract
@@ -41,13 +42,13 @@ Every source keeps its own Native Position. Synchronization anchors provide a ma
 - SMF parsing of running-status events and parse → serialize → parse preservation of event ticks and bytes; tempo Meta extraction and invalid-tempo rejection;
 - Temporal State identity and parameter-snapshot requirements.
 
-CTest target: `phase07_multi_domain_time_tests`.
+`cpp/tests/test_multi_domain_adapters.cpp` covers exact import/export, quantization error, non-finite values, invalid interpolation and collapse prevention.\n\nCTest targets: `phase07_multi_domain_time_tests`, `phase07_midi_smf_tests`, and `phase07_multi_domain_adapters_tests`.
 
 ## Not yet implemented
 
 - Broader SMF interoperability profiles (SMPTE division, format 2, malformed/noncanonical VLQ tolerance and application-specific extensions); format 0/1 PPQ events are implemented, but it is not yet a DAW-specific MIDI import/export integration.
 - DAW tempo-map and meter-map import/export.
-- Automation format adapters and source-specific interpolation codecs.
+- DAW/vendor Automation file-format adapters and source-specific interpolation codecs (the generic time conversion contract is implemented).
 - Audio codecs, resampling, file I/O and DAW region adapters.
 - Persisted document schema, migration and crash-safe database.
 - JUCE/AU/VST3/Reaktor integration.
