@@ -248,7 +248,7 @@ H_N=(\Theta_0,\Theta_1,\ldots,\Theta_{N-1})
 - 設定數值誤差容差、長序列測試及 checkpoint。
 - 區分逆算重建與直接從歷史 checkpoint 還原。後者是 history-based restoration，不是浮點逆算精確性的證明。
 
-**狀態：**公式與可逆性／體積守恆解析成立；本套件已通過隨機往返及數值 Jacobian 測試。尚未進行產品整合測試。
+**狀態：**公式、可逆性與體積守恆解析成立。Python 參考測試及 C++17 RCS-01 測試均涵蓋數值往返；Python Visual Lab 另有數值 Jacobian 檢查。這些不是產品整合測試。
 
 ---
 
@@ -433,7 +433,7 @@ A* 與 C* 是由 scalar potential 產生的 momentum kick；B 與 D 是 canonica
 M^TJM=J
 \]
 
-**狀態：**公式由勢能梯度推導；本套件已通過隨機往返與有限差分辛條件測試。數值 Jacobian 測試受有限差分步長及浮點誤差影響，不能替代形式證明。RCS-02 仍是獨立版本。
+**狀態：**公式由勢能梯度推導；Python 參考測試涵蓋隨機往返與有限差分辛條件檢查。數值 Jacobian 測試受有限差分步長及浮點誤差影響，不能替代形式證明。RCS-02 尚未納入 C++ 核心，仍是獨立版本。
 
 ---
 
