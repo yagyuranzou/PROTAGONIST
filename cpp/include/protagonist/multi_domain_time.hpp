@@ -137,6 +137,8 @@ struct MappingRecord {
     MappingQuality quality{MappingQuality::Unsupported};
     Domain source_domain{Domain::DocumentSeconds};
     std::string source_id;
+    std::int64_t source_position{};
+    std::uint32_t source_rate_or_ppq{};
     Rational exact_document_seconds{};
     std::int64_t quantized_tick{};
     Rational quantization_error{};
@@ -150,6 +152,14 @@ struct NativePosition {
     std::int64_t position{};
     std::uint32_t rate_or_ppq{};
 };
+
+inline Rational native_units_to_seconds(std::int64_t position,
+                                        std::int64_t source_origin,
+                                        Rational seconds_per_unit,
+                                        Rational document_placement = Rational{}) {
+    const auto relative = Rational::checked_sub(position, source_origin);
+    return document_placement + Rational(relative, 1) * seconds_per_unit;
+}
 
 inline Rational audio_frame_to_seconds(std::int64_t frame,
                                        std::uint32_t sample_rate,
@@ -279,6 +289,21 @@ struct SynchronizationAnchor {
     Rational document_time{};
     MappingQuality quality{MappingQuality::Unsupported};
 };
+
+inline void validate_synchronization_anchors(
+    const std::vector<SynchronizationAnchor>& anchors,
+    bool require_exact = true) {
+    if (anchors.empty()) throw std::invalid_argument("synchronization set requires at least one anchor");
+    for (const auto& anchor : anchors) {
+        if (anchor.source_id.empty() || anchor.native_position.source_id.empty() ||
+            anchor.source_id != anchor.native_position.source_id)
+            throw std::invalid_argument("synchronization anchor source identity mismatch");
+        if (anchor.quality == MappingQuality::Unsupported)
+            throw std::invalid_argument("unsupported source time cannot be synchronized");
+        if (require_exact && anchor.quality != MappingQuality::Exact)
+            throw std::invalid_argument("exact synchronization requested for non-exact mapping");
+    }
+}
 
 inline void validate_temporal_state(const TemporalStateDescriptor& state) {
     if (state.state_id.empty() || state.document_id.empty() || state.time_origin_id.empty() ||
