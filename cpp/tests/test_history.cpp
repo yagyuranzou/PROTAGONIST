@@ -1,119 +1,95 @@
 #include "protagonist/history.hpp"
-
 #include <cmath>
 #include <iostream>
+#include <random>
 #include <stdexcept>
 #include <string>
-
 namespace {
-void require(bool condition, const std::string& message) {
-    if (!condition) throw std::runtime_error(message);
-}
-
+void require(bool condition, const std::string& message) { if (!condition) throw std::runtime_error(message); }
 void test_undo_redo_snapshot() {
-    const protagonist::State initial{0.1, -0.2, 0.3, -0.4};
-    protagonist::History history(initial);
-    const protagonist::Params p1{0.12, -0.08, 0.3, -0.2};
-    const protagonist::Params p2{-0.05, 0.07, -0.1, 0.4};
-    history.apply(p1);
-    const auto after_one = history.state();
-    history.apply(p2);
-    const auto after_two = history.state();
-
-    require(history.size() == 2 && history.cursor() == 2, "two records should be committed");
-    history.undo();
-    require(protagonist::max_abs_error(history.state(), after_one) < 1e-12,
-            "undo must restore prior state using stored parameter snapshot");
-    history.redo();
-    require(protagonist::max_abs_error(history.state(), after_two) < 1e-12,
-            "redo must reproduce state using stored parameter snapshot");
+ const protagonist::State initial{0.1,-0.2,0.3,-0.4}; protagonist::History h(initial);
+ const protagonist::Params p1{0.12,-0.08,0.3,-0.2}, p2{-0.05,0.07,-0.1,0.4};
+ h.apply(p1); const auto after_one=h.state(); h.apply(p2); const auto after_two=h.state();
+ require(h.size()==2&&h.cursor()==2,"two records should be committed"); h.undo();
+ require(protagonist::max_abs_error(h.state(),after_one)<1e-12,"undo snapshot restoration"); h.redo();
+ require(protagonist::max_abs_error(h.state(),after_two)<1e-12,"redo snapshot restoration");
 }
-
 void test_fork_is_independent() {
-    const protagonist::State initial{0.01, 0.02, -0.03, 0.04};
-    protagonist::History parent(initial);
-    parent.apply(protagonist::Params{0.1, 0.2, 0.3, 0.4});
-    parent.apply(protagonist::Params{-0.1, 0.05, 0.2, -0.3});
-    const auto fork_state = parent.state();
-    protagonist::History child = parent.fork();
-
-    child.apply(protagonist::Params{0.02, -0.04, 0.1, 0.2});
-    require(parent.size() == 2 && parent.cursor() == 2,
-            "child append must not mutate parent history");
-    require(protagonist::max_abs_error(child.state(), fork_state) > 1e-8,
-            "child should evolve independently after fork");
+ protagonist::History parent(protagonist::State{0.01,0.02,-0.03,0.04});
+ parent.apply(protagonist::Params{0.1,0.2,0.3,0.4}); parent.apply(protagonist::Params{-0.1,0.05,0.2,-0.3});
+ auto child=parent.fork(); const auto fork_state=parent.state(); child.apply(protagonist::Params{0.02,-0.04,0.1,0.2});
+ require(parent.size()==2&&parent.cursor()==2,"child append mutates parent");
+ require(protagonist::max_abs_error(child.state(),fork_state)>1e-8,"child should evolve independently");
 }
-
 void test_append_after_undo_discards_future() {
-    protagonist::History history(protagonist::State{0.0, 0.0, 0.0, 0.0});
-    history.apply(protagonist::Params{0.1, 0.1, 0.1, 0.1});
-    history.apply(protagonist::Params{0.2, 0.2, 0.2, 0.2});
-    history.undo();
-    history.apply(protagonist::Params{-0.3, 0.1, -0.2, 0.3});
-    require(history.size() == 2 && history.cursor() == 2 && !history.can_redo(),
-            "new append after undo should replace abandoned future");
+ protagonist::History h(protagonist::State{}); h.apply(protagonist::Params{0.1,0.1,0.1,0.1});
+ h.apply(protagonist::Params{0.2,0.2,0.2,0.2}); h.undo(); h.apply(protagonist::Params{-0.3,0.1,-0.2,0.3});
+ require(h.size()==2&&h.cursor()==2&&!h.can_redo(),"append after undo should replace future");
 }
-
 void test_bounds_and_reset() {
-    protagonist::History history(protagonist::State{});
-    bool undo_rejected = false;
-    bool record_rejected = false;
-    try { history.undo(); } catch (const std::out_of_range&) { undo_rejected = true; }
-    try { (void)history.record(0); } catch (const std::out_of_range&) { record_rejected = true; }
-    require(undo_rejected && record_rejected, "invalid history access should throw");
-
-    const protagonist::State replacement{1.0, 2.0, 3.0, 4.0};
-    history.apply(protagonist::Params{});
-    history.reset(replacement);
-    require(history.size() == 0 && history.cursor() == 0 &&
-            protagonist::max_abs_error(history.state(), replacement) == 0.0,
-            "reset should clear records and install validated state");
+ protagonist::History h(protagonist::State{}); bool undo_bad=false, record_bad=false;
+ try {h.undo();} catch(const std::out_of_range&) {undo_bad=true;}
+ try {(void)h.record(0);} catch(const std::out_of_range&) {record_bad=true;}
+ require(undo_bad&&record_bad,"invalid history access must throw");
+ const protagonist::State replacement{1,2,3,4}; h.apply(protagonist::Params{}); h.reset(replacement);
+ require(h.size()==0&&h.cursor()==0&&protagonist::max_abs_error(h.state(),replacement)==0,"reset failed");
 }
-
-void test_long_snapshot_reversal_and_replay() {
-    const protagonist::State initial{0.001, -0.002, 0.003, -0.004};
-    protagonist::History history(initial);
-    protagonist::State expected = initial;
-
-    for (int i = 0; i < 400; ++i) {
-        const double t = static_cast<double>(i);
-        const protagonist::Params p{
-            0.004 * std::sin(t * 0.11),
-            0.003 * std::cos(t * 0.09),
-            0.15 * std::sin(t * 0.03),
-            0.12 * std::cos(t * 0.05)
-        };
-        expected = protagonist::forward(expected, p);
-        history.apply(p);
+void test_fork_at_mid_cursor() {
+    protagonist::History parent(protagonist::State{0.02, -0.01, 0.03, -0.02});
+    const protagonist::Params a{0.02, -0.03, 0.1, -0.2};
+    const protagonist::Params b{-0.04, 0.01, -0.15, 0.12};
+    const protagonist::Params c{0.01, 0.02, 0.07, 0.09};
+    parent.apply(a); parent.apply(b); parent.apply(c);
+    const auto parent_end = parent.state();
+    parent.undo();
+    const auto fork_point = parent.state();
+    protagonist::History child = parent.fork();
+    require(child.cursor() == 2 && child.size() == 2 && !child.can_redo(),
+            "fork should copy only the current prefix, not parent's future");
+    require(parent.can_redo(), "fork must not erase parent's redo future");
+    child.apply(protagonist::Params{0.05, -0.02, 0.2, -0.1});
+    require(protagonist::max_abs_error(child.state(), fork_point) > 1e-8,
+            "child should branch from the exact fork point");
+    parent.redo();
+    require(protagonist::max_abs_error(parent.state(), parent_end) < 1e-12,
+            "parent redo future must remain intact after fork");
+}
+void test_seeded_random_histories() {
+    std::mt19937_64 rng(991827);
+    std::uniform_real_distribution<double> state_dist(-0.02, 0.02);
+    std::uniform_real_distribution<double> small_param(-0.025, 0.025);
+    std::uniform_real_distribution<double> phase_dist(-0.4, 0.4);
+    for (int trial = 0; trial < 24; ++trial) {
+        const protagonist::State initial{state_dist(rng), state_dist(rng), state_dist(rng), state_dist(rng)};
+        protagonist::History history(initial);
+        protagonist::State expected = initial;
+        for (int step = 0; step < 120; ++step) {
+            const protagonist::Params p{small_param(rng), small_param(rng), phase_dist(rng), phase_dist(rng)};
+            expected = protagonist::forward(expected, p);
+            history.apply(p);
+            require(protagonist::max_abs_error(history.state(), expected) < 1e-12,
+                    "seeded randomized history forward state mismatch");
+        }
+        for (int step = 0; step < 120; ++step) history.undo();
+        require(protagonist::max_abs_error(history.state(), initial) < 2e-8,
+                "seeded randomized history undo reconstruction exceeds tolerance");
+        for (int step = 0; step < 120; ++step) history.redo();
         require(protagonist::max_abs_error(history.state(), expected) < 1e-12,
-                "history state should match sequential RCS-01 evaluation");
-        const auto& entry = history.record(static_cast<std::size_t>(i));
-        require(protagonist::max_abs_error(entry.after, expected) < 1e-12,
-                "record should retain the computed after-state");
-    }
-
-    const protagonist::State final_state = history.state();
-    for (int i = 0; i < 400; ++i) history.undo();
-    require(protagonist::max_abs_error(history.state(), initial) < 1e-9,
-            "400-step undo should reconstruct initial state within tolerance");
-
-    for (int i = 0; i < 400; ++i) history.redo();
-    require(protagonist::max_abs_error(history.state(), final_state) < 1e-12,
-            "400-step redo should reconstruct final state within tolerance");
-}
-}
-
-int main() {
-    try {
-        test_undo_redo_snapshot();
-        test_fork_is_independent();
-        test_append_after_undo_discards_future();
-        test_bounds_and_reset();
-        test_long_snapshot_reversal_and_replay();
-        std::cout << "PASS: 5 history test groups\n";
-        return 0;
-    } catch (const std::exception& error) {
-        std::cerr << "FAIL: " << error.what() << '\n';
-        return 1;
+                "seeded randomized history redo reconstruction mismatch");
     }
 }
+void test_long_snapshot_reversal_and_replay() {
+ const protagonist::State initial{0.001,-0.002,0.003,-0.004}; protagonist::History h(initial); auto expected=initial;
+ for(int i=0;i<400;++i) { const double t=static_cast<double>(i);
+  const protagonist::Params p{0.004*std::sin(t*0.11),0.003*std::cos(t*0.09),0.15*std::sin(t*0.03),0.12*std::cos(t*0.05)};
+  expected=protagonist::forward(expected,p); h.apply(p);
+  require(protagonist::max_abs_error(h.state(),expected)<1e-12,"history differs from sequential evaluation");
+  require(protagonist::max_abs_error(h.record(static_cast<std::size_t>(i)).after,expected)<1e-12,"record after-state mismatch");
+ }
+ const auto final_state=h.state(); for(int i=0;i<400;++i) h.undo();
+ require(protagonist::max_abs_error(h.state(),initial)<1e-9,"400-step undo initial reconstruction");
+ for(int i=0;i<400;++i) h.redo();
+ require(protagonist::max_abs_error(h.state(),final_state)<1e-12,"400-step redo final reconstruction");
+}
+}
+int main(){try{test_undo_redo_snapshot();test_fork_is_independent();test_append_after_undo_discards_future();test_bounds_and_reset();test_fork_at_mid_cursor();test_seeded_random_histories();test_long_snapshot_reversal_and_replay();std::cout<<"PASS: 7 history test groups\n";return 0;}catch(const std::exception&e){std::cerr<<"FAIL: "<<e.what()<<'\n';return 1;}}
