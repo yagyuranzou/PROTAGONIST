@@ -155,7 +155,7 @@ These operations need different contracts:
 - **History undo:** move the timeline cursor to a previously recorded state. Each record already stores its before-state, so cursor undo can restore that snapshot exactly within the stored representation.
 - **Replay:** recompute from the root using recorded events and compare against saved snapshots within a declared tolerance.
 
-The current C++ History undo calls the numerical inverse even though each record stores a before-state. This mixes timeline navigation with numerical inversion. Before expanding History to other modules, separate these responsibilities and test them independently. The inverse equations remain independently tested in the mathematical core.
+The C++ History implementation has now been corrected: undo and redo navigate using the stored before/after snapshots, while numerical inverse remains a separate mathematical-core operation. This avoids accumulating floating-point inverse drift during timeline navigation. Replay-by-recomputation is still a separate capability to design and test.
 
 ### G2 — Linear history versus event graph
 
@@ -268,10 +268,10 @@ Only after Gates A–E should the project define a product-facing control archit
 
 ## 8. Immediate next actions
 
-1. Fix source hygiene issues and add explicit mathematical contract tests.
-2. Separate History cursor navigation from numerical inverse operations.
-3. Add shared RCS-01 conformance vectors for Python, C++ and Visual Lab.
-4. Design a module contract that supports module-specific parameters without changing RCS-01.
+1. Add shared RCS-01 conformance vectors for Python, C++ and Visual Lab.
+2. Design a module contract that supports module-specific parameters without changing RCS-01.
+3. Specify replay-by-recomputation separately from cursor navigation.
+4. Expand numerical stress tests and parameter-sensitivity validation.
 5. Update the master specification so every claim identifies its implementation layer and validation status.
 
 **Project principle:** preserve the mathematical object; make every surrounding system explainable; add complexity only after its contract can be tested.
