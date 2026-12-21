@@ -36,6 +36,21 @@ int main() {
         assert(roundtrip.tracks[0][i].bytes == parsed.tracks[0][i].bytes);
     }
 
+    const std::vector<Event> tempo_track = {
+        {0, 0, {0xff,0x51,0x03,0x07,0xa1,0x20}},
+        {480, 1, {0xff,0x51,0x03,0x0f,0x42,0x40}}
+    };
+    const auto tempos = extract_tempo_events(tempo_track);
+    assert(tempos.size() == 2);
+    assert(tempos[0].tick == 0 && tempos[0].microseconds_per_quarter == 500000);
+    assert(tempos[1].tick == 480 && tempos[1].microseconds_per_quarter == 1000000);
+    assert(throws([] {
+        (void)extract_tempo_events(std::vector<Event>{{0,0,{0xff,0x51,0x02,0x01,0x02}}});
+    }));
+    assert(throws([] {
+        (void)extract_tempo_events(std::vector<Event>{{0,0,{0xff,0x51,0x03,0x00,0x00,0x00}}});
+    }));
+
     assert(throws([] { (void)parse_smf({}); }));
     auto smpte = fixture;
     smpte[12] = 0xe7; smpte[13] = 0x28;
