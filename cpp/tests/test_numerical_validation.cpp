@@ -153,8 +153,10 @@ void test_scale_profiles(){
  for(double scale:{1e-6,1.0,1e3,1e6}){
   const State s{0.31*scale,-0.27*scale,0.42*scale,-0.19*scale};
   const State r=protagonist::inverse(protagonist::forward(s,p),p);
-  const double e=max_error(s,r),tol=5e-10*(1.0+scale);
+  const State r2=protagonist::rcs02_inverse(protagonist::rcs02_forward(s,p),p);
+  const double e=max_error(s,r),e2=max_error(s,r2),tol=5e-10*(1.0+scale);
   require(std::isfinite(e)&&e<tol,"RCS-01 scale profile exceeded relative/absolute tolerance");
+  require(std::isfinite(e2)&&e2<tol,"RCS-02 scale profile exceeded relative/absolute tolerance");
  }
 }
 }
