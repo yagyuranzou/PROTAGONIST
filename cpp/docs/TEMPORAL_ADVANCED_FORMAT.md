@@ -44,9 +44,9 @@ The graph is an in-memory API with explicit text import/export; it does not yet 
 
 state_at(branch_id, target_time) reconstructs a state from that branch's anchor. It walks forward using the parameter snapshot at boundary t or backward using the snapshot at boundary t-1. Missing snapshots fail explicitly. The implementation does not substitute a neighboring snapshot.
 
-recompute_interval(branch_id, from_time, to_time) first computes the state at from_time from the anchor, then returns every state from from_time through to_time inclusive. The direction may be forward or backward. The current safety limit is one million transitions per requested interval. Recalculation is deterministic for a fixed anchor, schedule, implementation and floating-point environment; it is not bitwise equivalent to loading previously stored intermediate states.
+recompute_interval(branch_id, from_time, to_time) first computes the state at from_time from the anchor, then returns every state from from_time through to_time inclusive. The direction may be forward or backward. The current safety limit is one million total transitions from the branch anchor through the requested interval. Recalculation is deterministic for a fixed anchor, schedule, implementation and floating-point environment; it is not bitwise equivalent to loading previously stored intermediate states.
 
-Changing a past boundary parameter changes the recomputed trajectory from that boundary onward. The graph keeps the previous branch intact when a separate child branch is used. Do not edit a historical parameter and continue to treat old downstream states as valid.
+Changing a past boundary parameter changes the recomputed trajectory from that boundary onward. The graph keeps the previous branch intact when a separate child branch is used. A child fork validates that its anchor matches the parent trajectory at the selected time. Editing a boundary earlier than the branch anchor is rejected; create a new branch from an earlier known state instead. Failed recomputation does not commit a partial schedule edit. Do not edit a historical parameter and continue to treat old downstream states as valid.
 
 ## 5. Shared cross-language conformance vectors
 
