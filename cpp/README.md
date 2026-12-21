@@ -21,7 +21,8 @@ This directory contains a dependency-free C++17 implementation of the original P
 - Versioned checkpoint import/export preserves the full timeline, cursor, redo future, and parameter snapshots; import validates the complete transition chain before returning a restored history.
 - Forks are independent copies. A fork copies the prefix through its current cursor and does not consume or mutate the parent's redo future.
 - The independent history tests cover seeded randomized sequences, 400-step undo/redo, and mid-cursor fork behavior.
-- Temporal tests cover direction changes, changing parameter snapshots, boundary lookup, missing-boundary failure, deterministic scheduling, timeline/branch persistence, branch independence and interval recomputation.\n- Shared RCS-01 conformance vectors are consumed by C++, Python and the browser runner.
+- Temporal tests cover direction changes, changing parameter snapshots, boundary lookup, missing-boundary failure, deterministic scheduling, timeline/branch persistence, branch independence and interval recomputation.
+- Shared RCS-01 conformance vectors are consumed by C++, Python and the browser runner.
 
 ## Build and test
 
