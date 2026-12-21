@@ -2,13 +2,13 @@
 
 **Reversible Hybrid Mathematics — Master Specification & Reference Test Suite**
 
-本 repository 保存 PROTAGONIST 的數學規格母文件、RCS-01 至 RCS-05 Python 參考實作，以及可重現的自動測試。
+本 repository 保存 PROTAGONIST 的數學規格、Python 參考程式與測試，以及獨立的 C++17 RCS-01 核心、歷史管理和雙向時間參數引擎。RCS-03 至 RCS-05 的規格／參考示範不代表通用引擎或產品已完成。
 
 ## 文件
 - [PROTAGONIST 專案簡介（股東與團隊閱讀版）](docs/PROTAGONIST_OVERVIEW_FOR_TEAM.md)
 - [完整數學與系統規格（EPISODE 01–05）](docs/PROTAGONIST_MASTER_SPEC.md)
 - [核心邏輯審查與架構路線圖](docs/CORE_LOGIC_AUDIT_AND_ROADMAP.md)
-- [時間方向模型：正向與逆向運算](docs/TEMPORAL_DIRECTION_MODEL.md)
+- [時間方向與參數時間線模型](docs/TEMPORAL_DIRECTION_MODEL.md)
 - [測試報告](reference/TEST_REPORT.txt)
 
 ## Reference implementation
@@ -30,13 +30,13 @@ The first dependency-free C++17 implementation of the original RCS-01 core and i
 - [Source audit](cpp/docs/SOURCE_AUDIT_2026-12-21.md)
 - [C++ test report](cpp/TEST_REPORT.txt)
 
-This increment covers RCS-01 only. RCS-02 through RCS-05 remain separate reference-spec layers; JUCE, DAW, AU/VST3, and Reaktor integration are intentionally postponed.
+The C++ mathematical map remains RCS-01. The C++ temporal layer adds bidirectional stepping and an in-memory boundary-indexed parameter timeline; it does not implement RCS-02 through RCS-05 as general engines. JUCE, DAW, AU/VST3, and Reaktor integration are intentionally postponed.
 
 
 ## C++17 engine
 
 - [C++ core and build instructions](cpp/README.md)
-- [RCS-01 checkpoint format and validation](cpp/docs/CHECKPOINT_FORMAT.md)
+- [RCS-01 checkpoint format and validation](cpp/docs/CHECKPOINT_FORMAT.md)\n- [Bidirectional temporal and parameter timeline specification](docs/TEMPORAL_DIRECTION_MODEL.md)
 - [Standalone Visual Lab](https://yagyuranzou.github.io/PROTAGONIST/)
 
 The Visual Lab is deployed from `visual-lab/` through GitHub Actions. Its checkpoint JSON is a browser-session format and is intentionally distinct from the C++ History Engine checkpoint.
