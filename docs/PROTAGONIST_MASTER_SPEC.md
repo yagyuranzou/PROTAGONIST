@@ -767,4 +767,5 @@ RCS-01 定義原始可逆核心；RCS-02 提供獨立的 canonical symplectic �
 
 - `protagonist_reference.py`：RCS-01 至 RCS-05 的 Python 參考程式／示範；各 episode 的成熟度與測試範圍不同。
 - `test_protagonist.py`：9 項自動測試。
-- `cpp/TEST_REPORT.txt`：C++ 研究核心整合測試紀錄。\n- `docs/MATHEMATICAL_DERIVATIONS.md`：RCS-01／RCS-02 解析推導。
+- `cpp/TEST_REPORT.txt`：C++ 研究核心整合測試紀錄。
+- `docs/MATHEMATICAL_DERIVATIONS.md`：RCS-01／RCS-02 解析推導。
