@@ -1,6 +1,7 @@
 #pragma once
 #include "protagonist/rcs01.hpp"
 #include "protagonist/rcs02.hpp"
+#include <algorithm>
 #include <cstdint>
 #include <iomanip>
 #include <limits>
