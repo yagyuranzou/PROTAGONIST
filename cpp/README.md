@@ -42,6 +42,8 @@ Or run the test executables directly:
 ./build/test_checkpoint
 ./build/test_temporal
 ./build/test_temporal_engine
+./build/test_temporal_advanced
+./build/test_shared_conformance
 ```
 
 See `docs/CHECKPOINT_FORMAT.md`, `docs/TEMPORAL_ADVANCED_FORMAT.md` and `../docs/TEMPORAL_DIRECTION_MODEL.md` for the persistence and temporal contracts. See `docs/SOURCE_AUDIT_2026-12-21.md` for the baseline source audit and `TEST_REPORT.txt` for the test record.
