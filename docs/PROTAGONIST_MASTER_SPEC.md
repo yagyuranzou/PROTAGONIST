@@ -1,0 +1,766 @@
+# PROTAGONIST — MASTER MATHEMATICAL & SYSTEM SPECIFICATION
+
+**EPISODE 01–05｜繁體中文版｜Technical Review Release**  
+**版本：Draft v2.1 — Reference Implementation Tested**  
+**日期：2026-12-21**
+
+> 本文件是 PROTAGONIST 的數學與系統規格母文件。RCS-01 是原始基準模型；RCS-02 是獨立的辛映射變體，不得取代或混寫 RCS-01。RCS-03–05 定義歷史、模組組合與聲音映射架構。
+
+---
+
+## 0. 專案定義與規格原則
+
+PROTAGONIST 的核心不是某一種音色、效果器或合成器架構，而是一套可逆、可組合、可追蹤的數學演化系統。聲音是這套系統的一種應用方式，不是算法本體的定義。
+
+**核心原則：Reversibility First. Complexity Follows.**
+
+最終產品方向為「一套數學核心規格，兩個獨立產品實作」：
+
+1. **PROTAGONIST Synthesizer Plugin**：可在 DAW 中使用的獨立合成器插件，預期支援 AU／VST3、MIDI、狀態保存及聲音生成。
+2. **PROTAGONIST Reaktor Ensemble**：在 Native Instruments Reaktor 中實作同一套數學規則，提供可探索的模組化聲音環境。
+
+兩個產品共享數學規格與測試案例，但可以使用不同的聲音引擎和介面。C++ 參考實作是跨產品的行為基準，不代表插件或 Reaktor 版本已經完成。
+
+### 0.1 驗證標記
+
+本文件使用以下狀態，不可混用：
+
+- **Analytically established**：由公式或數學性質推導成立。
+- **Numerically tested**：已用數值方法測試，結果及容差有記錄。
+- **Reference implementation tested**：參考程式已實際執行測試。
+- **Product integration tested**：已在實際 DAW、插件格式或 Reaktor 環境測試。
+- **Proposed / not yet implemented**：設計提案，尚未完成程式實作或測試。
+
+「公式可逆」不等於「浮點程式 bitwise 完全可逆」；「參考程式通過」也不等於「產品整合通過」。
+
+---
+
+# EPISODE 01 — RCS-01: REVERSIBLE CORE SYSTEM
+
+## 1.1 狀態空間
+
+RCS-01 的狀態向量定義為：
+
+\[
+S_n = (x_n,y_n,z_n,w_n)^T \in \mathbb{R}^4
+\]
+
+四個變數共同構成系統狀態。它們不是音訊左右聲道，也不預先代表頻率、振幅或其他音樂參數。
+
+參數向量：
+
+\[
+\Theta_n=(K_n,L_n,\alpha_n,\beta_n)
+\]
+
+其中：
+
+- \(K\)：第一個非線性剪切變換的強度。
+- \(L\)：第二個非線性剪切變換的強度。
+- \(\alpha\)：第一組狀態耦合係數。
+- \(\beta\)：第二組狀態耦合係數。
+
+單次演化中，參數可視為固定；若參數隨步數改變，必須記錄每一步實際使用的完整參數快照。
+
+## 1.2 四個基本變換
+
+RCS-01 由四個可逆 shear（剪切映射）組成。
+
+### A — Nonlinear Y-Shear
+
+正向：
+
+\[
+y'=y+K\sin(x+\alpha z)
+\]
+
+其他座標保持不變。逆向：
+
+\[
+y=y'-K\sin(x+\alpha z)
+\]
+
+### B — Linear X-Shear
+
+正向：
+
+\[
+x'=x+y
+\]
+
+其他座標保持不變。逆向：
+
+\[
+x=x'-y
+\]
+
+### C — Nonlinear W-Shear
+
+正向：
+
+\[
+w'=w+L\sin(z+\beta x)
+\]
+
+其他座標保持不變。逆向：
+
+\[
+w=w'-L\sin(z+\beta x)
+\]
+
+### D — Linear Z-Shear
+
+正向：
+
+\[
+z'=z+w
+\]
+
+其他座標保持不變。逆向：
+
+\[
+z=z'-w
+\]
+
+## 1.3 正向映射
+
+定義：
+
+\[
+F_{\Theta}=D\circ C\circ B\circ A
+\]
+
+因此實際執行順序是 **A → B → C → D**。以中間狀態明確表示：
+
+\[
+\begin{aligned}
+y_A &= y_n+K\sin(x_n+\alpha z_n)\\
+x_B &= x_n+y_A\\
+w_C &= w_n+L\sin(z_n+\beta x_B)\\
+z_D &= z_n+w_C
+\end{aligned}
+\]
+
+最終狀態：
+
+\[
+S_{n+1}=(x_B,y_A,z_D,w_C)^T
+\]
+
+## 1.4 逆向映射
+
+\[
+F_{\Theta}^{-1}=A^{-1}\circ B^{-1}\circ C^{-1}\circ D^{-1}
+\]
+
+實際執行順序必須是 **D⁻¹ → C⁻¹ → B⁻¹ → A⁻¹**：
+
+\[
+\begin{aligned}
+z_n &= z_{n+1}-w_{n+1}\\
+w_n &= w_{n+1}-L\sin(z_n+\beta x_{n+1})\\
+x_n &= x_{n+1}-y_{n+1}\\
+y_n &= y_{n+1}-K\sin(x_n+\alpha z_n)
+\end{aligned}
+\]
+
+重要：C⁻¹ 必須使用還原後的 \(z_n\)；A⁻¹ 必須使用還原後的 \(x_n,z_n\)。不可任意更改逆向次序。
+
+## 1.5 可逆性
+
+每一個 shear 都只改變一個座標，且該座標可以由其他未改變座標及輸出值唯一還原。因此每一個基本映射都是雙射，其複合映射亦為雙射：
+
+\[
+F_{\Theta}^{-1}(F_{\Theta}(S))=S
+\]
+
+\[
+F_{\Theta}(F_{\Theta}^{-1}(S'))=S'
+\]
+
+這是數學上的可逆性，不代表浮點運算能在所有情況下逐 bit 還原。
+
+## 1.6 Jacobian 與體積守恆
+
+A 的 Jacobian（座標順序 \((x,y,z,w)\)）：
+
+\[
+J_A=\begin{bmatrix}
+1&0&0&0\\
+K\cos(x+\alpha z)&1&\alpha K\cos(x+\alpha z)&0\\
+0&0&1&0\\
+0&0&0&1
+\end{bmatrix}
+\]
+
+B：
+
+\[
+J_B=\begin{bmatrix}1&1&0&0\\0&1&0&0\\0&0&1&0\\0&0&0&1\end{bmatrix}
+\]
+
+C：
+
+\[
+J_C=\begin{bmatrix}
+1&0&0&0\\
+0&1&0&0\\
+0&0&1&0\\
+\beta L\cos(z+\beta x)&0&L\cos(z+\beta x)&1
+\end{bmatrix}
+\]
+
+D：
+
+\[
+J_D=\begin{bmatrix}1&0&0&0\\0&1&0&0\\0&0&1&1\\0&0&0&1\end{bmatrix}
+\]
+
+四者皆為三角型矩陣且：
+
+\[
+\det(J_A)=\det(J_B)=\det(J_C)=\det(J_D)=1
+\]
+
+故：
+
+\[
+\det(J_F)=1
+\]
+
+RCS-01 是體積守恆映射（volume-preserving）。**不能只因為 determinant 為 1，就宣稱 RCS-01 是 symplectic。** 體積守恆與辛結構守恆是不同條件。
+
+## 1.7 RED / BLUE
+
+- **RED**：正向演化，\(S_{n+1}=F_{\Theta_n}(S_n)\)。
+- **BLUE**：逆向還原，\(S_n=F_{\Theta_n}^{-1}(S_{n+1})\)。
+
+RED 與 BLUE 是同一系統的兩個運算方向，不是音訊反放、狀態乘以負一或重置。方向切換不應重置狀態。
+
+## 1.8 參數歷史與浮點精度
+
+若參數隨步數變動：
+
+\[
+H_N=(\Theta_0,\Theta_1,\ldots,\Theta_{N-1})
+\]
+
+逆向時必須按時間反向取用參數：先使用 \(\Theta_{N-1}\)，最後使用 \(\Theta_0\)。若在回到舊狀態後修改參數並繼續演化，應建立新 branch，不可覆寫原有未來歷史。
+
+工程要求：
+
+- 核心運算初期採 double precision。
+- 固定每個映射的運算順序。
+- 偵測 NaN、Inf 與非法參數。
+- 不可在核心狀態中任意 clamp 或截斷數值，因為這可能破壞可逆性。
+- 設定數值誤差容差、長序列測試及 checkpoint。
+- 區分逆算重建與直接從歷史 checkpoint 還原。後者是 history-based restoration，不是浮點逆算精確性的證明。
+
+**狀態：**公式與可逆性／體積守恆解析成立；本套件已通過隨機往返及數值 Jacobian 測試。尚未進行產品整合測試。
+
+---
+
+# EPISODE 02 — RCS-02: CANONICAL REVERSIBLE DYNAMICS
+
+## 2.1 定位
+
+RCS-02 是獨立的辛映射變體（symplectic variant），不是 RCS-01 的更名版，也不應取代 RCS-01。它修改非線性 kick 的作用座標，使其符合指定 canonical structure。
+
+採用 canonical 座標排列：
+
+\[
+q=(x,z)^T,\qquad p=(y,w)^T
+\]
+
+\[
+X=(x,z,y,w)^T
+\]
+
+標準辛矩陣：
+
+\[
+J=\begin{bmatrix}0&I\\-I&0\end{bmatrix}
+=\begin{bmatrix}
+0&0&1&0\\0&0&0&1\\-1&0&0&0\\0&-1&0&0
+\end{bmatrix}
+\]
+
+辛映射必須滿足：
+
+\[
+M^TJM=J
+\]
+
+其中 \(M\) 是映射對 canonical 座標的 Jacobian。
+
+## 2.2 A* — Canonical Nonlinear Kick
+
+定義：
+
+\[
+u=x+\alpha z
+\]
+
+選擇勢能函數：
+
+\[
+V_A(q)=K\cos(u)
+\]
+
+因為：
+
+\[
+\nabla V_A=(-K\sin u,-\alpha K\sin u)^T
+\]
+
+採用 \(p'=p-\nabla V_A\)，得到：
+
+\[
+\begin{aligned}
+y_A&=y+K\sin(u)\\
+w_A&=w+\alpha K\sin(u)
+\end{aligned}
+\]
+
+逆向：
+
+\[
+\begin{aligned}
+y&=y_A-K\sin(u)\\
+w&=w_A-\alpha K\sin(u)
+\end{aligned}
+\]
+
+## 2.3 B — X Drift
+
+\[
+x_B=x+y_A,\qquad z_B=z
+\]
+
+動量不變。逆向：
+
+\[
+x=x_B-y_A,\qquad z=z_B
+\]
+
+## 2.4 C* — Canonical Nonlinear Kick
+
+定義：
+
+\[
+v=z+\beta x_B
+\]
+
+勢能函數：
+
+\[
+V_C(q)=L\cos(v)
+\]
+
+其梯度：
+
+\[
+\nabla V_C=(-\beta L\sin v,-L\sin v)^T
+\]
+
+正向：
+
+\[
+\begin{aligned}
+y_C&=y_A+\beta L\sin(v)\\
+w_C&=w_A+L\sin(v)
+\end{aligned}
+\]
+
+逆向：
+
+\[
+\begin{aligned}
+y_A&=y_C-\beta L\sin(v)\\
+w_A&=w_C-L\sin(v)
+\end{aligned}
+\]
+
+## 2.5 D — Z Drift
+
+\[
+z_D=z+w_C,\qquad x_D=x_B
+\]
+
+逆向：
+
+\[
+z=z_D-w_C
+\]
+
+## 2.6 RCS-02 完整正向映射
+
+依序執行 A* → B → C* → D：
+
+\[
+\begin{aligned}
+u&=x+\alpha z\\
+y_A&=y+K\sin(u)\\
+w_A&=w+\alpha K\sin(u)\\
+x_B&=x+y_A\\
+v&=z+\beta x_B\\
+y_C&=y_A+\beta L\sin(v)\\
+w_C&=w_A+L\sin(v)\\
+z_D&=z+w_C
+\end{aligned}
+\]
+
+\[
+S'=(x_B,y_C,z_D,w_C)^T
+\]
+
+## 2.7 RCS-02 完整逆向映射
+
+依序執行 D⁻¹ → C*⁻¹ → B⁻¹ → A*⁻¹：
+
+\[
+\begin{aligned}
+z&=z_D-w_C\\
+v&=z+\beta x_B\\
+y_A&=y_C-\beta L\sin(v)\\
+w_A&=w_C-L\sin(v)\\
+x&=x_B-y_A\\
+u&=x+\alpha z\\
+y&=y_A-K\sin(u)\\
+w&=w_A-\alpha K\sin(u)
+\end{aligned}
+\]
+
+逆向中的 \(v\) 必須使用 D⁻¹ 還原的 \(z\)；\(u\) 必須使用 B⁻¹ 還原的 \(x\) 及 D⁻¹ 還原的 \(z\)。
+
+## 2.8 辛性質
+
+A* 與 C* 是由 scalar potential 產生的 momentum kick；B 與 D 是 canonical drift。每一個子映射對上述同一個 \(J\) 都是 symplectic，因此其複合亦為 symplectic：
+
+\[
+M^TJM=J
+\]
+
+**狀態：**公式由勢能梯度推導；本套件已通過隨機往返與有限差分辛條件測試。數值 Jacobian 測試受有限差分步長及浮點誤差影響，不能替代形式證明。RCS-02 仍是獨立版本。
+
+---
+
+# EPISODE 03 — RCS-03: HISTORY, REPLAY & BRANCHING
+
+## 3.1 目的
+
+RCS-03 定義如何記錄系統演化，使每一步能夠重播、回溯、分支及檢查。它是系統架構，不是另一個新的四維映射公式。
+
+## 3.2 Event 記錄
+
+每一個演化事件至少應包含：
+
+- `event_id`：唯一事件識別。
+- `parent_event_id`：前一事件或父節點。
+- `module_id`、`module_version`：使用的數學模組及版本。
+- `parameter_snapshot`：該步完整參數值，不可只記錄旋鈕變動量。
+- `direction`：RED 或 BLUE。
+- `input_state`、`output_state`：可選的診斷快照；正式系統可採 checkpoint 降低儲存量。
+- `numeric_profile`：精度、核心版本及必要的運算設定。
+
+事件記錄應視為 immutable（不可變）。修正歷史應建立新事件或新 branch，不應悄悄改寫舊事件。
+
+## 3.3 Branch 與 Cursor
+
+- **Root**：一個 branch 的初始狀態。
+- **Event log**：從 root 開始的不可變事件序列。
+- **Cursor**：目前選取的歷史位置。
+- **Fork**：從既有 cursor 建立新 branch。
+- **Checkpoint**：某個事件位置的狀態快照。
+- **Replay**：從 root 或最近 checkpoint 重新執行事件。
+
+若從較早 cursor 修改參數，應 fork 出新 branch。原 branch 的未來事件必須保留。
+
+## 3.4 確定性重播
+
+在相同核心版本、模組版本、參數快照、初始狀態及數值設定下，重播應產生相同的參考結果。跨 CPU、編譯器、數學函式庫或硬體平台時，不應未經測試便承諾 bitwise identity；可改以明確的數值容差及版本相容規則定義一致性。
+
+## 3.5 BLUE 與歷史
+
+若每一步的參數不同，逆向必須依事件的反向順序使用對應參數。不能只拿目前旋鈕值反向整段歷史。
+
+對事件序列：
+
+\[
+S_N=F_{\Theta_{N-1}}\circ\cdots\circ F_{\Theta_1}\circ F_{\Theta_0}(S_0)
+\]
+
+逆向為：
+
+\[
+S_0=F_{\Theta_0}^{-1}\circ F_{\Theta_1}^{-1}\circ\cdots\circ F_{\Theta_{N-1}}^{-1}(S_N)
+\]
+
+實際執行逆向運算時，先套用 \(F_{\Theta_{N-1}}^{-1}\)，最後套用 \(F_{\Theta_0}^{-1}\)。
+
+**狀態：**本套件已測試基本 immutable event、參數快照、重播及 fork 不覆寫原 branch。正式產品仍需補上持久化格式、事件識別、checkpoint 索引、錯誤復原、版本遷移與大型歷史效能測試。
+
+---
+
+# EPISODE 04 — RCS-04: HYBRID MODULE COMPOSITION
+
+## 4.1 目的
+
+RCS-04 定義多個數學模組如何組合。每個模組應提供明確的正向映射、逆向映射、狀態維度、座標定義、參數結構及版本識別。
+
+## 4.2 可逆模組的組合
+
+假設兩個模組 \(F_1,F_2\) 都是同一狀態空間上的雙射：
+
+\[
+F_1:X\to X,\qquad F_2:X\to X
+\]
+
+則：
+
+\[
+F=F_2\circ F_1
+\]
+
+亦為雙射，而且：
+
+\[
+F^{-1}=F_1^{-1}\circ F_2^{-1}
+\]
+
+實際逆向執行順序是先 \(F_2^{-1}\)，再 \(F_1^{-1}\)。
+
+## 4.3 不同守恆性質
+
+- 若每個模組均為雙射，複合仍為雙射。
+- 若每個模組都對同一個 canonical \(J\) 為 symplectic，複合仍為 symplectic。
+- 若每個模組的 Jacobian determinant 絕對值為 1，複合保留體積。
+- 若模組使用不同的辛矩陣、座標排序或狀態空間，不能直接宣稱整體仍對同一 \(J\) 為 symplectic；必須先定義相容轉換並重新證明。
+
+## 4.4 維度規則
+
+有限維實向量空間 \(\mathbb R^m\) 與 \(\mathbb R^n\) 在 \(m\ne n\) 時不存在雙射。因此不能把一個任意的可逆 \(\mathbb R^6\to\mathbb R^4\) 壓縮映射當作無損可逆轉換。
+
+若模組需要不同維度，必須採取以下其中一種架構：
+
+1. 將完整狀態擴展到共同的高維狀態空間，保留額外自由度。
+2. 將模組定義為不同型別的系統，並明確說明轉換是否可逆及其資訊保留條件。
+3. 對被消去的資訊另外保存足夠的 side information；此時完整系統狀態必須包含該資訊。
+
+## 4.5 Module Contract
+
+每個正式模組應提供：
+
+- 唯一 `module_id` 與 `module_version`。
+- 輸入／輸出狀態維度及座標順序。
+- 正向與逆向函式。
+- 參數 schema 與參數有效範圍。
+- 是否為 bijective、volume-preserving、symplectic；每一項需分別證明或測試。
+- 測試向量、容差與相容性聲明。
+
+混合模組的事件記錄必須保存模組順序、版本、參數快照及座標慣例。
+
+**狀態：**本套件已測試 RCS-01 與 RCS-02 作為同一四維狀態空間上的可逆模組進行組合，並以反向順序還原。尚未建立可動態載入任意第三方模組的正式 plugin registry。
+
+---
+
+# EPISODE 05 — RCS-05: SONIFICATION & CONTROL MAPPING
+
+## 5.1 核心狀態與音樂參數分離
+
+RCS-05 定義如何把數學狀態轉換成可供聲音引擎使用的控制參數。必須分開：
+
+1. **Core State**：RCS-01／RCS-02 的數學狀態。
+2. **Control Mapping**：將狀態轉換成音樂參數的函式。
+3. **Sound Engine**：根據音樂參數產生音訊的模組。
+
+例如頻率、振幅、pan、modulation index 都只是可替換的 prototype mapping，不是 PROTAGONIST 數學核心的定義。
+
+## 5.2 Sigmoid 映射
+
+將任意實數 \(z\) 映射至有界開區間：
+
+\[
+\sigma(z)=\frac{1}{1+e^{-z}}
+\]
+
+\[
+p(z)=p_{\min}+(p_{\max}-p_{\min})\sigma(z)
+\]
+
+其值域是：
+
+\[
+p_{\min}<p<p_{\max}
+\]
+
+不包含端點。反函數：
+
+\[
+z=\ln\left(\frac{q}{1-q}\right),\qquad q=\frac{p-p_{\min}}{p_{\max}-p_{\min}}
+\]
+
+反函數只對 \(p_{\min}<p<p_{\max}\) 有限。端點不能直接交給 logit 反函數。
+
+另一種常見映射：
+
+\[
+p=\tanh(z)
+\]
+
+其值域為 \((-1,1)\)，反函數 \(\operatorname{atanh}(p)\) 也只對內點有效。
+
+**不可為了達到音樂參數端點而任意 clamp 核心狀態。** 若產品需要端點，應在控制映射層另外定義端點模式、飽和行為或非可逆輸出規則，並清楚標示其不屬於核心可逆映射。
+
+## 5.3 範例 FM-like 振盪器
+
+以下只是測試聲音引擎的最小範例，不是最終合成器規格。使用兩個獨立相位累加器：
+
+\[
+\phi_c[n+1]=\left(\phi_c[n]+2\pi\frac{f_c}{f_s}\right)\bmod 2\pi
+\]
+
+\[
+\phi_m[n+1]=\left(\phi_m[n]+2\pi\frac{f_m}{f_s}\right)\bmod 2\pi
+\]
+
+\[
+s[n]=A\sin\left(\phi_c[n]+I\sin(\phi_m[n])\right)
+\]
+
+其中：
+
+- \(f_c\)：載波頻率。
+- \(f_m\)：調變頻率。
+- \(f_s\)：取樣率。
+- \(I\)：調變指數。
+- \(A\)：振幅。
+
+這個公式提供明確的載波及調變相位，不應使用缺少獨立調變頻率的簡化相位項來冒充完整 FM 模型。
+
+## 5.4 音訊輸出不是自動可逆
+
+即使狀態到控制參數的映射可逆，也不代表整個聲音生成鏈可逆。下列操作可能遺失資訊：
+
+- 多聲部混音與訊號相加。
+- clipping／limiting。
+- 量化與有損編碼。
+- 非一對一的參數映射。
+- 隨機調變而未保存 random seed／狀態。
+- 未記錄的自動化、外部 MIDI 或即時輸入。
+
+因此，PROTAGONIST 的核心可逆性應以數學狀態演化為準。若未來要讓聲音輸出也能重建，必須另行定義音訊層的可逆條件及完整輸入紀錄。
+
+**狀態：**本套件已測試 Sigmoid／Logit 內點往返、端點拒絕條件，以及範例振盪器的確定性與有限輸出。尚未完成正式音色設計、反混疊、聲音品質評估、MIDI／automation 對應或 DAW 整合。
+
+---
+
+# 6. 軟體架構與產品實作原則
+
+## 6.1 分層架構
+
+1. **Mathematical Core**：RCS-01、RCS-02 等純數學映射及逆映射。
+2. **History Engine**：事件、參數快照、branch、cursor、checkpoint、replay。
+3. **Module Layer**：模組介面、維度與座標契約、組合及版本管理。
+4. **Control Mapping**：數學狀態轉換為音樂控制參數。
+5. **Sound Engine**：振盪器、濾波器、調變、聲部管理等。
+6. **Product Interface**：JUCE 插件 GUI／MIDI／DAW host，或 Reaktor Ensemble 介面。
+
+數學核心不得依賴 GUI、DAW host 或 Reaktor 的執行狀態。
+
+## 6.2 C++ 參考實作原則
+
+正式 C++ 核心應採純函式或明確的 state object，避免隱藏的全域狀態。每個映射都應提供 forward、inverse、參數驗證及測試。數學核心與音訊 callback 之間應有清楚的執行緒與資料同步規則。
+
+本交付包提供 Python 參考實作，作為公式與測試的可執行對照。它不是最終 C++／JUCE 實作。
+
+---
+
+# 7. 本次測試紀錄
+
+測試環境：Python 3、標準 `unittest`、double-precision `float`。固定隨機種子以便重現。執行命令：
+
+```bash
+python -m unittest -v
+```
+
+本次結果：**9 tests passed**。
+
+| 測試項目 | 方法 | 通過標準 |
+|---|---|---|
+| RCS-01 round trip | 5,000 組隨機狀態，forward → inverse | 最大座標誤差小於 \(2\times10^{-12}\) |
+| RCS-01 Jacobian | 有限差分計算 Jacobian determinant | 與 1 的差小於 \(2\times10^{-5}\) |
+| RCS-02 round trip | 5,000 組隨機狀態，forward → inverse | 最大座標誤差小於 \(2\times10^{-12}\) |
+| RCS-02 symplectic | canonical ordering 下有限差分檢查 \(M^TJM=J\) | 最大元素誤差小於 \(2\times10^{-5}\) |
+| RCS-03 replay/fork | 事件重播、fork、舊 branch 保留 | 結果符合預期 |
+| RCS-04 composition | RCS-01 與 RCS-02 組合後逆序還原 | 最大座標誤差小於 \(2\times10^{-12}\) |
+| RCS-05 mapping | Sigmoid → Logit | 測試範圍內往返誤差符合測試精度 |
+| RCS-05 endpoints | 對映端點交給 Logit | 正確拒絕，避免無限值 |
+| RCS-05 oscillator | 兩個相同設定的振盪器各輸出 4,096 samples | 序列一致、數值有限、振幅不超出設定上限 |
+
+### 7.1 測試結果的限制
+
+- RCS-01 的數值 Jacobian 測試是有限差分近似；解析 determinant 推導仍是主要數學依據。
+- RCS-02 的有限差分辛條件測試是數值檢查；辛性質另有由 canonical kick／drift 組成的解析依據。
+- RCS-03 測試的是目前參考程式的基本事件序列及 fork 行為，不代表已完成資料庫、磁碟持久化或 crash recovery。
+- RCS-04 測試的是兩個已知四維模組的組合，不代表任意維度或任意第三方模組都能安全組合。
+- RCS-05 測試的是映射函式及最小振盪器，不代表已達到產品級音質或無混疊。
+- 尚未執行 C++／JUCE、AU、VST3、Logic Pro、Reaktor 的產品整合測試。
+
+---
+
+# 8. 開發 Roadmap 與 Freeze 條件
+
+## Phase 1 — Mathematical Core Freeze
+
+- 凍結 RCS-01 公式及測試向量。
+- RCS-02 保持獨立分支，完成獨立審查後才決定是否納入產品。
+- 建立跨語言測試向量，供 C++、Reaktor 實作共同使用。
+
+## Phase 2 — C++ Reference Core
+
+- 以 C++17 或更新標準建立純數學核心。
+- 加入單元測試、隨機測試、長序列測試及錯誤輸入測試。
+- 明確記錄 double precision 與跨平台容差。
+
+## Phase 3 — History & Module Engine
+
+- 完成 event identity、immutable log、branch graph、cursor、checkpoint、replay。
+- 完成 module contract、版本相容及參數 schema。
+- 測試長歷史、分支數量、儲存及復原。
+
+## Phase 4 — Sound Mapping Prototype
+
+- 確定核心狀態與音樂參數的映射。
+- 建立可替換的 sound engine。
+- 測試取樣率、反混疊、MIDI、automation 及狀態保存。
+
+## Phase 5 — Dual Product Integration
+
+- JUCE Synthesizer Plugin：AU／VST3、DAW host、MIDI、preset/state recall。
+- Reaktor Ensemble：以相同測試向量驗證數學行為。
+- 對照兩個產品的輸出狀態，確保核心行為一致。
+
+## Freeze 條件
+
+只有在公式審查、參考程式測試、C++ 核心測試、跨實作測試及產品整合測試均有對應紀錄後，才可將該版本標示為正式 release。單純通過本文件中的 9 項測試，不足以宣稱產品已完成。
+
+---
+
+# 9. 最終定義
+
+**PROTAGONIST 是一套以可逆性為首要條件、可擴展為混合數學模組系統的演化引擎。**
+
+RCS-01 定義原始可逆核心；RCS-02 提供獨立的 canonical symplectic 變體；RCS-03 管理演化歷史與分支；RCS-04 定義可逆模組的組合條件；RCS-05 定義數學狀態通往聲音控制與聲音生成的邊界。
+
+兩個最終產品——PROTAGONIST Synthesizer Plugin 與 PROTAGONIST Reaktor Ensemble——都必須遵守同一份數學核心規格，但不應把聲音引擎或介面誤認為數學核心本身。
+
+**Reversibility First. Complexity Follows.**
+
+---
+
+## 附件清單
+
+- `protagonist_reference.py`：RCS-01 至 RCS-05 的 Python 參考實作。
+- `test_protagonist.py`：9 項自動測試。
+- `TEST_REPORT.txt`：本次實際執行的測試紀錄。

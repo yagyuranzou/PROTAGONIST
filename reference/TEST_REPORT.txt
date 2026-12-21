@@ -1,0 +1,14 @@
+test_composition_inverse_order (test_protagonist.TestHistoryAndComposition.test_composition_inverse_order) ... ok
+test_history_replay_and_fork (test_protagonist.TestHistoryAndComposition.test_history_replay_and_fork) ... ok
+test_jacobian_determinant (test_protagonist.TestRCS01.test_jacobian_determinant) ... ok
+test_round_trip_random (test_protagonist.TestRCS01.test_round_trip_random) ... ok
+test_round_trip_random (test_protagonist.TestRCS02.test_round_trip_random) ... ok
+test_symplectic_condition (test_protagonist.TestRCS02.test_symplectic_condition) ... ok
+test_mapping_endpoints_rejected_by_inverse (test_protagonist.TestSonification.test_mapping_endpoints_rejected_by_inverse) ... ok
+test_oscillator_deterministic_and_finite (test_protagonist.TestSonification.test_oscillator_deterministic_and_finite) ... ok
+test_sigmoid_logit_round_trip (test_protagonist.TestSonification.test_sigmoid_logit_round_trip) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.041s
+
+OK
