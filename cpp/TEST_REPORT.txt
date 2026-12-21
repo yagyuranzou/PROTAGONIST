@@ -17,22 +17,20 @@ Core test groups: 6
 - Reject non-finite state and parameter inputs.
 - 10,000-step finite trajectory for the test profile.
 
-History test groups: 5
+History test groups: 7
 - Apply, undo, redo using retained parameter snapshots.
 - Fork independence from parent history.
 - Append after undo truncates abandoned future.
 - Bounds checking and reset.
+- Fork from a mid-history cursor preserves the parent's redo future while child copies only the prefix.
+- 24 seeded randomized histories, each with 120 transitions, full undo and full redo.
 - 400-step changing-parameter trajectory with snapshot integrity, full undo, and full redo.
 
-History validation:
-- The initial four history groups passed a standalone GNU C++ 14.2.0 C++17 Release CTest harness (1/1).
-- The expanded 400-step fifth group has been committed but has not yet been locally executed.
-- A complete build of all repository targets together remains pending.
-
-Previous core increment build verification:
-- GNU C++ 14.2.0, C++17, Release: PASS
-- CMake 3.31.6, CTest: 1/1 target passed
-- AddressSanitizer + UndefinedBehaviorSanitizer, Debug: PASS
+Integrated validation:
+- GNU C++ 14.2.0, C++17, Release: both targets compiled cleanly.
+- CTest: 2/2 targets passed.
+- History executable output: PASS: 7 history test groups.
+- No compiler warnings in this run.
 
 Limits:
 - Numerical reversal is not bitwise exact.
