@@ -770,3 +770,17 @@ RCS-01 定義原始可逆核心；RCS-02 提供獨立的 canonical symplectic �
 - `test_protagonist.py`：9 項自動測試。
 - `cpp/TEST_REPORT.txt`：C++ 研究核心整合測試紀錄。
 - `docs/MATHEMATICAL_DERIVATIONS.md`：RCS-01／RCS-02 解析推導。
+
+
+# EPISODE 06 — OFFLINE EXTERNAL MODULATION ROUTING
+
+Phase 06 defines how PROTAGONIST processes existing automation/control lanes from external sound systems during post-production. It does not define a real-time modulation source or change any RCS equation.
+
+The C++ implementation is `cpp/include/protagonist/modulation_routing.hpp`. Its routing graph is a directed acyclic graph of source automation lanes and version-labelled processing nodes. It supports:
+- **Serial:** a processed lane feeds the next node.
+- **Parallel:** multiple nodes consume the same immutable source and create independent branch outputs.
+- **Hybrid:** parallel branches feed a later node through an explicit merge operation.
+
+Supported merge operators are Add, Multiply and Average. A merge is valid only when input lanes have the same target, interpolation mode, point count and exact tick positions. No implicit time resampling, alignment, normalization or branch collapse is permitted. Invalid dependencies, cycles, missing source lanes and non-finite results fail explicitly. Every render creates new output lanes and leaves source automation unchanged.
+
+The current runtime is in-memory and offline. Processor callbacks are not serialized as executable code; persistent graph formats, trusted processor registries, MIDI SMF, audio codecs, DAW session adapters and JUCE/AU/VST3/Reaktor integration remain subsequent work. See `cpp/docs/PHASE06_OFFLINE_MODULATION_ROUTING.md` for the implementation contract.
