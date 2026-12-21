@@ -1,0 +1,21 @@
+cmake_minimum_required(VERSION 3.16)
+project(PROTAGONIST_RCS01_Core VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_library(protagonist_rcs01 INTERFACE)
+target_include_directories(protagonist_rcs01 INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
+add_executable(test_rcs01 tests/test_rcs01.cpp)
+target_link_libraries(test_rcs01 PRIVATE protagonist_rcs01)
+
+if(MSVC)
+    target_compile_options(test_rcs01 PRIVATE /W4 /permissive-)
+else()
+    target_compile_options(test_rcs01 PRIVATE -Wall -Wextra -Wpedantic -Wconversion)
+endif()
+
+enable_testing()
+add_test(NAME rcs01_core_tests COMMAND test_rcs01)
