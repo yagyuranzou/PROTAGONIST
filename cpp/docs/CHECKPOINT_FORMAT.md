@@ -23,6 +23,10 @@ Import rejects an unknown magic/version, truncated fields, malformed or non-fini
 
 History consistency uses a `1e-10` absolute max-coordinate tolerance to allow ordinary floating-point reconstruction differences. The checkpoint is fully validated before a `History` object is returned.
 
+## Relationship to the temporal parameter timeline
+
+Checkpoint version 1 serializes the C++ linear History object only. It does not serialize the separate `ParameterTimeline` used by `TemporalEngine`. A temporal parameter-schedule persistence format, including its time origin, sparse boundary indices, model version, and validation rules, has not yet been specified. Do not assume that saving a History checkpoint also saves the temporal engine's complete parameter schedule.
+
 ## Guarantees and limits
 
 - Retains redo history after an undo.
