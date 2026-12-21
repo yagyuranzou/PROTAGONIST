@@ -20,6 +20,6 @@ int main(){using namespace protagonist;
  for(double v:x)if(!std::isfinite(v))throw std::runtime_error("non-finite rendered sample");
  if(a.active_voices()!=0||a.sample_position()!=2048)throw std::runtime_error("voice release/sample cursor");
  bool order_rejected=false;try{AudioEventLog bad;bad.append({1,10,AudioEventType::NoteOn,60,1.0});bad.append({2,9,AudioEventType::NoteOff,60,0.0});}catch(const std::invalid_argument&){order_rejected=true;}if(!order_rejected)throw std::runtime_error("audio event order validation");
- bool nyquist_rejected=false;try{AudioEventLog high;high.append({1,0,AudioEventType::NoteOn,127,1.0});PolyphonicSoundEngine low_rate(22050.0);(void)low_rate.render_block(1,high);if(low_rate.active_voices()!=0)throw std::runtime_error("failed note-on must not allocate a voice");}catch(const std::invalid_argument&){nyquist_rejected=true;}if(!nyquist_rejected)throw std::runtime_error("Nyquist note rejection");
+ bool nyquist_rejected=false;try{AudioEventLog high;high.append({1,0,AudioEventType::NoteOn,127,1.0});PolyphonicSoundEngine low_rate(22050.0);(void)low_rate.render_block(1,high);if(low_rate.active_voices()!=0||low_rate.sample_position()!=0)throw std::runtime_error("failed note-on must not allocate a voice or advance time");}catch(const std::invalid_argument&){nyquist_rejected=true;}if(!nyquist_rejected)throw std::runtime_error("Nyquist note rejection");
  std::cout<<"PASS: RCS-05 polyphonic event-driven audio engine\n";
 }
