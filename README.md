@@ -37,6 +37,6 @@ The C++ mathematical map remains RCS-01. The C++ temporal layer adds bidirection
 
 - [C++ core and build instructions](cpp/README.md)
 - [RCS-01 checkpoint format and validation](cpp/docs/CHECKPOINT_FORMAT.md)\n- [Bidirectional temporal and parameter timeline specification](docs/TEMPORAL_DIRECTION_MODEL.md)
-- [Standalone Visual Lab](https://yagyuranzou.github.io/PROTAGONIST/)
+- [Standalone Visual Lab](https://yagyuranzou.github.io/PROTAGONIST/)\n- [Shared RCS-01 conformance runner](https://yagyuranzou.github.io/PROTAGONIST/conformance.html)
 
 The Visual Lab is deployed from `visual-lab/` through GitHub Actions. Its checkpoint JSON is a browser-session format and is intentionally distinct from the C++ History Engine checkpoint.
