@@ -54,7 +54,8 @@ public:
  }
  const CoreEvent& append_chain(const std::string& branch_id,const std::string& event_id,const std::vector<ModuleStep>& steps,EventDirection direction,const std::string& numeric_profile="double-v1"){
   auto& b=branch(branch_id);if(event_id.empty()||events_.count(event_id))throw std::invalid_argument("event ID must be unique and non-empty");
-  if(numeric_profile.empty())throw std::invalid_argument("numeric profile is required");validate_chain_steps(steps);
+  if(numeric_profile.empty())throw std::invalid_argument("numeric profile is required");
+  validate_chain_steps(steps);
   const auto [state,time]=replay_head(b);std::int64_t boundary{},after{};
   if(direction==EventDirection::Red){if(time==std::numeric_limits<std::int64_t>::max())throw std::overflow_error("event time overflow");boundary=time;after=time+1;}
   else{if(time==std::numeric_limits<std::int64_t>::min())throw std::overflow_error("event time underflow");boundary=time-1;after=time-1;}
