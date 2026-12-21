@@ -40,6 +40,11 @@ int main(){
   req(interval.size()==5 && max_abs_error(interval.back(),graph.state_at("root",7))==0.0,"forward interval recomputation");
   const auto reverse_interval=graph.recompute_interval("root",7,3);
   req(reverse_interval.size()==5 && max_abs_error(reverse_interval.back(),graph.state_at("root",3))<1e-9,"reverse interval recomputation");
+  bool recompute_failed=false;
+  try { (void)graph.set_parameter_and_recompute("experiment-A",50,{.1,.2,.3,.4},22); }
+  catch(const std::out_of_range&) { recompute_failed=true; }
+  req(recompute_failed && !graph.at("experiment-A").parameters.contains(50),
+      "failed recomputation must not commit a partial schedule edit");
   const auto restored_graph=TemporalBranchGraph::deserialize(graph.serialize());
   req(restored_graph.size()==2,"branch graph persistence");
   req(max_abs_error(restored_graph.state_at("root",15),original)==0.0,"branch graph trajectory round trip");
