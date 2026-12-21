@@ -69,6 +69,38 @@ void test_bounds_and_reset() {
             protagonist::max_abs_error(history.state(), replacement) == 0.0,
             "reset should clear records and install validated state");
 }
+
+void test_long_snapshot_reversal_and_replay() {
+    const protagonist::State initial{0.001, -0.002, 0.003, -0.004};
+    protagonist::History history(initial);
+    protagonist::State expected = initial;
+
+    for (int i = 0; i < 400; ++i) {
+        const double t = static_cast<double>(i);
+        const protagonist::Params p{
+            0.004 * std::sin(t * 0.11),
+            0.003 * std::cos(t * 0.09),
+            0.15 * std::sin(t * 0.03),
+            0.12 * std::cos(t * 0.05)
+        };
+        expected = protagonist::forward(expected, p);
+        history.apply(p);
+        require(protagonist::max_abs_error(history.state(), expected) < 1e-12,
+                "history state should match sequential RCS-01 evaluation");
+        const auto& entry = history.record(static_cast<std::size_t>(i));
+        require(protagonist::max_abs_error(entry.after, expected) < 1e-12,
+                "record should retain the computed after-state");
+    }
+
+    const protagonist::State final_state = history.state();
+    for (int i = 0; i < 400; ++i) history.undo();
+    require(protagonist::max_abs_error(history.state(), initial) < 1e-9,
+            "400-step undo should reconstruct initial state within tolerance");
+
+    for (int i = 0; i < 400; ++i) history.redo();
+    require(protagonist::max_abs_error(history.state(), final_state) < 1e-12,
+            "400-step redo should reconstruct final state within tolerance");
+}
 }
 
 int main() {
@@ -77,7 +109,8 @@ int main() {
         test_fork_is_independent();
         test_append_after_undo_discards_future();
         test_bounds_and_reset();
-        std::cout << "PASS: 4 history test groups\n";
+        test_long_snapshot_reversal_and_replay();
+        std::cout << "PASS: 5 history test groups\n";
         return 0;
     } catch (const std::exception& error) {
         std::cerr << "FAIL: " << error.what() << '\n';
