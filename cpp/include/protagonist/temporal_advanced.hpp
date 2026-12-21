@@ -107,6 +107,9 @@ public:
         if (child_id.empty() || branches_.count(child_id)) throw std::invalid_argument("branch id must be unique and non-empty");
         const auto& parent = at(parent_id);
         validate(anchor_state);
+        const State expected_anchor=state_at(parent_id,anchor_time);
+        if (max_abs_error(expected_anchor,anchor_state)>1e-9)
+            throw std::invalid_argument("branch anchor must match the parent trajectory at anchor_time");
         branches_.emplace(child_id, TemporalBranch{child_id,parent_id,anchor_state,anchor_time,parent.parameters});
     }
 
@@ -130,9 +133,10 @@ public:
             return a > b ? static_cast<std::uint64_t>(a) - static_cast<std::uint64_t>(b) :
                            static_cast<std::uint64_t>(b) - static_cast<std::uint64_t>(a);
         };
-        if (distance(branch.anchor_time, from_time) > 1000000ULL ||
-            distance(from_time, to_time) > 1000000ULL)
-            throw std::length_error("recompute path exceeds one million steps");
+        const auto anchor_to_start=distance(branch.anchor_time,from_time);
+        const auto interval_length=distance(from_time,to_time);
+        if (anchor_to_start>1000000ULL || interval_length>1000000ULL-anchor_to_start)
+            throw std::length_error("total recompute path exceeds one million steps");
         while(t<from_time) { s=forward(s,branch.parameters.at(t)); ++t; }
         while(t>from_time) { s=inverse(s,branch.parameters.at(t-1)); --t; }
         result.push_back(s);
@@ -148,6 +152,9 @@ public:
 
     State set_parameter_and_recompute(const std::string& id, std::int64_t boundary,
                                       const Params& params, std::int64_t target_time) {
+        auto& current=at(id);
+        if (boundary<current.anchor_time)
+            throw std::invalid_argument("cannot edit a boundary before the branch anchor; fork from an earlier known state");
         TemporalBranchGraph trial=*this;
         trial.at(id).parameters.set(boundary,params);
         const State result=trial.state_at(id,target_time);
@@ -207,8 +214,8 @@ public:
             if(parent.empty()) graph.create_root(id,state,time,std::move(timeline));
             else {
                 (void)graph.at(parent);
-                graph.fork(id,parent,state,time);
-                graph.at(id).parameters=std::move(timeline);
+                if (graph.branches_.count(id)) throw std::runtime_error("duplicate branch id");
+                graph.branches_.emplace(id,TemporalBranch{id,parent,state,time,std::move(timeline)});
             }
         }
         std::string trailing; if(in>>trailing) throw std::runtime_error("unexpected trailing branch graph data");
