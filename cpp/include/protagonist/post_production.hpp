@@ -96,6 +96,8 @@ struct Document {
         for(const auto&lane:automation){
             if(lane.id.empty()||lane.target.empty()||!lane_ids.insert(lane.id).second)
                 throw std::invalid_argument("invalid or duplicate automation lane");
+            if(lane.interpolation!=Interpolation::Step&&lane.interpolation!=Interpolation::Linear)
+                throw std::invalid_argument("unknown automation interpolation");
             for(std::size_t i=0;i<lane.points.size();++i){
                 if(!std::isfinite(lane.points[i].value)) throw std::invalid_argument("automation value must be finite");
                 if(i&&lane.points[i].tick<=lane.points[i-1].tick)
@@ -104,6 +106,8 @@ struct Document {
         }
         for(std::size_t i=0;i<midi.size();++i){
             const auto&e=midi[i];
+            if(e.kind!=MidiKind::NoteOn&&e.kind!=MidiKind::NoteOff&&e.kind!=MidiKind::ControlChange&&e.kind!=MidiKind::PitchBend)
+                throw std::invalid_argument("unknown MIDI event kind");
             if(e.channel<1||e.channel>16) throw std::invalid_argument("MIDI channel must be 1..16");
             if(e.kind==MidiKind::PitchBend){if(e.data2>16383)throw std::invalid_argument("pitch bend must be 14-bit");}
             else if(e.data1>127||e.data2>127) throw std::invalid_argument("MIDI data byte out of range");
@@ -120,6 +124,8 @@ inline void validate_generated(const GeneratedAutomation& lane) {
     if(lane.id.empty()||lane.branch_id.empty()||lane.processor_id.empty()||
        lane.processor_version.empty()||lane.target.empty()||lane.provenance.document_id.empty())
         throw std::invalid_argument("generated automation requires identity and provenance");
+    if(lane.interpolation!=Interpolation::Step&&lane.interpolation!=Interpolation::Linear)
+        throw std::invalid_argument("unknown generated automation interpolation");
     for(std::size_t i=0;i<lane.points.size();++i){
         if(!std::isfinite(lane.points[i].value)) throw std::invalid_argument("generated automation must be finite");
         if(i&&lane.points[i].tick<=lane.points[i-1].tick)
