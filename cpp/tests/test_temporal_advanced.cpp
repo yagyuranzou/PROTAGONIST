@@ -1,0 +1,43 @@
+#include "protagonist/temporal_advanced.hpp"
+#include <cmath>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+using namespace protagonist;
+static void req(bool v,const char*m){if(!v)throw std::runtime_error(m);}
+int main(){
+ try {
+  ParameterTimeline p; p.set(-2,{.1,.2,.3,.4}); p.set(0,{-.2,.4,.1,-.3}); p.set(4,{.7,-.1,.2,.6});
+  const auto encoded=serialize_parameter_timeline(p,-9);
+  const auto loaded=deserialize_parameter_timeline(encoded);
+  req(loaded.time_origin==-9 && loaded.timeline.size()==3,"timeline round trip");
+  req(loaded.timeline.at(4).K==.7,"double precision round trip");
+  bool bad=false; try{(void)deserialize_parameter_timeline(encoded+"garbage");}catch(const std::runtime_error&){bad=true;}
+  req(bad,"trailing data rejected");
+  bad=false; try{(void)deserialize_parameter_timeline("PROTAGONIST_PARAMETER_TIMELINE\n2\n0\n0\n");}catch(const std::runtime_error&){bad=true;}
+  req(bad,"unknown schema rejected");
+
+  DeterministicScheduler scheduler(12345);
+  for(std::int64_t t=-100;t<100;++t){
+   const auto a=scheduler.at(t),b=scheduler.at(t);
+   req(a.K==b.K&&a.L==b.L&&a.alpha==b.alpha&&a.beta==b.beta,"scheduler must be pure");
+  }
+
+  ParameterTimeline schedule;
+  for(std::int64_t t=-20;t<21;++t)schedule.set(t,scheduler.at(t));
+  const State origin{.1,-.2,.3,-.4};
+  TemporalBranchGraph graph; graph.create_root("root",origin,0,schedule);
+  const auto s10=graph.state_at("root",10);
+  graph.fork("experiment-A","root",s10,10);
+  req(graph.size()==2,"branch graph size");
+  const auto original=graph.state_at("root",15);
+  graph.at("experiment-A").parameters.set(12,{0,0,0,0});
+  const auto changed=graph.state_at("experiment-A",15);
+  req(max_abs_error(original,changed)>1e-10,"branch schedule must be independent");
+  req(max_abs_error(original,graph.state_at("root",15))==0.0,"parent remains unchanged");
+  req(max_abs_error(graph.state_at("root",0),origin)<1e-9,"arbitrary-time reverse navigation");
+  std::cout<<"PASS: persistence, deterministic scheduler, branch graph, arbitrary-time navigation\n";
+  return 0;
+ } catch(const std::exception&e){std::cerr<<"FAIL: "<<e.what()<<'\n';return 1;}
+}
