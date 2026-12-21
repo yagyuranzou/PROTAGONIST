@@ -141,7 +141,9 @@ The intended dependency direction is:
 | C++ History | Implemented | Linear RCS-01 timeline with cursor and parameter snapshots; navigation is not temporal inversion |
 | Temporal direction layer | Implemented in C++ | Computes adjacent future/past states from the current state; distinct from History cursor navigation |
 | Parameter timeline / TemporalEngine | Implemented and tested | Boundary-indexed snapshots, strict missing-boundary behavior, versioned text persistence v1 |
-| C++ checkpoint v1 | Implemented | Validated History timeline persistence; separate from temporal schedule and branch graph formats |\n| Temporal advanced infrastructure | Implemented and tested | Deterministic scheduler, branch graph v1 persistence, arbitrary-time navigation and interval recomputation |\n| Shared conformance vectors | Implemented | Versioned TSV consumed by C++, Python and browser runner |
+| C++ checkpoint v1 | Implemented | Validated History timeline persistence; separate from temporal schedule and branch graph formats |
+| Temporal advanced infrastructure | Implemented and tested | Deterministic scheduler, branch graph v1 persistence, arbitrary-time navigation and interval recomputation |
+| Shared conformance vectors | Implemented | Versioned TSV consumed by C++, Python and browser runner |
 | Visual Lab | Separate JavaScript implementation plus shared-vector runner | Reads the same versioned RCS-01 TSV as Python and C++; still an independent implementation |
 | RCS-02 | Python reference/specification | Separate symplectic variant; not in C++ RCS-01 core |
 | RCS-03/04/05 | Partial reference architecture and examples | Not a completed general event/module/audio engine |
@@ -159,7 +161,7 @@ These operations need different contracts:
 
 The C++ History implementation has now been corrected: undo and redo navigate using the stored before/after snapshots, while numerical inverse remains a separate mathematical-core operation. This avoids accumulating floating-point inverse drift during timeline navigation. A deterministic replay method is now implemented: it recomputes from the root through a selected cursor without mutating the active cursor. Tests cover both a mid-history cursor and the full history.
 
-The project now also has a distinct temporal-direction layer. Its contract is not Undo: from the currently held state, it computes one adjacent state toward the future using F, or toward the past using F⁻¹, and updates a signed temporal position. It permits direction changes at any reached state without requiring a stored History record. ParameterTimeline and TemporalEngine now store parameter snapshots by transition-boundary index and select the correct snapshot automatically in either direction. The C++ implementation and tests are in temporal.hpp, temporal_engine.hpp, test_temporal.cpp and test_temporal_engine.cpp. The timeline is currently in-memory only; persistence, automated parameter generators and a durable branch graph remain open.
+The project now also has a distinct temporal-direction layer. Its contract is not Undo: from the currently held state, it computes one adjacent state toward the future using F, or toward the past using F⁻¹, and updates a signed temporal position. It permits direction changes at any reached state without requiring a stored History record. ParameterTimeline and TemporalEngine now store parameter snapshots by transition-boundary index and select the correct snapshot automatically in either direction. The C++ implementation and tests are in temporal.hpp, temporal_engine.hpp, test_temporal.cpp and test_temporal_engine.cpp. The temporal infrastructure has since been extended with versioned timeline persistence, a pure deterministic scheduler, persistent branch graph serialization, arbitrary-time navigation and interval recomputation. See TEMPORAL_DIRECTION_MODEL.md and cpp/docs/TEMPORAL_ADVANCED_FORMAT.md.
 
 ### G2 — Linear history versus event graph
 
@@ -184,7 +186,7 @@ A composition must define how module-specific parameters are stored. A generic m
 
 ### G4 — Cross-implementation conformance
 
-The C++ core, Python reference and browser Visual Lab are separate implementations. They need shared, versioned test vectors so all implementations can be compared on identical states and parameter snapshots.
+The C++ core, Python reference and browser Visual Lab remain separate implementations. They now consume the same versioned RCS-01 conformance TSV for fixed forward/inverse cases; broader randomized and long-trajectory cross-runtime profiles remain future work.
 
 The browser page is not a substitute for C++ tests, and Python test results are not evidence that C++ or a product build has passed.
 
