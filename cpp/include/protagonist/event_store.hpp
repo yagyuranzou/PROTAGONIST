@@ -61,16 +61,13 @@ public:
  const std::map<std::string,EventBranch>& branches() const noexcept{return branches_;}
 
  std::string serialize() const {
-  std::ostringstream o; o<<"PROTAGONIST_EVENT_STORE
-1
-"<<roots_.size()<<' '<<branches_.size()<<' '<<events_.size()<<'
-'<<std::setprecision(std::numeric_limits<double>::max_digits10);
-  for(const auto& p:roots_){const auto&r=p.second;o<<std::quoted(r.id)<<' '<<r.initial_time;for(double v:r.initial_state)o<<' '<<v;o<<'
-';}
-  for(const auto& p:branches_){const auto&b=p.second;o<<std::quoted(b.id)<<' '<<std::quoted(b.root_id)<<' '<<std::quoted(b.head_event_id)<<'
-';}
-  for(const auto& p:events_){const auto&e=p.second;o<<std::quoted(e.id)<<' '<<std::quoted(e.parent_event_id)<<' '<<std::quoted(e.root_id)<<' '<<std::quoted(e.module_id)<<' '<<std::quoted(e.module_version)<<' '<<std::quoted(e.numeric_profile)<<' '<<(e.direction==EventDirection::Red?0:1)<<' '<<e.boundary<<' '<<e.time_before<<' '<<e.time_after<<' '<<e.params.K<<' '<<e.params.L<<' '<<e.params.alpha<<' '<<e.params.beta;for(double v:e.input_state)o<<' '<<v;for(double v:e.output_state)o<<' '<<v;o<<'
-';}
+  std::ostringstream o;
+  o << "PROTAGONIST_EVENT_STORE" << static_cast<char>(10) << 1 << static_cast<char>(10);
+  o << roots_.size() << ' ' << branches_.size() << ' ' << events_.size() << static_cast<char>(10);
+  o << std::setprecision(std::numeric_limits<double>::max_digits10);
+  for(const auto& p:roots_){const auto&r=p.second;o<<std::quoted(r.id)<<' '<<r.initial_time;for(double v:r.initial_state)o<<' '<<v;o<<static_cast<char>(10);}
+  for(const auto& p:branches_){const auto&b=p.second;o<<std::quoted(b.id)<<' '<<std::quoted(b.root_id)<<' '<<std::quoted(b.head_event_id)<<static_cast<char>(10);}
+  for(const auto& p:events_){const auto&e=p.second;o<<std::quoted(e.id)<<' '<<std::quoted(e.parent_event_id)<<' '<<std::quoted(e.root_id)<<' '<<std::quoted(e.module_id)<<' '<<std::quoted(e.module_version)<<' '<<std::quoted(e.numeric_profile)<<' '<<(e.direction==EventDirection::Red?0:1)<<' '<<e.boundary<<' '<<e.time_before<<' '<<e.time_after<<' '<<e.params.K<<' '<<e.params.L<<' '<<e.params.alpha<<' '<<e.params.beta;for(double v:e.input_state)o<<' '<<v;for(double v:e.output_state)o<<' '<<v;o<<static_cast<char>(10);}
   return o.str();
  }
  static EventStore deserialize(const std::string& data){
