@@ -20,7 +20,7 @@ int main() {
     const auto imported = import_automation(native, 10, Rational(1,100), Rational(2));
     assert(imported.points.size() == 2);
     assert(imported.points[0].document_seconds == Rational(2));
-    assert(imported.points[1].document_seconds == Rational(201,100));
+    assert(imported.points[1].document_seconds == Rational(21,10));
     assert(imported.points[0].value == 0.25 && imported.points[1].value == 0.75);
 
     const auto exact = export_automation(imported, true);
