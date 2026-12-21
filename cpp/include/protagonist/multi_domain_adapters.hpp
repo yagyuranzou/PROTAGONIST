@@ -118,14 +118,16 @@ inline ExportedAutomationLane export_automation(
     output.points.reserve(source.points.size());
 
     std::int64_t previous_native = std::numeric_limits<std::int64_t>::min();
+    std::uint64_t previous_sequence = 0;
     Rational previous_time{};
     bool has_previous = false;
 
     for (const auto& point : source.points) {
         if (!std::isfinite(point.value))
             throw std::invalid_argument("automation point value must be finite");
-        if (has_previous && point.document_seconds <= previous_time)
-            throw std::invalid_argument("canonical automation times must be strictly increasing");
+        if (has_previous && (point.document_seconds <= previous_time ||
+                             point.sequence <= previous_sequence))
+            throw std::invalid_argument("canonical automation times and sequence must increase");
         const auto exact_native = Rational(source.source_origin, 1) +
             (point.document_seconds - source.document_placement) / source.seconds_per_unit;
         const bool exact = exact_native.denominator() == 1;
@@ -140,6 +142,7 @@ inline ExportedAutomationLane export_automation(
             exact_native, Rational(native, 1) - exact_native, rounding
         });
         previous_native = native;
+        previous_sequence = point.sequence;
         previous_time = point.document_seconds;
         has_previous = true;
     }
