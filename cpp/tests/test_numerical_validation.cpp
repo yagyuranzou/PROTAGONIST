@@ -86,16 +86,60 @@ void test_jacobian_structure(){
  require(sym_error<5e-5,"RCS-02 canonical finite-difference symplectic profile failed");
  std::cout<<"Jacobian diagnostics: RCS01 |det-1|="<<det_error<<" RCS02 max|M'JM-J|="<<sym_error<<"\n";
 }
-void test_parameter_perturbation_finiteness(){
- const State s{0.31,-0.27,0.42,-0.19};const Params p{0.23,-0.18,0.14,-0.11};
- const double h=1e-6;double max_derivative=0;
+using Sensitivity = std::array<std::array<double,4>,4>; // [parameter][output coordinate]
+Sensitivity analytic_sensitivity01(const State&s,const Params&p){
+ const double x=s[0],y=s[1],z=s[2];
+ const double u=x+p.alpha*z, y1=y+p.K*std::sin(u), x1=x+y1;
+ const double v=z+p.beta*x1, cv=std::cos(v), sv=std::sin(v);
+ const std::array<double,4> dy{{std::sin(u),0.0,p.K*z*std::cos(u),0.0}};
+ const std::array<double,4> dv{{p.beta*dy[0],0.0,p.beta*dy[2],x1}};
+ Sensitivity out{};
+ for(int k=0;k<4;++k){const double dw=(k==1?sv:0.0)+p.L*cv*dv[k];out[k]={{dy[k],dy[k],dw,dw}};}
+ return out;
+}
+Sensitivity analytic_sensitivity02(const State&s,const Params&p){
+ const double x=s[0],y=s[1],z=s[2],w=s[3];
+ const double u=x+p.alpha*z, sa=std::sin(u), ca=std::cos(u);
+ const double a=p.K*sa, ya=y+a, wa=w+p.alpha*a, xb=x+ya;
+ const double v=z+p.beta*xb, sc=std::sin(v), cc=std::cos(v), kick=p.L*sc;
+ const double yc=ya+p.beta*kick, wc=wa+kick;
+ Sensitivity out{};
  for(int k=0;k<4;++k){
-  Params a=p,b=p;double* pa[]={&a.K,&a.L,&a.alpha,&a.beta};double* pb[]={&b.K,&b.L,&b.alpha,&b.beta};
-  *pa[k]+=h;*pb[k]-=h;
-  const auto fa=protagonist::forward(s,a),fb=protagonist::forward(s,b);
-  for(int c=0;c<4;++c){const double d=(fa[c]-fb[c])/(2*h);require(std::isfinite(d),"non-finite parameter sensitivity estimate");max_derivative=std::max(max_derivative,std::abs(d));}
+  const double dK=(k==0?1.0:0.0), dL=(k==1?1.0:0.0);
+  const double da=dK*sa+p.K*ca*(k==2?z:0.0);
+  const double dya=da, dwa=(k==2?a:0.0)+p.alpha*da, dxb=da;
+  const double dv=p.beta*dxb+(k==3?xb:0.0);
+  const double dc=dL*sc+p.L*cc*dv;
+  const double dyc=dya+(k==3?kick:0.0)+p.beta*dc;
+  const double dwc=dwa+dc;
+  out[k]={{dxb,dyc,dwc,dwc}};
  }
- require(max_derivative>0,"parameter perturbation diagnostic produced no response");
+ return out;
+}
+void test_parameter_sensitivity_against_finite_difference(){
+ std::mt19937_64 rng(0x53454e5349544956ULL);
+ std::uniform_real_distribution<double> u(-1.0,1.0);
+ const double h=1e-6;double worst01=0.0,worst02=0.0;
+ for(int n=0;n<128;++n){
+  const State s{u(rng),u(rng),u(rng),u(rng)};
+  const Params p{0.2*u(rng),0.2*u(rng),0.3*u(rng),0.3*u(rng)};
+  const auto a1=analytic_sensitivity01(s,p),a2=analytic_sensitivity02(s,p);
+  for(int k=0;k<4;++k){
+   Params plus=p,minus=p;double* pp[]={&plus.K,&plus.L,&plus.alpha,&plus.beta};double* pm[]={&minus.K,&minus.L,&minus.alpha,&minus.beta};
+   *pp[k]+=h;*pm[k]-=h;
+   const State f1p=protagonist::forward(s,plus),f1m=protagonist::forward(s,minus);
+   const State f2p=protagonist::rcs02_forward(s,plus),f2m=protagonist::rcs02_forward(s,minus);
+   for(int j=0;j<4;++j){
+    const double fd1=(f1p[j]-f1m[j])/(2*h),fd2=(f2p[j]-f2m[j])/(2*h);
+    require(std::isfinite(fd1)&&std::isfinite(fd2),"non-finite parameter sensitivity estimate");
+    worst01=std::max(worst01,std::abs(fd1-a1[k][j]));
+    worst02=std::max(worst02,std::abs(fd2-a2[k][j]));
+   }
+  }
+ }
+ require(worst01<2e-8,"RCS-01 analytic parameter sensitivity disagrees with finite differences");
+ require(worst02<2e-8,"RCS-02 analytic parameter sensitivity disagrees with finite differences");
+ std::cout<<"parameter sensitivity max errors: RCS01="<<worst01<<" RCS02="<<worst02<<"\\n";
 }
 void test_long_trajectory_reverse(){
  const State initial{0.002,-0.001,0.0015,-0.0005};State s=initial;std::vector<Params> history;history.reserve(2048);
@@ -114,4 +158,4 @@ void test_scale_profiles(){
  }
 }
 }
-int main(){try{test_random_roundtrips();test_jacobian_structure();test_parameter_perturbation_finiteness();test_long_trajectory_reverse();test_scale_profiles();std::cout<<"PASS: Phase 03 numerical research profiles\n";return 0;}catch(const std::exception&e){std::cerr<<"FAIL: "<<e.what()<<"\n";return 1;}}
+int main(){try{test_random_roundtrips();test_jacobian_structure();test_parameter_sensitivity_against_finite_difference();test_long_trajectory_reverse();test_scale_profiles();std::cout<<"PASS: Phase 03 numerical research profiles\n";return 0;}catch(const std::exception&e){std::cerr<<"FAIL: "<<e.what()<<"\n";return 1;}}
