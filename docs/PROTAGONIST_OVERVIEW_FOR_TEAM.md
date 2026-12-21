@@ -144,10 +144,10 @@ RCS-01 目前有四個參數 K、L、α、β，並不是已經定義成「只用
 
 ### 測試與可視化
 
-- C++17 新增 RCS-02、EventStore、ModuleChain、adapter、sonification 測試。
-- C++、Python、瀏覽器 Visual Lab 共用版本化 RCS-01 固定測試向量。
-- GitHub Actions 已驗證目前分支的 12 個 CTest targets，以及 Python 參考測試與共用向量。
-- Visual Lab 仍是獨立 JavaScript 實作，不直接呼叫 C++。
+- C++17 新增 RCS-02、EventStore、ModuleChain、adapter、sonification 與 polyphonic audio engine 測試。
+- C++、Python、瀏覽器 Visual Lab 共用版本化 RCS-01 固定測試向量；RCS-02／RCS-05 Research Lab 另有獨立互動計算頁。
+- GitHub Actions 已驗證 13 個 CTest targets，以及 Python 參考測試與 RCS-01 共用向量。
+- Visual Lab 是獨立 JavaScript 實作，不直接呼叫 C++；跨語言共用向量目前只覆蓋 RCS-01。
 
 ## 7. 目前的數學結果應該如何理解？
 
