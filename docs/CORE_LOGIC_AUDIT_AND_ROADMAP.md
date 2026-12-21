@@ -285,3 +285,20 @@ The current project roadmap uses the following phase labels, which supersede the
 - **External Modulation Routing (Serial / Parallel / Hybrid)** remains a later phase. It is not part of Phase 05 and does not alter the mathematical core.
 
 These phase documents and test targets are the authoritative scope for this roadmap extension. Passing their CI tests demonstrates only the declared finite implementation profiles, not universal numerical stability or external DAW compatibility.
+
+
+## 10. Phase 03 / 05 / 06 completion record
+
+The current phase status below supersedes earlier roadmap paragraphs that described numerical validation or external routing as wholly deferred.
+
+### Phase 03 — Numerical Validation
+Implemented in `cpp/tests/test_numerical_validation.cpp` and specified in `cpp/docs/PHASE03_NUMERICAL_VALIDATION.md`. The acceptance profile includes 10,000 round trips per map, finite-difference determinant/symplectic diagnostics, analytic one-step parameter sensitivities compared with finite differences, 2,048-step changing-parameter RED/BLUE traversal for both maps, and scale profiles. The declared test matrix passed on Ubuntu, macOS and Windows (15/15 CTest targets in the recorded run). Broader long-horizon tangent growth, parameter-domain sweeps, ULP matrices and performance studies remain separate research work; they are not required to claim this finite-profile phase complete.
+
+### Phase 05 — Post-Production Architecture
+Implemented in `cpp/include/protagonist/post_production.hpp`. The contract defines a canonical integer timeline clock, source assets, audio regions, automation lanes, ordered MIDI events and provenance-bearing generated automation. Validation rejects malformed metadata, invalid enum values, out-of-bounds source regions, non-finite/non-monotonic automation and malformed MIDI ordering/ranges. Outputs are new artifacts; source lanes are not modified. Audio codecs, MIDI SMF, tempo-map conversion and DAW project adapters remain deferred and are not claimed complete.
+
+### Phase 06 — External Modulation Routing
+Implemented in `cpp/include/protagonist/modulation_routing.hpp`. The graph is explicitly offline and post-production. It supports serial processing, parallel fan-out into independent outputs, and hybrid branch graphs with explicit Add/Multiply/Average merge semantics. Merge requires identical target, interpolation, point count and exact timeline ticks; no implicit resampling or hidden normalization is allowed. Cycles, implicit multi-input merges, invalid lanes and non-finite results fail explicitly. The graph does not modify RCS-01/RCS-02 equations and is not a real-time modulation source. See `cpp/docs/PHASE06_OFFLINE_MODULATION_ROUTING.md`.
+
+### Overall boundary
+Phases 03, 05 and 06 establish the numerical acceptance profile, post-production data contract and offline modulation-routing runtime. Actual external DAW connectivity still requires file-format adapters and round-trip tests. JUCE/AU/VST3/Reaktor product integration remains later work.

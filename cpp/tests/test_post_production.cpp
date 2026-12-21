@@ -22,6 +22,10 @@ int main(){try{
  rejects([&]{bad.validate();},"out-of-bounds source region accepted");
  bad=d;bad.automation[0].points[2].tick=480;
  rejects([&]{bad.validate();},"non-monotonic automation accepted");
+ bad=d;bad.automation[0].interpolation=static_cast<Interpolation>(99);
+ rejects([&]{bad.validate();},"unknown automation interpolation accepted");
+ bad=d;bad.midi[0].kind=static_cast<MidiKind>(99);
+ rejects([&]{bad.validate();},"unknown MIDI event kind accepted");
  bad=d;bad.midi[1].channel=17;
  rejects([&]{bad.validate();},"invalid MIDI channel accepted");
  bad=d;bad.midi[1].tick=-1;
