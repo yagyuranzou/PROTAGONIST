@@ -155,7 +155,7 @@ These operations need different contracts:
 - **History undo:** move the timeline cursor to a previously recorded state. Each record already stores its before-state, so cursor undo can restore that snapshot exactly within the stored representation.
 - **Replay:** recompute from the root using recorded events and compare against saved snapshots within a declared tolerance.
 
-The C++ History implementation has now been corrected: undo and redo navigate using the stored before/after snapshots, while numerical inverse remains a separate mathematical-core operation. This avoids accumulating floating-point inverse drift during timeline navigation. Replay-by-recomputation is still a separate capability to design and test.
+The C++ History implementation has now been corrected: undo and redo navigate using the stored before/after snapshots, while numerical inverse remains a separate mathematical-core operation. This avoids accumulating floating-point inverse drift during timeline navigation. A deterministic replay method is now implemented: it recomputes from the root through a selected cursor without mutating the active cursor. Tests cover both a mid-history cursor and the full history.
 
 ### G2 — Linear history versus event graph
 
