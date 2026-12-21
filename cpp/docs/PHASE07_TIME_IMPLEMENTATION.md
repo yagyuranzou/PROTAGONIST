@@ -1,0 +1,53 @@
+# Phase 07 — Time Model Implementation
+
+**Status:** First C++17 implementation of exact time primitives and deterministic contract tests. File-format adapters remain separate work.
+
+## Implemented
+
+Source: `cpp/include/protagonist/multi_domain_time.hpp`
+
+- `Rational`: normalized signed numerator / positive denominator, exact arithmetic, explicit checked-overflow failure.
+- Audio frame mapping: `audio_frame_to_seconds`, including source-frame origin and document placement.
+- Generic native-unit mapping: `native_units_to_seconds`, used only when a source adapter can state an exact seconds-per-unit ratio.
+- MIDI PPQ mapping: `TempoMap`, including the MIDI default tempo (500,000 microseconds per quarter note), ordered tempo events, same-tick source sequence, and piecewise exact conversion.
+- Phase 05 compatibility: `to_timeline_ticks` reports Exact or Quantized, preserves the exact canonical time, records the selected rounding mode and signed quantization error, and can reject any non-exact conversion.
+- Temporal State descriptor: stable document/time-origin/branch/module identity, exact canonical time, parameter snapshot identity, native source positions, mapping quality and parent provenance.
+- Synchronization anchors: source identity validation and optional exact-only synchronization requirement.
+
+## Numeric contract
+
+The canonical representation is a reduced rational number of seconds. No floating-point value is used as the authoritative timestamp. Floating-point conversion is only available as a presentation/convenience operation.
+
+The current implementation stores numerator and denominator in signed 64-bit integers. Operations that exceed that range throw; there is no silent wrap, truncation or precision downgrade. A future arbitrary-precision backend may widen the supported range without changing the time semantics.
+
+## Temporal State granularity
+
+The implementation intentionally does not equate Temporal State with one audio sample, one MIDI tick, or one fixed-duration block. A descriptor identifies the mathematical transition boundary and references any relevant native positions. Event, automation-point, audio-block and state-transition granularities remain distinct.
+
+## Synchronization contract
+
+Every source keeps its own Native Position. Synchronization anchors provide a mapping to a shared document Canonical Time. An anchor marked Quantized or Approximate cannot satisfy an exact-only synchronization request. Unsupported source time cannot be synchronized. This implementation validates anchor semantics; it does not resample audio, rewrite MIDI, or interpolate automation.
+
+## Tests
+
+`cpp/tests/test_multi_domain_time.cpp` covers:
+
+- rational normalization, arithmetic and overflow rejection;
+- audio frame conversion and region offset;
+- MIDI default tempo, tempo changes and same-tick event ordering;
+- exact versus quantized Phase 05 tick conversion and rounding error;
+- exact-only synchronization rejection;
+- Temporal State identity and parameter-snapshot requirements.
+
+CTest target: `phase07_multi_domain_time_tests`.
+
+## Not yet implemented
+
+- MIDI SMF binary parser/writer and full track/event preservation.
+- DAW tempo-map and meter-map import/export.
+- Automation format adapters and source-specific interpolation codecs.
+- Audio codecs, resampling, file I/O and DAW region adapters.
+- Persisted document schema, migration and crash-safe database.
+- JUCE/AU/VST3/Reaktor integration.
+
+**Boundary:** This phase now has an executable, tested time-domain foundation. It does not claim end-to-end DAW file interoperability.
