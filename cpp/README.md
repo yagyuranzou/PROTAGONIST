@@ -53,6 +53,8 @@ Or run the test executables directly:
 ./build/test_temporal_engine
 ./build/test_temporal_advanced
 ./build/test_shared_conformance
+./build/test_numerical_validation
+./build/test_post_production
 ```
 
 See `docs/CHECKPOINT_FORMAT.md`, `docs/TEMPORAL_ADVANCED_FORMAT.md`, `docs/RCS02_CANONICAL_PROOF.md`, `docs/RCS03_EVENT_STORE.md`, `docs/RCS04_MODULE_CONTRACT.md`, `docs/RCS05_SONIFICATION.md`, `docs/RCS05_AUDIO_ENGINE.md`, and `../docs/TEMPORAL_DIRECTION_MODEL.md` for the mathematical and persistence contracts. See `docs/SOURCE_AUDIT_2026-12-21.md` for the baseline source audit and `TEST_REPORT.txt` for the test record.

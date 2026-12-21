@@ -16,6 +16,8 @@
 - [RCS-04 Module Contract](cpp/docs/RCS04_MODULE_CONTRACT.md)
 - [RCS-05 Sonification](cpp/docs/RCS05_SONIFICATION.md)
 - [RCS-05 Polyphonic Audio Engine](cpp/docs/RCS05_AUDIO_ENGINE.md)
+- [Phase 03 Numerical Validation](cpp/docs/PHASE03_NUMERICAL_VALIDATION.md)
+- [Phase 05 Post-Production Architecture](cpp/docs/PHASE05_POST_PRODUCTION_ARCHITECTURE.md)
 
 ## Reference implementation
 進入 reference 資料夾後執行：python -m unittest -v
@@ -49,3 +51,8 @@ The C++17 research core now includes independent RCS-01 and RCS-02 maps, tempora
 - [Shared RCS-01 conformance runner](https://yagyuranzou.github.io/PROTAGONIST/conformance.html)
 
 The Visual Lab and canonical shared conformance vectors are deployed from `visual-lab/` through GitHub Actions. Its checkpoint JSON is a browser-session format and is intentionally distinct from the C++ History Engine checkpoint.
+
+
+## Pre-product phases 03 and 05
+
+Phase 03 adds deterministic numerical research profiles for RCS-01/RCS-02. Phase 05 defines and tests the offline post-production timeline contract (audio asset/region metadata, automation, MIDI events and non-destructive generated automation). These additions do not implement DAW adapters, audio codecs, real-time modulation or plugin products; see the two phase documents for exact acceptance boundaries.

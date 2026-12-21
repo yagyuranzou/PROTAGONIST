@@ -15,7 +15,7 @@ Scope: RCS-01 and RCS-02 maps; History/checkpoint; bidirectional temporal engine
 
 ## CTest inventory
 
-Thirteen CTest targets:
+Fifteen CTest targets:
 1. rcs01_core_tests
 2. rcs02_core_tests
 3. module_contract_tests
@@ -29,6 +29,8 @@ Thirteen CTest targets:
 11. rcs01_temporal_advanced_tests
 12. audio_engine_tests
 13. rcs01_shared_conformance_tests
+14. phase03_numerical_validation_tests
+15. phase05_post_production_tests
 
 The new tests verify:
 - RCS-02 forward/inverse in both directions and finite-input rejection.
@@ -45,6 +47,12 @@ The existing temporal advanced target verifies ParameterTimeline/TemporalBranchG
 - Shared Python vector runner: 4 fixed RCS-01 vectors.
 - Browser Visual Lab runner: reads the same canonical TSV served from the Visual Lab directory.
 - Shared vectors establish fixed-case RCS-01 agreement; they do not prove full behavioral identity for arbitrary trajectories or other models.
+
+## Phase 03 / Phase 05 test additions
+
+- Phase 03 numerical research runner: fixed-seed round-trip profiles for RCS-01/RCS-02, finite-difference RCS-01 determinant and RCS-02 canonical symplectic diagnostics, parameter perturbation finiteness, 2,048-step changing-parameter RCS-01 reverse reconstruction, and state-scale profiles.
+- Phase 05 post-production contract tests: valid sample-clock document, source-region bounds, finite/ordered automation, MIDI channel/data/order validation, generated-artifact provenance, and source automation immutability.
+- The declared test profiles and their limitations are documented in cpp/docs/PHASE03_NUMERICAL_VALIDATION.md and cpp/docs/PHASE05_POST_PRODUCTION_ARCHITECTURE.md.
 
 ## Integrated CI result
 
@@ -77,3 +85,19 @@ This run validates the C++ research core at the stated commit. Subsequent docume
 - Dynamic module library loading, schema migration and distributed event merging.
 - Authenticated storage and crash-safe filesystem replacement.
 - Physical time travel or causal reversal.
+
+
+## Multi-platform Phase 03 / Phase 05 CI result
+
+GitHub Actions workflow: PROTAGONIST Core Conformance  
+Run: #200  
+Run ID: 50762170341  
+Commit tested: a81504a60846191390d2380a37f595f305b7bf34  
+Result:
+- Python reference tests: PASS
+- Shared Python conformance vectors: PASS
+- C++ configure/build/CTest on Ubuntu: PASS (15/15)
+- C++ configure/build/CTest on macOS: PASS (15/15)
+- C++ configure/build/CTest on Windows: PASS (15/15)
+
+The first Windows attempt exposed a multi-configuration CTest invocation issue (tests were not run because no configuration was selected). The workflow was corrected to build and test the explicit Release configuration; the subsequent full three-platform run passed. This is a CI configuration correction, not a mathematical implementation change.
