@@ -1,12 +1,12 @@
-# PROTAGONIST — C++17 RCS-01 Core (Phase 1–3)
+# PROTAGONIST — C++17 Mathematical Research Core
 
-This directory contains a dependency-free C++17 implementation of the original PROTAGONIST RCS-01 reversible map and a transition history engine with validated checkpoint persistence, plus a bidirectional temporal engine, versioned parameter-timeline persistence, deterministic parameter scheduling, persistent temporal branches, arbitrary-time navigation and shared conformance tests.
+This directory contains the dependency-free C++17 research implementation of RCS-01 and the independent canonical symplectic RCS-02 map, temporal/history infrastructure, RCS-03 immutable event store, RCS-04 generic reversible module composition, and RCS-05 state-to-control mapping plus a deterministic FM reference oscillator.
 
 **Design invariant:** `Reversibility First. Complexity Follows.`
 
 ## Scope
 
-- RCS-01 mathematical core only; coordinate order is `(x, y, z, w)`.
+- RCS-01 and RCS-02 are independent mathematical maps; both use storage order `(x, y, z, w)`. RCS-02 uses canonical order `(x, z, y, w)` for its symplectic structure.
 - `forward()` runs A → B → C → D.
 - `inverse()` runs D⁻¹ → C⁻¹ → B⁻¹ → A⁻¹.
 - State and parameters use `double` and are checked for finite values.
@@ -22,7 +22,7 @@ This directory contains a dependency-free C++17 implementation of the original P
 - Forks are independent copies. A fork copies the prefix through its current cursor and does not consume or mutate the parent's redo future.
 - The independent history tests cover seeded randomized sequences, 400-step undo/redo, and mid-cursor fork behavior.
 - Temporal tests cover direction changes, changing parameter snapshots, boundary lookup, missing-boundary failure, deterministic scheduling, timeline/branch persistence, branch independence and interval recomputation.
-- Shared RCS-01 conformance vectors are consumed by C++, Python and the browser runner.
+- Shared RCS-01 conformance vectors are consumed by C++, Python and the browser runner. RCS-02 has its own C++ implementation and basic unit tests; the deferred numerical research package will expand multi-runtime and long-trajectory profiles.\n- RCS-03 EventStore provides immutable event records, event ancestry, RED/BLUE execution, branch forks, replay verification and versioned text serialization.\n- RCS-04 ModuleContract and ModuleChain provide dimension/coordinate/parameter schemas, forward/inverse composition and concrete RCS-01/RCS-02 adapters.\n- RCS-05 provides invertible interior sigmoid/tanh mappings and a deterministic reference FM oscillator. It is not anti-aliased or product-ready.
 
 ## Build and test
 
@@ -48,4 +48,4 @@ Or run the test executables directly:
 
 See `docs/CHECKPOINT_FORMAT.md`, `docs/TEMPORAL_ADVANCED_FORMAT.md` and `../docs/TEMPORAL_DIRECTION_MODEL.md` for the persistence and temporal contracts. See `docs/SOURCE_AUDIT_2026-12-21.md` for the baseline source audit and `TEST_REPORT.txt` for the test record.
 
-GitHub Actions publishes the Visual Lab from `visual-lab/` after the Pages site is enabled; C++ core, history, checkpoint, temporal-engine, advanced temporal and shared-vector tests run in GitHub Actions alongside Python reference tests.
+GitHub Actions publishes the Visual Lab from `visual-lab/` after the Pages site is enabled; C++ core, RCS-02, event store, module contract/adapters, sonification, history/checkpoint, temporal and shared-vector tests run in GitHub Actions alongside Python reference tests.
