@@ -89,7 +89,27 @@ private:
  std::vector<std::string> path_to_head(const EventBranch&b)const{std::vector<std::string> path;std::set<std::string> seen;std::string id=b.head_event_id;while(!id.empty()){if(!seen.insert(id).second)throw std::runtime_error("event ancestry cycle detected");auto i=events_.find(id);if(i==events_.end())throw std::runtime_error("branch references missing event");if(i->second.root_id!=b.root_id)throw std::runtime_error("event ancestry crosses root");path.push_back(id);id=i->second.parent_event_id;}std::reverse(path.begin(),path.end());return path;}
  std::pair<State,std::int64_t> replay_head(const EventBranch&b)const{auto r=roots_.find(b.root_id);if(r==roots_.end())throw std::runtime_error("branch root missing");State s=r->second.initial_state;std::int64_t t=r->second.initial_time;for(const auto&id:path_to_head(b)){const auto&e=events_.at(id);if(e.time_before!=t||max_abs_error(e.input_state,s)>1e-10)throw std::runtime_error("event chain input/time mismatch");if(e.direction==EventDirection::Red&&t==std::numeric_limits<std::int64_t>::max())throw std::runtime_error("event time overflow");if(e.direction==EventDirection::Blue&&t==std::numeric_limits<std::int64_t>::min())throw std::runtime_error("event time underflow");const auto expected_boundary=e.direction==EventDirection::Red?t:t-1;const auto expected_after=e.direction==EventDirection::Red?t+1:t-1;if(e.boundary!=expected_boundary||e.time_after!=expected_after)throw std::runtime_error("event boundary/time-after mismatch");validate_module_version(e.module_id,e.module_version);s=apply(e.module_id,s,e.params,e.direction);if(max_abs_error(s,e.output_state)>1e-10)throw std::runtime_error("event chain output mismatch");t=e.time_after;}return {s,t};}
  static void validate_module_version(const std::string& id,const std::string& version){if((id=="RCS-01"||id=="RCS-02")&&version!="1.0")throw std::invalid_argument("unsupported module version");if(id!="RCS-01"&&id!="RCS-02")throw std::invalid_argument("unsupported event module ID");}
- void validate_graph()const{for(const auto&p:events_){const auto&e=p.second;validate_module_version(e.module_id,e.module_version);(void)path_to_head(EventBranch{"",e.root_id,e.id});if(!e.parent_event_id.empty()){auto parent=events_.find(e.parent_event_id);if(parent==events_.end()||parent->second.root_id!=e.root_id)throw std::runtime_error("event parent missing or cross-root");if(parent->second.time_after!=e.time_before||max_abs_error(parent->second.output_state,e.input_state)>1e-10)throw std::runtime_error("event parent chain mismatch");}else{const auto&r=roots_.at(e.root_id);if(e.time_before!=r.initial_time||max_abs_error(e.input_state,r.initial_state)>1e-10)throw std::runtime_error("root event mismatch");}}for(const auto&p:branches_)(void)replay_head(p.second);}
+ void validate_graph()const{
+  std::map<std::string,int> colors;
+  for(const auto& item:events_){
+   std::string id=item.first;std::vector<std::string> chain;
+   while(!id.empty()){auto color=colors.find(id);if(color!=colors.end()){if(color->second==1)throw std::runtime_error("event ancestry cycle detected");break;}auto current=events_.find(id);if(current==events_.end())throw std::runtime_error("event parent is missing");colors[id]=1;chain.push_back(id);id=current->second.parent_event_id;}
+   for(const auto& node:chain)colors[node]=2;
+  }
+  for(const auto& item:events_){
+   const auto& e=item.second;validate_module_version(e.module_id,e.module_version);validate(e.params);validate(e.input_state);validate(e.output_state);
+   if(!e.parent_event_id.empty()){auto parent=events_.find(e.parent_event_id);if(parent==events_.end()||parent->second.root_id!=e.root_id)throw std::runtime_error("event parent missing or cross-root");if(parent->second.time_after!=e.time_before||max_abs_error(parent->second.output_state,e.input_state)>1e-10)throw std::runtime_error("event parent chain mismatch");}
+   else{const auto& root=roots_.at(e.root_id);if(e.time_before!=root.initial_time||max_abs_error(e.input_state,root.initial_state)>1e-10)throw std::runtime_error("root event mismatch");}
+   if(e.direction==EventDirection::Red&&e.time_before==std::numeric_limits<std::int64_t>::max())throw std::runtime_error("event time overflow");
+   if(e.direction==EventDirection::Blue&&e.time_before==std::numeric_limits<std::int64_t>::min())throw std::runtime_error("event time underflow");
+   const auto expected_boundary=e.direction==EventDirection::Red?e.time_before:e.time_before-1;
+   const auto expected_after=e.direction==EventDirection::Red?e.time_before+1:e.time_before-1;
+   if(e.boundary!=expected_boundary||e.time_after!=expected_after)throw std::runtime_error("event boundary/time-after mismatch");
+   const State calculated=apply(e.module_id,e.input_state,e.params,e.direction);
+   if(max_abs_error(calculated,e.output_state)>1e-10)throw std::runtime_error("event output does not match its recorded map");
+  }
+  for(const auto& item:branches_)(void)replay_head(item.second);
+ }
  std::map<std::string,EventRoot> roots_;std::map<std::string,EventBranch> branches_;std::map<std::string,CoreEvent> events_;
 };
 } // namespace protagonist
