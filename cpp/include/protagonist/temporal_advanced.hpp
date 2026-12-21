@@ -154,12 +154,25 @@ public:
         std::ostringstream out;
         out << "PROTAGONIST_TEMPORAL_BRANCH_GRAPH\n1\n" << branches_.size() << '\n'
             << std::setprecision(std::numeric_limits<double>::max_digits10);
-        for (const auto& item : branches_) {
-            const auto& b=item.second;
-            out << std::quoted(b.id) << ' ' << std::quoted(b.parent_id) << ' ' << b.anchor_time;
-            for (double v : b.anchor_state) out << ' ' << v;
-            out << ' ' << b.parameters.size() << '\n';
-            for (const auto& entry : b.parameters.entries()) {
+        std::vector<const TemporalBranch*> pending;
+        std::vector<const TemporalBranch*> ordered;
+        for (const auto& item : branches_) pending.push_back(&item.second);
+        while (!pending.empty()) {
+            bool progressed=false;
+            for (auto it=pending.begin(); it!=pending.end();) {
+                const auto* b=*it;
+                bool parent_ready=b->parent_id.empty();
+                for (const auto* ready : ordered) if (ready->id==b->parent_id) parent_ready=true;
+                if (parent_ready) { ordered.push_back(b); it=pending.erase(it); progressed=true; }
+                else ++it;
+            }
+            if (!progressed) throw std::logic_error("branch graph contains unresolved ancestry");
+        }
+        for (const auto* b : ordered) {
+            out << std::quoted(b->id) << ' ' << std::quoted(b->parent_id) << ' ' << b->anchor_time;
+            for (double v : b->anchor_state) out << ' ' << v;
+            out << ' ' << b->parameters.size() << '\n';
+            for (const auto& entry : b->parameters.entries()) {
                 const auto& p=entry.second;
                 out << entry.first << ' ' << p.K << ' ' << p.L << ' ' << p.alpha << ' ' << p.beta << '\n';
             }
