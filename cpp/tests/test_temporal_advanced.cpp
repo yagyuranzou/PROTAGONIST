@@ -31,6 +31,10 @@ int main(){
   const auto s10=graph.state_at("root",10);
   graph.fork("experiment-A","root",s10,10);
   req(graph.size()==2,"branch graph size");
+  bool invalid_fork=false;
+  try { graph.fork("bad-anchor","root",State{9,9,9,9},10); }
+  catch(const std::invalid_argument&) { invalid_fork=true; }
+  req(invalid_fork,"branch fork must validate its parent anchor");
   const auto original=graph.state_at("root",15);
   graph.at("experiment-A").parameters.set(12,{0,0,0,0});
   const auto changed=graph.state_at("experiment-A",15);
