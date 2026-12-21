@@ -57,6 +57,10 @@ int main() {
     collapsed.points = {{Rational(2001,1000),0,0.1},{Rational(2004,1000),1,0.2}};
     assert(throws([&] { (void)export_automation(collapsed, false, RoundingMode::TowardZero); }));
 
+    auto bad_sequence = imported;
+    bad_sequence.points[1].sequence = 0;
+    assert(throws([&] { (void)export_automation(bad_sequence, true); }));
+
     std::cout << "Phase 07 automation adapter tests passed\n";
     return 0;
 }
