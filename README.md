@@ -28,3 +28,12 @@ The first dependency-free C++17 implementation of the original RCS-01 core and i
 - [C++ test report](cpp/TEST_REPORT.txt)
 
 This increment covers RCS-01 only. RCS-02 through RCS-05 remain separate reference-spec layers; JUCE, DAW, AU/VST3, and Reaktor integration are intentionally postponed.
+
+
+## C++17 engine
+
+- [C++ core and build instructions](cpp/README.md)
+- [RCS-01 checkpoint format and validation](cpp/docs/CHECKPOINT_FORMAT.md)
+- [Standalone Visual Lab](https://yagyuranzou.github.io/PROTAGONIST/)
+
+The Visual Lab is deployed from `visual-lab/` through GitHub Actions. Its checkpoint JSON is a browser-session format and is intentionally distinct from the C++ History Engine checkpoint.
