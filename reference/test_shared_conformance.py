@@ -21,7 +21,7 @@ def inverse(s, p):
     return (x0, y0, z0, w0)
 
 def main():
-    path = Path(__file__).with_name("rcs01_conformance_v1.tsv")
+    path = Path(__file__).resolve().parent.parent / "visual-lab" / "rcs01_conformance_v1.tsv"
     count = 0
     for line in path.read_text(encoding="utf-8").splitlines():
         if not line or line.startswith("#"):
