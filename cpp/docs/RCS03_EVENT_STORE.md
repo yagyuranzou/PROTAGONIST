@@ -6,7 +6,7 @@ Each CoreEvent has a unique event ID, parent event ID, root ID, module ID/versio
 
 ## Branching and replay
 
-An EventStore owns root states, branch heads, and an immutable event graph. Forking is allowed only at the root or an ancestor event on the selected parent branch. Branches share ancestry by event ID and can then append independent futures. Replay starts from the root and verifies the time boundary, input state, module execution, and recorded output at every event.
+An EventStore owns root states, branch heads, and an immutable event graph. Forking is allowed only at the root or an ancestor event on the selected parent branch. Branches share ancestry by event ID and can then append independent futures. A branch cursor can check out an ancestor or a descendant on its current lineage without deleting the event records; appending after checkout creates a new child event while the old future remains in the event graph. Replay starts from the root and verifies the time boundary, input state, module execution, and recorded output at every event.
 
 RED applies the forward map at the current boundary and advances time by one. BLUE applies the inverse map at the preceding boundary and moves time back by one. This is a recorded temporal computation, not History Undo/Redo.
 
