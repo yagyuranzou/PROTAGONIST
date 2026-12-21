@@ -1,6 +1,6 @@
 PROTAGONIST C++17 Mathematical Research Core — Integrated Test Report
 Date: 2026-12-21
-Scope: RCS-01 and RCS-02 maps; History/checkpoint; bidirectional temporal engine; ParameterTimeline and TemporalBranchGraph; RCS-03 EventStore; RCS-04 ModuleContract/ModuleChain and RCS adapters; RCS-05 control mapping and FM reference oscillator; shared RCS-01 conformance.
+Scope: RCS-01 and RCS-02 maps; History/checkpoint; bidirectional temporal engine; ParameterTimeline and TemporalBranchGraph; RCS-03 EventStore; RCS-04 ModuleContract/ModuleChain and RCS adapters; RCS-05 control mapping, FM reference oscillator and event-driven polyphonic audio engine; shared RCS-01 conformance.
 
 ## C++ implementation inventory
 
@@ -10,11 +10,11 @@ Scope: RCS-01 and RCS-02 maps; History/checkpoint; bidirectional temporal engine
 - include/protagonist/temporal.hpp, temporal_engine.hpp and temporal_advanced.hpp — bidirectional time traversal, boundary-indexed parameters, scheduler, branch graph, persistence and interval recomputation.
 - include/protagonist/event_store.hpp — RCS-03 immutable event graph, RED/BLUE records, branch cursor checkout, replay verification and serialization v1.
 - include/protagonist/module.hpp and module_adapters.hpp — RCS-04 generic module contract/composition plus RCS-01/RCS-02 adapters.
-- include/protagonist/sonification.hpp — RCS-05 invertible interior state/control mappings and deterministic FM reference oscillator.
+- include/protagonist/sonification.hpp — RCS-05 invertible interior state/control mappings and deterministic FM reference oscillator.\n- include/protagonist/audio_engine.hpp — sample-indexed AudioEventLog, ADSR, polyphonic voice allocation, PolyBLEP waveforms, 4x oversampling and FIR decimation.
 
 ## CTest inventory
 
-Twelve CTest targets:
+Thirteen CTest targets:
 1. rcs01_core_tests
 2. rcs02_core_tests
 3. module_contract_tests
@@ -26,14 +26,14 @@ Twelve CTest targets:
 9. rcs01_temporal_tests
 10. rcs01_temporal_engine_tests
 11. rcs01_temporal_advanced_tests
-12. rcs01_shared_conformance_tests
+12. audio_engine_tests\n13. rcs01_shared_conformance_tests
 
 The new tests verify:
 - RCS-02 forward/inverse in both directions and finite-input rejection.
 - Generic module parameter schema checks and reverse-order composition.
 - RCS-01/RCS-02 adapters in a composed module chain.
 - RCS-03 event append, immutable ancestry, branch fork, same-root event-graph cursor checkout, including retained futures, RED/BLUE traversal, replay and serialization round trip.
-- RCS-05 sigmoid/logit inverse on open ranges, endpoint rejection and tanh-capable mapping API, plus deterministic finite FM sample generation.
+- RCS-05 sigmoid/logit and tanh/atanh inverse on open ranges, endpoint and finite-precision saturation rejection, deterministic FM samples, transactional control updates, and event-driven polyphonic rendering/replay.
 
 The existing temporal advanced target verifies ParameterTimeline/TemporalBranchGraph serialization, deterministic scheduler behavior, branch independence, arbitrary-time navigation, forward/reverse interval recomputation, and transactional parameter edits.
 
@@ -55,9 +55,9 @@ Result:
 - Shared Python conformance vectors: PASS
 - C++ configure: PASS
 - C++ build: PASS
-- CTest: 12/12 PASS
+- CTest: 13/13 PASS
 
-This run validates the implementation at the stated commit. Later documentation-only commits do not change the tested C++ sources.
+This run validates the implementation at the stated commit. This run validates the C++ research core at the stated commit. Subsequent documentation-only commits do not change the tested C++ sources.
 
 ## Analytic status and numerical limits
 
@@ -66,12 +66,12 @@ This run validates the implementation at the stated commit. Later documentation-
 - Floating-point inverse round trips are tolerance-based, not bitwise exact.
 - RCS-03 event records and temporal persistence use deterministic versioned text formats; they are not encrypted/authenticated or crash-safe filesystem databases.
 - RCS-04 property flags are declarations backed by each module's separate proof/tests; the generic contract does not automatically prove arbitrary callbacks.
-- RCS-05 oscillator output is deterministic for fixed runtime, sample rate, controls and initial phases, but is not band-limited and does not guarantee absence of FM sideband aliasing.
+- RCS-05 polyphonic engine is deterministic for a fixed runtime, sample rate, configuration and event log. PolyBLEP and 4x oversampling/FIR reduce aliasing but do not guarantee zero FM sideband aliasing.
 - Numerical research package 2 is intentionally deferred: long-trajectory stress, precision/error growth, broad sensitivity experiments, cross-platform numerical profiles, and performance/memory measurements.
 
 ## Explicitly out of scope
 
-- JUCE, AU/VST3, DAW host integration, GUI and Reaktor Ensemble.
+- Complete MIDI/automation protocol, lock-free real-time callback, JUCE, AU/VST3, DAW host integration, GUI and Reaktor Ensemble.
 - Dynamic module library loading, schema migration and distributed event merging.
 - Authenticated storage and crash-safe filesystem replacement.
 - Physical time travel or causal reversal.
