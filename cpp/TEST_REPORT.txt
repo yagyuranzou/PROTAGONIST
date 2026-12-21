@@ -10,7 +10,8 @@ Scope: RCS-01 and RCS-02 maps; History/checkpoint; bidirectional temporal engine
 - include/protagonist/temporal.hpp, temporal_engine.hpp and temporal_advanced.hpp — bidirectional time traversal, boundary-indexed parameters, scheduler, branch graph, persistence and interval recomputation.
 - include/protagonist/event_store.hpp — RCS-03 immutable event graph, RED/BLUE records, branch cursor checkout, replay verification and serialization v1.
 - include/protagonist/module.hpp and module_adapters.hpp — RCS-04 generic module contract/composition plus RCS-01/RCS-02 adapters.
-- include/protagonist/sonification.hpp — RCS-05 invertible interior state/control mappings and deterministic FM reference oscillator.\n- include/protagonist/audio_engine.hpp — sample-indexed AudioEventLog, ADSR, polyphonic voice allocation, PolyBLEP waveforms, 4x oversampling and FIR decimation.
+- include/protagonist/sonification.hpp — RCS-05 invertible interior state/control mappings and deterministic FM reference oscillator.
+- include/protagonist/audio_engine.hpp — sample-indexed AudioEventLog, ADSR, polyphonic voice allocation, PolyBLEP waveforms, 4x oversampling and FIR decimation.
 
 ## CTest inventory
 
@@ -26,7 +27,8 @@ Thirteen CTest targets:
 9. rcs01_temporal_tests
 10. rcs01_temporal_engine_tests
 11. rcs01_temporal_advanced_tests
-12. audio_engine_tests\n13. rcs01_shared_conformance_tests
+12. audio_engine_tests
+13. rcs01_shared_conformance_tests
 
 The new tests verify:
 - RCS-02 forward/inverse in both directions and finite-input rejection.
