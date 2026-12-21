@@ -13,7 +13,8 @@ This directory contains a dependency-free C++17 implementation of the original P
 - No state clamping, normalization, audio processing, GUI, JUCE, DAW, or Reaktor dependency.
 - `History` stores a full parameter snapshot plus before/after states for every transition.
 - History supports apply, undo, redo, fork-at-current-cursor, reset, and truncation of the abandoned future when applying after undo.
-- Versioned checkpoint import/export preserves the full timeline, cursor, redo future, and parameter snapshots; import validates the complete transition chain before returning a restored history.\n- Forks are independent copies. A fork copies the prefix through its current cursor and does not consume or mutate the parent's redo future.
+- Versioned checkpoint import/export preserves the full timeline, cursor, redo future, and parameter snapshots; import validates the complete transition chain before returning a restored history.
+- Forks are independent copies. A fork copies the prefix through its current cursor and does not consume or mutate the parent's redo future.
 - The independent history tests cover seeded randomized sequences, 400-step undo/redo, and mid-cursor fork behavior.
 
 ## Build and test
@@ -30,7 +31,10 @@ Or run the test executables directly:
 
 ```sh
 ./build/test_rcs01
-./build/test_history\n./build/test_checkpoint
+./build/test_history
+./build/test_checkpoint
 ```
 
 See `docs/CHECKPOINT_FORMAT.md` for the version 1 persistence contract. See `docs/SOURCE_AUDIT_2026-12-21.md` for the baseline source audit and `TEST_REPORT.txt` for the test record.
+
+GitHub Actions publishes the Visual Lab from `visual-lab/` after the Pages site is enabled; C++ checkpoint tests run in the same workflow.
