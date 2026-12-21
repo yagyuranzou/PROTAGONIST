@@ -50,7 +50,7 @@ Changing a past boundary parameter changes the recomputed trajectory from that b
 
 ## 5. Shared cross-language conformance vectors
 
-reference/rcs01_conformance_v1.tsv is the versioned source of truth for the initial shared vectors. Each row contains:
+visual-lab/rcs01_conformance_v1.tsv is the versioned source of truth for the initial shared vectors. Each row contains:
 - initial state (x,y,z,w);
 - parameters (K,L,alpha,beta);
 - expected forward state;
