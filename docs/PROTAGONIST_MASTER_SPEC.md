@@ -697,7 +697,8 @@ Python 參考測試的歷史基線為 **9 tests passed**。新增 C++ RCS-02、E
 | RCS-04 composition | C++ ModuleContract／ModuleChain、RCS adapters、逆序組合及 canonical structure 相容性 | 維度／參數 schema 驗證及組合逆運算通過；不代表動態載入或任意跨維度轉換 |
 | RCS-05 mapping | Sigmoid → Logit | 測試範圍內往返誤差符合測試精度 |
 | RCS-05 endpoints | 對映端點交給 Logit | 正確拒絕，避免無限值 |
-| RCS-05 oscillator | 兩個相同設定的振盪器各輸出 4,096 samples | 序列一致、數值有限、振幅不超出設定上限 |\n| RCS-05 audio engine | AudioEventLog round-trip；polyphonic note／automation event render twice | 相同事件記錄產生相同 sample sequence；輸出有限；voice release 完成 |
+| RCS-05 oscillator | 兩個相同設定的振盪器各輸出 4,096 samples | 序列一致、數值有限、振幅不超出設定上限 |
+| RCS-05 audio engine | AudioEventLog round-trip；polyphonic note／automation event render twice | 相同事件記錄產生相同 sample sequence；輸出有限；voice release 完成 |
 
 ### 7.1 測試結果的限制
 
