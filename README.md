@@ -9,6 +9,7 @@
 - [完整數學與系統規格（EPISODE 01–05）](docs/PROTAGONIST_MASTER_SPEC.md)
 - [核心邏輯審查與架構路線圖](docs/CORE_LOGIC_AUDIT_AND_ROADMAP.md)
 - [時間方向與參數時間線模型](docs/TEMPORAL_DIRECTION_MODEL.md)
+- [數學解析推導（RCS-01／RCS-02）](docs/MATHEMATICAL_DERIVATIONS.md)
 - [測試報告](cpp/TEST_REPORT.txt)
 - [RCS-02 辛映射解析證明](cpp/docs/RCS02_CANONICAL_PROOF.md)
 - [RCS-03 Event Store](cpp/docs/RCS03_EVENT_STORE.md)
