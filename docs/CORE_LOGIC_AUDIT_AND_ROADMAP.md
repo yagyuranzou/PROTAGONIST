@@ -139,7 +139,8 @@ The intended dependency direction is:
 | Python reference | Implemented and tested | Reference behavior, not product integration |
 | C++17 RCS-01 | Implemented | Independent core and tests |
 | C++ History | Implemented | Linear RCS-01 timeline with cursor and parameter snapshots; navigation is not temporal inversion |
-| Temporal direction layer | Implemented in C++ | Computes adjacent future/past states from the current state; distinct from History cursor navigation |\n| Parameter timeline / TemporalEngine | First C++ implementation and tests added | Stores finite parameter snapshots by transition-boundary index; missing boundaries fail without moving state; in-memory only |
+| Temporal direction layer | Implemented in C++ | Computes adjacent future/past states from the current state; distinct from History cursor navigation |
+| Parameter timeline / TemporalEngine | First C++ implementation and tests added | Stores finite parameter snapshots by transition-boundary index; missing boundaries fail without moving state; in-memory only |
 | C++ checkpoint v1 | Implemented | Validated linear timeline persistence |
 | Visual Lab | Separate JavaScript implementation | Research observer; not directly connected to C++ |
 | RCS-02 | Python reference/specification | Separate symplectic variant; not in C++ RCS-01 core |
@@ -275,6 +276,8 @@ Only after Gates A–E should the project define a product-facing control archit
 2. Design a module contract that supports module-specific parameters without changing RCS-01.
 3. Specify replay-by-recomputation separately from cursor navigation.
 4. Expand numerical stress tests and parameter-sensitivity validation.
-5. Implement a boundary-indexed parameter timeline and connect it to bidirectional temporal stepping.\n6. Add shared conformance vectors across Python, C++ and Visual Lab.\n7. Update the master specification so every claim identifies its implementation layer and validation status.
+5. Implement a boundary-indexed parameter timeline and connect it to bidirectional temporal stepping.
+6. Add shared conformance vectors across Python, C++ and Visual Lab.
+7. Update the master specification so every claim identifies its implementation layer and validation status.
 
 **Project principle:** preserve the mathematical object; make every surrounding system explainable; add complexity only after its contract can be tested.
