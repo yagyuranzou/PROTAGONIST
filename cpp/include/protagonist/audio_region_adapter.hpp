@@ -3,7 +3,6 @@
 #include "protagonist/multi_domain_time.hpp"
 
 #include <cstdint>
-#include <limits>
 #include <stdexcept>
 #include <string>
 
@@ -20,6 +19,7 @@ struct CanonicalAudioRegion {
     std::string source_id;
     std::int64_t source_start_frame{};
     std::int64_t source_length_frames{};
+    std::int64_t source_origin_frame{};
     std::uint32_t sample_rate{};
     Rational document_start_seconds{};
     Rational document_end_seconds{};
@@ -56,8 +56,8 @@ inline CanonicalAudioRegion import_audio_region(
                                             source_origin_frame, document_placement);
     if (end <= start)
         throw std::invalid_argument("audio region canonical end must follow start");
-    return {source.source_id, source.start_frame, source.length_frames, source.sample_rate,
-            start, end, document_placement};
+    return {source.source_id, source.start_frame, source.length_frames, source_origin_frame,
+            source.sample_rate, start, end, document_placement};
 }
 
 inline ExportedAudioRegion export_audio_region(
@@ -72,8 +72,10 @@ inline ExportedAudioRegion export_audio_region(
         throw std::invalid_argument("audio region canonical end must follow start");
 
     const Rational rate(static_cast<std::int64_t>(source.sample_rate), 1);
-    const auto exact_start = (source.document_start_seconds - source.document_placement) * rate;
-    const auto exact_end = (source.document_end_seconds - source.document_placement) * rate;
+    const auto exact_start = Rational(source.source_origin_frame, 1) +
+        (source.document_start_seconds - source.document_placement) * rate;
+    const auto exact_end = Rational(source.source_origin_frame, 1) +
+        (source.document_end_seconds - source.document_placement) * rate;
     const bool start_exact = exact_start.denominator() == 1;
     const bool end_exact = exact_end.denominator() == 1;
     if (require_exact && (!start_exact || !end_exact))
