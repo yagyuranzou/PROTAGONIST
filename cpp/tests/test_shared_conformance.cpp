@@ -20,6 +20,6 @@ int main(){
    ++count;
   }
   if(count==0)throw std::runtime_error("no shared vectors loaded");
-  std::cout<<"PASS: "<<count<<" shared RCS-01 conformance vectors\\n"; return 0;
- }catch(const std::exception&e){std::cerr<<"FAIL: "<<e.what()<<'\\n';return 1;}
+  std::cout<<"PASS: "<<count<<" shared RCS-01 conformance vectors\n"; return 0;
+ }catch(const std::exception&e){std::cerr<<"FAIL: "<<e.what()<<'\n';return 1;}
 }
