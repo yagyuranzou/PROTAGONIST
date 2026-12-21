@@ -14,12 +14,6 @@ PROTAGONIST 的核心不是某一種音色、效果器或合成器架構，而�
 
 **核心原則：Reversibility First. Complexity Follows.**
 
-最終產品方向為「一套數學核心規格，兩個獨立產品實作」：
-
-1. **PROTAGONIST Synthesizer Plugin**：可在 DAW 中使用的獨立合成器插件，預期支援 AU／VST3、MIDI、狀態保存及聲音生成。
-2. **PROTAGONIST Reaktor Ensemble**：在 Native Instruments Reaktor 中實作同一套數學規則，提供可探索的模組化聲音環境。
-
-兩個產品共享數學規格與測試案例，但可以使用不同的聲音引擎和介面。C++ 參考實作是跨產品的行為基準，不代表插件或 Reaktor 版本已經完成。
 
 ### 0.1 驗證標記
 
