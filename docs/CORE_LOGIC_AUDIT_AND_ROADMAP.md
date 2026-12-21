@@ -139,7 +139,7 @@ The intended dependency direction is:
 | Python reference | Implemented and tested | Reference behavior, not product integration |
 | C++17 RCS-01 | Implemented | Independent core and tests |
 | C++ History | Implemented | Linear RCS-01 timeline with cursor and parameter snapshots; navigation is not temporal inversion |
-| Temporal direction layer | First C++ implementation added | Computes adjacent future/past states from the current state; per-boundary parameter scheduling remains external |
+| Temporal direction layer | Implemented in C++ | Computes adjacent future/past states from the current state; distinct from History cursor navigation |\n| Parameter timeline / TemporalEngine | First C++ implementation and tests added | Stores finite parameter snapshots by transition-boundary index; missing boundaries fail without moving state; in-memory only |
 | C++ checkpoint v1 | Implemented | Validated linear timeline persistence |
 | Visual Lab | Separate JavaScript implementation | Research observer; not directly connected to C++ |
 | RCS-02 | Python reference/specification | Separate symplectic variant; not in C++ RCS-01 core |
@@ -158,7 +158,7 @@ These operations need different contracts:
 
 The C++ History implementation has now been corrected: undo and redo navigate using the stored before/after snapshots, while numerical inverse remains a separate mathematical-core operation. This avoids accumulating floating-point inverse drift during timeline navigation. A deterministic replay method is now implemented: it recomputes from the root through a selected cursor without mutating the active cursor. Tests cover both a mid-history cursor and the full history.
 
-The project now also has a distinct temporal-direction layer. Its contract is not Undo: from the currently held state, it computes one adjacent state toward the future using F, or toward the past using F⁻¹, and updates a signed temporal position. It permits direction changes at any reached state without requiring a stored History record. For time-varying parameters, the caller must supply the parameter snapshot belonging to the crossed transition boundary; reverse traversal consumes those snapshots in reverse temporal order. The first C++ implementation and three test groups are in temporal.hpp and test_temporal.cpp. Parameter scheduling/storage is not yet implemented.
+The project now also has a distinct temporal-direction layer. Its contract is not Undo: from the currently held state, it computes one adjacent state toward the future using F, or toward the past using F⁻¹, and updates a signed temporal position. It permits direction changes at any reached state without requiring a stored History record. ParameterTimeline and TemporalEngine now store parameter snapshots by transition-boundary index and select the correct snapshot automatically in either direction. The C++ implementation and tests are in temporal.hpp, temporal_engine.hpp, test_temporal.cpp and test_temporal_engine.cpp. The timeline is currently in-memory only; persistence, automated parameter generators and a durable branch graph remain open.
 
 ### G2 — Linear history versus event graph
 
@@ -275,6 +275,6 @@ Only after Gates A–E should the project define a product-facing control archit
 2. Design a module contract that supports module-specific parameters without changing RCS-01.
 3. Specify replay-by-recomputation separately from cursor navigation.
 4. Expand numerical stress tests and parameter-sensitivity validation.
-5. Add and test the explicit temporal-direction layer independently of History navigation.\n6. Update the master specification so every claim identifies its implementation layer and validation status.
+5. Implement a boundary-indexed parameter timeline and connect it to bidirectional temporal stepping.\n6. Add shared conformance vectors across Python, C++ and Visual Lab.\n7. Update the master specification so every claim identifies its implementation layer and validation status.
 
 **Project principle:** preserve the mathematical object; make every surrounding system explainable; add complexity only after its contract can be tested.
