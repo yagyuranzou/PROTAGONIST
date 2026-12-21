@@ -172,7 +172,7 @@
   const toggle = document.getElementById('directionToggle');
   const minAngle = -135;
   const maxAngle = 135;
-  let angle = 0;
+  let angle = 67.5;
   let value = 0.5;
   let dragging = false;
   let pointerStart = 0;
@@ -184,24 +184,20 @@
     knob.setAttribute('aria-valuenow', String(Number(value.toFixed(4))));
   };
   const setAngle = next => {
+    const previousAngle = angle;
     angle = Math.max(minAngle, Math.min(maxAngle, next));
     const normalized = (angle - minAngle) / (maxAngle - minAngle);
     let nextValue = normalized * 2 - 1;
-    // Zero is excluded without introducing a dead zone: crossing zero changes
-    // sign immediately and uses the smallest representable UI step.
-    if (Math.abs(nextValue) < 0.001) {
-      nextValue = lastNonZeroSign * 0.001;
-    } else {
-      lastNonZeroSign = Math.sign(nextValue);
+    // Zero is excluded with no dead zone: either side remains reachable,
+    // and the exact crossing point takes the sign of the movement direction.
+    if (nextValue === 0) {
+      nextValue = Math.sign(angle - previousAngle || lastNonZeroSign) * 0.001;
+    } else if (Math.abs(nextValue) < 0.001) {
+      nextValue = Math.sign(nextValue) * 0.001;
     }
+    lastNonZeroSign = Math.sign(nextValue);
     value = nextValue;
     render();
-  };
-  const pointAngle = event => {
-    const rect = knob.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    return Math.atan2(event.clientY - cy, event.clientX - cx) * 180 / Math.PI + 90;
   };
   knob.addEventListener('pointerdown', event => {
     dragging = true;
