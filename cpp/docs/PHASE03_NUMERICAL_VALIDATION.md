@@ -1,6 +1,6 @@
 # Phase 03 — Numerical Validation Package
 
-**Status:** Implemented research profiles; C++ build and all 15 CTest targets passed on Ubuntu, macOS and Windows in GitHub Actions run #200.  
+**Status:** Implemented research profiles; C++ build and all 15 CTest targets passed on Ubuntu, macOS and Windows in GitHub Actions run #210, including analytic sensitivity checks and long-horizon/scale profiles for both RCS maps.  
 **Scope:** RCS-01 and RCS-02 numerical behavior. This package does not alter either mathematical definition.
 
 ## 1. Validation policy
