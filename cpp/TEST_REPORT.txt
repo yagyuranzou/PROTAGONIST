@@ -49,9 +49,9 @@ The existing temporal advanced target verifies ParameterTimeline/TemporalBranchG
 ## Integrated CI result
 
 GitHub Actions workflow: PROTAGONIST Core Conformance
-Run: #132
-Run ID: 50757024323
-Commit tested: bbf1b286df56eec222f111cb974f300abc711b4e
+Run: #146
+Run ID: 50757412588
+Commit tested: a17afe7802cc8276fab5ef0b0e6c140af6fd9b99
 Result:
 - Python reference job: PASS
 - Shared Python conformance vectors: PASS
@@ -59,7 +59,7 @@ Result:
 - C++ build: PASS
 - CTest: 13/13 PASS
 
-This run validates the implementation at the stated commit. This run validates the C++ research core at the stated commit. Subsequent documentation-only commits do not change the tested C++ sources.
+This run validates the C++ research core at the stated commit. Subsequent documentation-only commits do not change the tested C++ sources.
 
 ## Analytic status and numerical limits
 
