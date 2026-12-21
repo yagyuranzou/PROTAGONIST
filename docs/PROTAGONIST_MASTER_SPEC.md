@@ -694,7 +694,7 @@ Python 參考測試的歷史基線為 **9 tests passed**。新增 C++ RCS-02、E
 | RCS-02 round trip | 5,000 組隨機狀態，forward → inverse | 最大座標誤差小於 \(2\times10^{-12}\) |
 | RCS-02 symplectic | canonical ordering 下有限差分檢查 \(M^TJM=J\) | 最大元素誤差小於 \(2\times10^{-5}\) |
 | RCS-03 event store | C++ EventStore v1：append、RED/BLUE、branch fork／checkout、replay 與序列化 | 事件鏈、時間邊界與輸入／輸出狀態一致性通過；不代表加密資料庫或 crash-safe filesystem |
-| RCS-04 composition | Python 參考程式中 RCS-01 與 RCS-02 的已知四維組合案例 | 最大座標誤差小於 \(2\times10^{-12}\)；不代表通用模組載入器 |
+| RCS-04 composition | C++ ModuleContract／ModuleChain、RCS adapters、逆序組合及 canonical structure 相容性 | 維度／參數 schema 驗證及組合逆運算通過；不代表動態載入或任意跨維度轉換 |
 | RCS-05 mapping | Sigmoid → Logit | 測試範圍內往返誤差符合測試精度 |
 | RCS-05 endpoints | 對映端點交給 Logit | 正確拒絕，避免無限值 |
 | RCS-05 oscillator | 兩個相同設定的振盪器各輸出 4,096 samples | 序列一致、數值有限、振幅不超出設定上限 |
