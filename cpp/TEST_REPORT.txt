@@ -19,7 +19,7 @@ Core test groups: 6
 - 10,000-step finite trajectory for the test profile.
 
 History test groups: 7
-- Apply, undo, redo using retained parameter snapshots.
+- Apply, cursor undo/redo using exact before/after snapshots; numerical inverse is tested separately in the core suite.
 - Fork independence from parent history.
 - Append after undo truncates abandoned future.
 - Bounds checking and reset.
