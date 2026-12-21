@@ -19,6 +19,7 @@
 - [Phase 03 Numerical Validation](cpp/docs/PHASE03_NUMERICAL_VALIDATION.md)
 - [Phase 05 Post-Production Architecture](cpp/docs/PHASE05_POST_PRODUCTION_ARCHITECTURE.md)
 - [Phase 06 Offline Modulation Routing](cpp/docs/PHASE06_OFFLINE_MODULATION_ROUTING.md)
+- [Phase 07 Dual / Multi-Domain Time Model](docs/PHASE07_MULTI_DOMAIN_TIME_MODEL.md)
 
 ## Reference implementation
 進入 reference 資料夾後執行：python -m unittest -v
