@@ -17,3 +17,14 @@
 **Reversibility First. Complexity Follows.**
 
 RCS-01 是原始可逆核心；RCS-02 是獨立的 canonical symplectic 變體，不得與 RCS-01 混為同一公式。
+
+
+## C++17 Mathematical Core (Phase 1–3)
+
+The first dependency-free C++17 implementation of the original RCS-01 core and its independent test suite is available in [`cpp/`](cpp/README.md).
+
+- [C++ core and build instructions](cpp/README.md)
+- [Source audit](cpp/docs/SOURCE_AUDIT_2026-12-21.md)
+- [C++ test report](cpp/TEST_REPORT.txt)
+
+This increment covers RCS-01 only. RCS-02 through RCS-05 remain separate reference-spec layers; JUCE, DAW, AU/VST3, and Reaktor integration are intentionally postponed.
