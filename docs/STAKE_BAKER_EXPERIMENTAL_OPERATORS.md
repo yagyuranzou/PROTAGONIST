@@ -538,3 +538,236 @@ STAKE & BAKER PLUS remains an experimental mathematical research layer. It does 
 ---
 
 **Design note:** The names borrow a conceptual vocabulary from Tezos, but the mathematics is independent of Tezos. STAKE expresses weighted coupling; BAKER expresses state composition. Their most interesting shared property is that both are reversible individually while their order of composition generally matters.
+
+
+## 11. STAKE & BAKER PLUS — Temporal / Ether Mathematics
+
+**Status:** Extended mathematical research proposal / not part of the canonical PROTAGONIST core  
+**Scope:** Additive dimensional extension from the existing four-dimensional state  
+**Principle:** Preserve all previous definitions. This section adds research structures; it does not replace, rename, or reinterpret the original coordinates.
+
+### 11.1 Mathematical and aesthetic doctrine
+
+STAKE & BAKER PLUS may use an intentionally expansive, cosmological vocabulary—TIME, PHASE, ACTION, ETHER, FIELD, CONTINUUM—while maintaining strict mathematical standards.
+
+The terminology is an aesthetic and conceptual layer, not evidence for a physical theory. In particular, “ETHER” is not a claim that a luminiferous or other physical ether exists.
+
+The research follows five rules:
+
+1. **Mathematical integrity:** definitions, derivations, and theorems must be internally consistent and independently checkable.
+2. **Structural necessity:** every added coordinate must have a declared mathematical role; a decorative coordinate does not increase the system's true degrees of freedom.
+3. **Reversibility:** every proposed transformation must state its domain, inverse, parameter requirements, and any information that must be retained.
+4. **Geometric honesty:** volume preservation, symplecticity, contact geometry, and physical conservation are distinct properties and must not be conflated.
+5. **Symbolic aesthetics:** notation and terminology may be expressive, but must never conceal an undefined operation or an unproved claim.
+
+The intended result is mathematically serious work presented through a distinctive symbolic and cosmological vocabulary.
+
+### 11.2 Dimensional ladder: 4D → 5D → 6D → 7D
+
+The original state remains:
+
+\[
+S_4=(x,y,z,w)\in\mathbb{R}^4.
+\]
+
+No original coordinate or operator is removed.
+
+#### 5D — TIME: Temporal Continuum
+
+Add a time coordinate:
+
+\[
+S_5=(x,y,z,w,t)\in\mathbb{R}^5.
+\]
+
+The coordinate \(t\) is part of the mathematical state, rather than merely an external log timestamp. This permits explicitly time-dependent operator families, for example:
+
+\[
+\operatorname{STAKE}_{\lambda(t)}:
+y'=y+\lambda(t)x,
+\]
+
+\[
+\operatorname{BAKER}_{\mu(t)}:
+z'=z+\mu(t)y.
+\]
+
+A time-dependent coefficient is not, by itself, a loss of reversibility. For a fixed time \(t\), each shear still has its corresponding inverse using the same coefficient evaluated at that same time.
+
+A temporal advance can be included as an additional map:
+
+\[
+T_\tau(x,y,z,w,t)
+=(x,y,z,w,t+\tau).
+\]
+
+A complete step must specify the order of the temporal shift and the time-dependent operators. Its inverse must undo those maps in reverse order and evaluate the coefficients at the recovered time. This makes the time convention explicit and prevents an ambiguous use of \(\lambda(t)\) or \(\mu(t)\).
+
+Research topics: non-autonomous dynamical systems, time-dependent flows, temporal composition, and reversible time-coordinate transformations.
+
+#### 6D — PHASE: Extended Temporal Phase Space
+
+Add a coordinate conjugate to time:
+
+\[
+S_6=(x,y,z,w,t,p_t)\in\mathbb{R}^6.
+\]
+
+Here \(p_t\) is a formal temporal conjugate variable. In extended Hamiltonian mechanics it is commonly associated, subject to sign and convention choices, with negative energy. It is not simply another clock reading or an independently assumed physical quantity.
+
+If the original four coordinates are equipped with a suitable symplectic pairing, a candidate extended symplectic form is:
+
+\[
+\Omega_6=
+dx\wedge dy+
+dz\wedge dw+
+dt\wedge dp_t.
+\]
+
+This form is non-degenerate and closed on \(\mathbb{R}^6\). It defines a six-dimensional symplectic space.
+
+Important qualification: defining \(\Omega_6\) does not prove that every existing STAKE or BAKER map preserves it. Each operator, and each proposed extension to \((t,p_t)\), must be tested against:
+
+\[
+F^*\Omega_6=\Omega_6.
+\]
+
+If this identity fails, the map is not symplectic with respect to this form, even if its Jacobian determinant is one. A symplectic extension may require a redesigned lift or additional coupled coordinate transformations; the original four-dimensional formulas remain unchanged.
+
+Research topics: extended phase space, Hamiltonian flows, canonical transformations, temporal conjugacy, and symplectic invariants.
+
+#### 7D — ACTION / ETHER: Contact-Geometric Extension
+
+Add an action-like coordinate \(\sigma\):
+
+\[
+S_7=(x,y,z,w,t,p_t,\sigma)\in\mathbb{R}^7.
+\]
+
+A candidate contact one-form is:
+
+\[
+\alpha=
+d\sigma-y\,dx-w\,dz-p_t\,dt.
+\]
+
+This is the standard contact form on a seven-dimensional space with three coordinate-momentum pairs and one additional action coordinate. It satisfies the contact condition:
+
+\[
+\alpha\wedge(d\alpha)^3\neq 0.
+\]
+
+The seventh coordinate \(\sigma\) is proposed as an action / generating-phase coordinate. Its precise interpretation and units must be fixed by the chosen mathematical model; “phase” and “action” are related concepts in some formulations but are not interchangeable without a declared convention.
+
+A transformation \(F\) is contact with conformal factor \(g\neq0\) when:
+
+\[
+F^*\alpha=g\,\alpha.
+\]
+
+The stricter special case \(g=1\) preserves the contact form itself. A future STAKE & BAKER PLUS contact lift must specify which condition it targets and prove the corresponding identity. Merely adding \(\sigma\) does not make a transformation contact.
+
+Research topics: contact transformations, contact Hamiltonian systems, Reeb dynamics, generating functions, action evolution, and the relationship between symplectic and contact geometry.
+
+### 11.3 ETHER FIELD — a field over the state space, not an eighth dimension
+
+ETHER is proposed as a mathematical field layer defined over the seven-dimensional state space, not as an additional coordinate:
+
+\[
+\mathcal{E}:\mathcal{M}_7\rightarrow\mathbb{R}.
+\]
+
+At the initial stage, \(\mathcal{E}\) may be a scalar field. More elaborate alternatives—vector fields, differential forms, tensor fields, or sections of suitable bundles—must be introduced only when their mathematical role is specified.
+
+Possible research vocabulary:
+
+- **Ether Potential:** a scalar potential or other explicitly defined field quantity.
+- **Field Gradient:** the differential \(d\mathcal{E}\), or a gradient after a metric has been specified.
+- **Phase Coupling:** a defined interaction between field data and phase-space coordinates.
+- **Temporal Curvature:** curvature of a specified connection or geometric structure; not an informal synonym for changing time.
+- **Geometric Invariants:** quantities proven invariant under a stated class of transformations.
+- **Reversible Field Transformation:** an invertible map acting on the base space and, where relevant, a compatible transformation of the field.
+
+A scalar field alone does not define a metric, connection, curvature, physical medium, or conservation law. Those require additional structures and explicit definitions.
+
+### 11.4 Cross-dimensional operator research
+
+The research objective is to investigate compatible extensions of the original operators across the dimensional ladder:
+
+\[
+F_4
+\longrightarrow
+F_5
+\longrightarrow
+F_6
+\longrightarrow
+F_7.
+\]
+
+Each arrow denotes a proposed extension, not an automatic consequence of adding a coordinate.
+
+For every extension, document:
+
+1. The complete domain and codomain.
+2. The forward transformation.
+3. The explicit inverse transformation.
+4. Whether the added coordinates are independent degrees of freedom.
+5. Whether the map preserves volume, a symplectic form, a contact structure, or none of these.
+6. Required parameter snapshots, auxiliary data, and numerical precision.
+7. Analytic proof and separate computational conformance tests.
+
+A higher-dimensional extension must not silently change the original four-dimensional STAKE and BAKER definitions. A lifted operator may act on new coordinates while restricting to the original map on the original coordinates, but that compatibility must be demonstrated.
+
+### 11.5 Research programme
+
+| Layer | Principal mathematical subjects | Main question |
+|---|---|---|
+| 5D — TIME | Non-autonomous dynamics, temporal maps, reversible flows | How does explicit time participate in an invertible evolution? |
+| 6D — PHASE | Symplectic geometry, Hamiltonian mechanics, canonical transformations | Can the extended operators preserve a declared symplectic structure? |
+| 7D — ACTION / ETHER | Contact geometry, contact Hamiltonians, differential forms | Can the operators admit a coherent contact lift and action coordinate? |
+| Cross-dimensional | Lie theory, noncommutative algebra, invariants, numerical analysis | Which structures survive composition and dimensional extension? |
+
+### 11.6 Verification and claim discipline
+
+The following distinctions are mandatory in all future documentation:
+
+- **Defined:** a mathematical object has been specified precisely.
+- **Analytically established:** a property has been proved from the definitions.
+- **Symbolically verified:** an independent symbolic calculation confirms an identity.
+- **Numerically tested:** a finite-precision implementation has been tested under stated conditions.
+- **Implemented:** working software exists and is identified by version or commit.
+- **Proposed:** a research direction has not yet been established.
+
+In particular:
+
+- The standard form \(\Omega_6\) defines a candidate symplectic structure; it does not establish that the current operators are symplectic.
+- The form \(\alpha\) is a candidate contact form on the proposed 7D space; it does not establish that a current operator preserves it.
+- ETHER is a mathematical field proposal, not a physical discovery.
+- A reversible real-arithmetic formula does not guarantee bitwise reversibility in floating-point computation.
+- Higher dimension does not automatically mean greater complexity, more information, or additional independent degrees of freedom.
+
+### 11.7 Status
+
+| Component | Status |
+|---|---|
+| Original 4D STAKE and BAKER | Existing experimental definitions; unchanged |
+| 5D temporal state | Proposed extension |
+| Time-dependent STAKE / BAKER | Proposed operator families |
+| 6D extended phase space | Candidate geometric structure defined |
+| Symplecticity of extended operators | Open; requires proof |
+| 7D action coordinate | Proposed extension |
+| 7D contact form | Standard candidate form defined |
+| Contact lift of STAKE / BAKER | Open; requires construction and proof |
+| ETHER field | Conceptual mathematical research proposal |
+| Higher-dimensional implementation | Not implemented |
+| Canonical PROTAGONIST integration | Not approved |
+
+The dimensional expansion is an additive research programme. The original four-dimensional system and all earlier PLUS material remain intact. No result in this section changes the canonical PROTAGONIST core.
+
+### 11.8 Design statement
+
+> The mathematics must remain exact. The structure may become immense. The notation may evoke a universe. None of these permissions allows an unproved statement to become a theorem.
+
+STAKE & BAKER PLUS aims to combine rigorous mathematics with a distinctive symbolic universe: scientific in its definitions, expansive in its geometry, and unapologetically elaborate in its presentation.
+
+---
