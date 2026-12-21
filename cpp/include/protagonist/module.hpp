@@ -21,6 +21,8 @@ struct ModuleContract {
     bool volume_preserving{};
     bool symplectic{};
     std::string symplectic_structure_id;
+    std::vector<std::string> state_coordinate_names;
+    std::vector<std::string> parameter_names;
 };
 
 class ReversibleModule {
@@ -37,6 +39,12 @@ public:
     FunctionModule(ModuleContract c, Map f, Map i) : contract_(std::move(c)), forward_(std::move(f)), inverse_(std::move(i)) {
         if (contract_.module_id.empty() || contract_.version.empty() || contract_.state_dimension==0 || !contract_.bijective || !forward_ || !inverse_)
             throw std::invalid_argument("invalid reversible module contract");
+        if (contract_.symplectic && (!contract_.volume_preserving || contract_.state_dimension % 2 != 0))
+            throw std::invalid_argument("symplectic module must be even-dimensional and volume-preserving");
+        if (!contract_.state_coordinate_names.empty() && contract_.state_coordinate_names.size()!=contract_.state_dimension)
+            throw std::invalid_argument("state coordinate schema dimension mismatch");
+        if (!contract_.parameter_names.empty() && contract_.parameter_names.size()!=contract_.parameter_dimension)
+            throw std::invalid_argument("parameter schema dimension mismatch");
         if (contract_.symplectic && contract_.symplectic_structure_id.empty())
             throw std::invalid_argument("symplectic module requires a structure identifier");
     }
@@ -67,6 +75,7 @@ private:
             if(!c.bijective) throw std::invalid_argument("non-bijective module cannot enter reversible chain");
             if(b.parameters.size()!=c.parameter_dimension) throw std::invalid_argument("module parameter dimension mismatch");
             if(previous && previous->state_dimension!=c.state_dimension) throw std::invalid_argument("adjacent module state dimensions do not match");
+            if(previous && !previous->state_coordinate_names.empty() && !c.state_coordinate_names.empty() && previous->state_coordinate_names!=c.state_coordinate_names) throw std::invalid_argument("adjacent module coordinate schemas do not match");
             if(previous && previous->symplectic && c.symplectic && previous->symplectic_structure_id!=c.symplectic_structure_id)
                 throw std::invalid_argument("incompatible symplectic structures in module chain");
             previous=&c;
