@@ -18,9 +18,9 @@ cpp/tests/test_numerical_validation.cpp is a deterministic, fixed-seed research 
 | Random round trips | 10,000 states per model across four finite parameter profiles | Maximum coordinate error < 2e-10 |
 | RCS-01 volume diagnostic | Central finite-difference Jacobian and pivoted determinant | max |det(J)-1| < 3e-5 on five declared states |
 | RCS-02 symplectic diagnostic | Finite-difference Jacobian in canonical order and residual MᵀJM-J | max element residual < 5e-5 on five declared states |
-| Parameter perturbation | Central finite differences for K, L, alpha, beta | All estimates finite; at least one nonzero response |
-| Long changing-parameter trajectory | 2,048 forward steps with every boundary snapshot retained, then reverse in exact reverse order | All forward states finite; final max-coordinate error < 2e-8 |
-| Scale profile | RCS-01 round trips at state scales 1e-6, 1, 1e3, 1e6 | Error < 5e-10 × (1 + scale) |
+| Parameter sensitivity | Analytic one-step derivatives for all four parameters in RCS-01 and RCS-02 compared against central finite differences over 128 seeded states | Maximum absolute derivative disagreement < 2e-8 |
+| Long changing-parameter trajectory | 2,048 forward steps per model with every boundary snapshot retained, then reverse in exact reverse order | All forward states finite; each model's final max-coordinate error < 2e-8 |
+| Scale profile | RCS-01 and RCS-02 round trips at state scales 1e-6, 1, 1e3, 1e6 | Error < 5e-10 × (1 + scale) |
 
 The thresholds apply only to these explicitly stated profiles. The test runner prints worst observed errors so CI logs preserve evidence rather than only a pass/fail bit.
 
@@ -28,7 +28,7 @@ The thresholds apply only to these explicitly stated profiles. The test runner p
 
 - The finite-difference determinant is a numerical diagnostic; the analytic shear proof remains the source of the RCS-01 determinant claim.
 - The finite-difference symplectic residual is a numerical diagnostic; the canonical kick/drift proof remains the source of the RCS-02 symplectic claim.
-- The parameter perturbation test is a smoke diagnostic for finite response. It is not a complete sensitivity-gradient conformance test.
+- Analytic one-step parameter sensitivities for both maps are compared with finite differences. This validates the implemented first-order formulas on the declared profile; it is not a proof of higher-order or long-horizon sensitivity behavior.
 - The long trajectory is a selected bounded-parameter experiment, not evidence that all trajectories remain bounded.
 - Scale tests do not define a supported global state domain.
 
@@ -48,7 +48,7 @@ The new test target is independent of the existing 13 targets. A passing local o
 
 The following are deliberately not claimed complete by this package:
 
-1. Full analytic parameter-sensitivity recursion checked against finite differences over randomized states and all parameters.
+1. Multi-step tangent propagation and long-horizon parameter-sensitivity growth studies.
 2. Lyapunov/finite-time separation studies with careful non-chaos terminology.
 3. Parameter/state-domain sweeps, overflow boundary characterization and conditioning analysis.
 4. Long-horizon error-growth curves over multiple seeds and parameter regimes.
