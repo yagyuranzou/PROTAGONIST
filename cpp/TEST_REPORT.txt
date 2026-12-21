@@ -49,9 +49,9 @@ The existing temporal advanced target verifies ParameterTimeline/TemporalBranchG
 ## Integrated CI result
 
 GitHub Actions workflow: PROTAGONIST Core Conformance
-Run: #118
-Run ID: 50756476320
-Commit tested: 393158c77feef59c193886e8ea77aa8671bfd13e
+Run: #132
+Run ID: 50757024323
+Commit tested: bbf1b286df56eec222f111cb974f300abc711b4e
 Result:
 - Python reference job: PASS
 - Shared Python conformance vectors: PASS
