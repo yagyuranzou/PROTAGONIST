@@ -7,7 +7,7 @@
 
 PROTAGONIST has a coherent mathematical baseline in RCS-01: a four-dimensional state, four reversible shear maps, a fixed forward order, a fixed inverse order, and an analytically established unit Jacobian determinant.
 
-The next task is not product feature development. It is to make the contracts explicit and close the gaps between the master specification, Python reference, C++ implementation, and research tools.
+The next task is not product feature development. Complete the pre-product mathematical and architectural foundations first. The extensive numerical validation package is intentionally postponed and will be handled carefully afterward.
 
 Keep three kinds of claims separate:
 
@@ -145,8 +145,8 @@ The intended dependency direction is:
 | Temporal advanced infrastructure | Implemented and tested | Deterministic scheduler, branch graph v1 persistence, arbitrary-time navigation and interval recomputation |
 | Shared conformance vectors | Implemented | Versioned TSV consumed by C++, Python and browser runner |
 | Visual Lab | Separate JavaScript implementation plus shared-vector runner | Reads the same versioned RCS-01 TSV as Python and C++; still an independent implementation |
-| RCS-02 | Python reference/specification | Separate symplectic variant; not in C++ RCS-01 core |
-| RCS-03/04/05 | Partial reference architecture and examples | Not a completed general event/module/audio engine |
+| RCS-02 | Analytic derivation, Python reference and independent C++17 map | Separate canonical symplectic model with its own inverse and basic tests |
+| RCS-03 EventStore | C++ v1 implemented | Immutable event IDs/ancestry, RED/BLUE records, branch cursor, replay validation and serialization |\n| RCS-04 ModuleChain | C++ contract/composition implemented | Dynamic state/parameter vectors, coordinate schemas, inverse order and RCS adapters; no dynamic loader or schema migration |\n| RCS-05 Sonification | C++ reference mapping and FM oscillator implemented | Bidirectional interior control mapping and deterministic sample generator; not band-limited or product-ready |
 | JUCE / AU / VST3 / DAW / Reaktor | Not implemented in this phase | Product integration deferred |
 
 ## 5. Structural gaps to resolve
@@ -165,7 +165,7 @@ The project now also has a distinct temporal-direction layer. Its contract is no
 
 ### G2 — Linear history versus event graph
 
-The C++ History implementation remains a linear record vector. Separately, TemporalBranchGraph now stores named temporal branches with parent IDs, anchor states/times, independent parameter timelines, and versioned import/export. This is not a cross-module event dispatcher or a mergeable distributed event store.
+The C++ History implementation remains a linear record vector. Separately, TemporalBranchGraph now stores named temporal branches with parent IDs, anchor states/times, independent parameter timelines, and versioned import/export. This is distinct from the RCS-03 EventStore, which now provides an immutable event graph for the supported core maps.
 
 Do not describe the current implementation as a complete immutable event-sourcing engine.
 
@@ -173,7 +173,7 @@ Do not describe the current implementation as a complete immutable event-sourcin
 
 The Python composition example uses one shared Params object for every module. That is adequate for the current RCS-01/RCS-02 demonstration, but not a general module interface.
 
-A future module contract must declare:
+The C++ RCS-04 ModuleContract and ModuleChain now declare and enforce:
 
 - module ID and semantic version;
 - input/output state dimension and coordinate ordering;
@@ -270,7 +270,7 @@ Audio synthesis is not automatically invertible. Promise reversibility of the ma
 
 **Pass condition:** each mathematical claim is labeled analytically established, numerically tested, or still open.
 
-Only after Gates A–E should the project define a product-facing control architecture and begin sound-engine or plugin integration.
+Current gate status: Gate A's RCS-01/RCS-02 analytic definitions and parameter-sensitivity derivations are documented; Gate C's History/Temporal/EventStore contracts are implemented; Gate D's generic module contract and adapters are implemented. Gate B and the empirical part of Gate E form the deliberately deferred numerical research package. The remaining work outside that package is implementation/documentation integration and final acceptance, not product integration.
 
 ## 8. Completed temporal infrastructure stage
 
@@ -282,6 +282,6 @@ The five temporal/conformance tasks are implemented in the C++17 research core a
 4. TemporalBranchGraph stores parent/child relationships, anchors and independent parameter schedules with versioned serialization.
 5. Arbitrary-time navigation and inclusive interval recomputation use the correct boundary snapshot in either direction.
 
-The next research stage is numerical evidence: long-trajectory stress profiles, precision/error growth, parameter sensitivity, scheduler conformance profiles, and performance/memory measurements. None of these should be mislabeled as a proof of global boundedness, chaos or symplecticity.
+Numerical research package 2 is deliberately deferred and will proceed slowly: long-trajectory stress profiles, precision/error growth, parameter sensitivity experiments, cross-platform scheduler conformance, and performance/memory measurements. The current branch first completes the other pre-product foundations: analytic derivations, RCS-02 C++ map, immutable event store, generic module contract/adapters, RCS-05 reference mapping, and synchronized documentation. None of the deferred numerical results should be mislabeled as a proof of global boundedness, chaos or symplecticity.
 
 **Project principle:** preserve the mathematical object; make every surrounding system explainable; add complexity only after its contract can be tested.
