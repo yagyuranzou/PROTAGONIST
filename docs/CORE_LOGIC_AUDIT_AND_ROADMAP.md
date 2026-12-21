@@ -274,3 +274,14 @@ The five temporal/conformance tasks are implemented in the C++17 research core a
 Numerical research package 2 is deliberately deferred and will proceed slowly: long-trajectory stress profiles, precision/error growth, parameter sensitivity experiments, cross-platform scheduler conformance, and performance/memory measurements. The current branch first completes the other pre-product foundations: analytic derivations, RCS-02 C++ map, immutable event store, generic module contract/adapters, RCS-05 reference mapping, and synchronized documentation. None of the deferred numerical results should be mislabeled as a proof of global boundedness, chaos or symplecticity.
 
 **Project principle:** preserve the mathematical object; make every surrounding system explainable; add complexity only after its contract can be tested.
+
+
+## 9. Current roadmap extension — Phase 03 and Phase 05
+
+The current project roadmap uses the following phase labels, which supersede the older episode-oriented labels above:
+
+- **Phase 03 — Numerical Validation:** deterministic research runner and explicit finite test profiles are added in cpp/tests/test_numerical_validation.cpp. See cpp/docs/PHASE03_NUMERICAL_VALIDATION.md. The profiles cover random round trips, RCS-01 determinant and RCS-02 canonical symplectic finite-difference diagnostics, parameter perturbation finiteness, a 2,048-step changing-parameter reverse traversal and scale profiles. CI execution is the acceptance gate; broader sensitivity, long-horizon, cross-platform and performance research remains open.
+- **Phase 05 — Post-Production Architecture:** a neutral offline timeline contract is added in cpp/include/protagonist/post_production.hpp with tests in cpp/tests/test_post_production.cpp. See cpp/docs/PHASE05_POST_PRODUCTION_ARCHITECTURE.md. It validates source assets/regions, automation, MIDI event ordering and generated output provenance while keeping source material immutable. DAW adapters, media codecs, MIDI SMF and PPI product UI are not part of this phase.
+- **External Modulation Routing (Serial / Parallel / Hybrid)** remains a later phase. It is not part of Phase 05 and does not alter the mathematical core.
+
+These phase documents and test targets are the authoritative scope for this roadmap extension. Passing their CI tests demonstrates only the declared finite implementation profiles, not universal numerical stability or external DAW compatibility.
