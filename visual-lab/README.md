@@ -29,3 +29,17 @@ This browser checkpoint is distinct from the C++ History Engine persistence form
 ## Visualization limits
 
 The plot is only an x/y projection of the four-dimensional state. It is not a 3D phase-space renderer. The determinant readout displays the theoretical RCS-01 value (1); it is not a runtime numerical Jacobian measurement. Distance from origin is a state displacement metric, not the reversibility error. Reversibility is demonstrated by running the operator stack backward and observing return to the origin, subject to floating-point precision.
+
+## One-time GitHub Pages setup
+
+The repository workflow is ready, but the repository's Pages site must be enabled once by an account owner:
+
+1. Open the repository **Settings → Pages**.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+3. Return to **Actions** and run **PROTAGONIST CI and Visual Lab Pages** (or push a later change under `visual-lab/` or `cpp/`).
+
+The workflow uploads this directory as the Pages artifact and deploys it. The expected project-site address is:
+
+`https://yagyuranzou.github.io/PROTAGONIST/`
+
+The automation token available to this workflow can run CI and deploy an already-enabled Pages site, but it does not have permission to create the repository's Pages site through repository administration. That initial Settings action cannot be completed by the workflow itself.
