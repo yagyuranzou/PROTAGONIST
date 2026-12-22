@@ -771,3 +771,83 @@ The dimensional expansion is an additive research programme. The original four-d
 STAKE & BAKER PLUS aims to combine rigorous mathematics with a distinctive symbolic universe: scientific in its definitions, expansive in its geometry, and unapologetically elaborate in its presentation.
 
 ---
+
+## 12. MATHEMATICAL & ALGORITHMIC RESEARCH SPECIFICATION — Formalization Layer
+
+This section defines the documentation requirements for evolving STAKE & BAKER PLUS from a mathematical research specification toward a conformable algorithm specification. It is additive: it does not alter the original 4D operators or declare the proposed 5D–7D extensions implemented.
+
+### 12.1 Specification layers
+
+The project distinguishes four layers:
+
+1. **Mathematical Definition** — objects, spaces, domains, assumptions, parameters, and properties stated in mathematical terms.
+2. **Algorithm Specification** — deterministic, ordered procedures for forward and inverse evaluation, including inputs, outputs, constraints, and failure behavior.
+3. **Reference Implementation** — executable realization identified by language, version, and commit; implementation details must not silently redefine the mathematics.
+4. **Conformance Tests** — independent test vectors and properties used to check that an implementation follows the specification.
+
+A document may contain all four layers, but each claim must identify which layer supports it. A research proposal is not an implementation, and passing finite tests is not an analytic proof.
+
+### 12.2 Required operator record
+
+Every operator intended to be part of an algorithm specification shall include, at minimum:
+
+- **Identifier and version** — stable name and specification revision.
+- **State schema** — ordered coordinates, types, units where meaningful, and interpretation conventions.
+- **Domain and codomain** — exact admissible input and output spaces.
+- **Parameter schema** — parameter names, types, admissible ranges, and whether parameters are fixed, time-dependent, or state-dependent.
+- **Forward procedure** — explicit equations and an unambiguous evaluation order.
+- **Inverse procedure** — explicit inverse equations and required order; no reliance on an informal “undo” description.
+- **Composition semantics** — convention for notation and execution order when operators are composed.
+- **Validity conditions** — assumptions under which the map is well-defined and invertible.
+- **Auxiliary information** — any parameter snapshot, side information, or state needed for reconstruction.
+- **Numerical contract** — arithmetic model, precision expectations, tolerance policy, and known sources of numerical loss.
+- **Failure behavior** — defined response to invalid inputs or parameters; behavior must not be left implicit.
+- **Verification record** — analytic properties, symbolic checks, numerical tests, and test-vector references, each labeled by evidence type.
+
+### 12.3 Reversibility and numerical contract
+
+For a declared forward map \(F:D\rightarrow C\), the specification must identify an inverse \(F^{-1}:C\rightarrow D\) and state the conditions under which:
+
+\[
+F^{-1}(F(s))=s,\qquad F(F^{-1}(u))=u.
+\]
+
+These identities are mathematical claims over the declared spaces. A floating-point implementation may only satisfy them within a stated tolerance, or may fail to recover bit-identical values due to rounding. If information is discarded, quantized, compressed, or otherwise lost, exact reversibility requires a declared reconstruction mechanism or side information; otherwise the operation must not be labeled exactly reversible.
+
+### 12.4 Composition and reproducibility
+
+A specification shall define composition explicitly. For example, \(G\circ F\) means that \(F\) is evaluated first and \(G\) second. The inverse composition is:
+
+\[
+(G\circ F)^{-1}=F^{-1}\circ G^{-1}.
+\]
+
+Reproducible evaluation requires recording the operator order, parameter values or parameter snapshots, specification version, and numerical environment where applicable. Time-dependent operators must also specify the temporal sampling or evaluation convention.
+
+### 12.5 Conformance test requirements
+
+A conforming test suite should include:
+
+- Forward/inverse round-trip vectors with inputs, parameters, expected outputs, and precision/tolerance.
+- Boundary and invalid-input cases for the declared domain.
+- Composition-order tests, including noncommuting operator pairs where applicable.
+- Tests for each claimed invariant or preserved geometric structure.
+- Deterministic replay tests when reproducibility is claimed.
+- Separate labels for analytic proof, symbolic verification, and finite numerical evidence.
+
+Test vectors must be versioned with the specification. Numerical test success must not be presented as proof of a universal mathematical property.
+
+### 12.6 Current specification maturity
+
+| Layer | Current maturity |
+|---|---|
+| Original 4D STAKE / BAKER equations | Explicit experimental mathematical definitions with forward and inverse formulas |
+| 4D composition and Lie/BCH research | Mathematical derivations documented; claims remain subject to their stated conventions |
+| 5D TIME operators | Proposed; complete operator records not yet established |
+| 6D PHASE operators | Candidate geometric structure documented; symplectic preservation remains unproved |
+| 7D ACTION / ETHER operators | Candidate contact structure documented; contact lift remains open |
+| Reference implementation | Not established by this research document |
+| Conformance test vectors | To be authored as a separate, versioned test artifact |
+| Canonical PROTAGONIST integration | Not approved by this specification |
+
+This formalization layer establishes a disciplined path toward a full algorithm specification. It does not change the mathematical core, promote proposed extensions to established results, or imply software implementation.
